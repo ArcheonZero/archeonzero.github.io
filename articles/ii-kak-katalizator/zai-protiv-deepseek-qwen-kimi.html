@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейросеть Z.ai против DeepSeek, Qwen и Kimi: лимиты, объём и правка кода — Archeon Zero</title>
+    <meta name="description" content="Три отказа за вечер: лимит DeepSeek посреди кода, лимит картинок у Qwen и отвал Kimi. Честное сравнение нейросети Z.ai с тремя конкурентами по глубине контекста, правке кода в чужом репозитории и цене в лимитах.">
+    <meta name="keywords" content="нейросеть Z.ai, chat.z.ai, GLM 5.3 Flash, DeepSeek, Qwen, Kimi, лимиты нейросетей, нейросеть для кода, правка кода, бесплатные нейросети 2026">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="Нейросеть Z.ai против DeepSeek, Qwen и Kimi: лимиты, объём и правка кода">
+    <meta property="og:description" content="Три отказа за вечер: лимит DeepSeek посреди кода, лимит картинок у Qwen и отвал Kimi. Честное сравнение нейросети Z.ai с тремя конкурентами по глубине контекста, правке кода в чужом репозитории и цене в лимитах.">
+    <meta property="og:image" content="img/027-01-zai-glm-chat-oblozhka.png">
+    <meta property="article:section" content="Нейросети">
+    <meta property="article:tag" content="Kimi, нейросети, лимиты, Kimi Code, сбои">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* fallback-палитра, если themes.css недоступен локально */
+        :root { --paper:#f6f4ee; --surface:#fffdf8; --surface-2:#f1ede3; --ink:#171a1f; --ink-soft:#33383f;
+                --muted:#6b7078; --line:#e3ded3; --accent:#c2410c; --deep:#121a24;
+                --logo-stem:#171a1f; --logo-c1:#c2410c; --logo-c2:#b45309; --logo-c3:#6b7078; }
+    </style></head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+<aside class="sb sb-left" aria-label="Разделы сайта и цикл об ИИ">
+    <h3>Цикл об ИИ и нейросетях</h3>
+    <a href="deepseek-limity.html">Лимиты DeepSeek: что ограничили</a>
+    <a href="zai-chat-glm-5-4.html">Клиент Z.ai и GLM 5.4</a>
+    <a href="kimi-limity-sboi.html">Kimi: лимиты и сбои</a>
+    <a href="https://teletype.in/@archeonzero/tzRy6yAz0FA" target="_blank">Нейросеть Qwen в 2026</a>
+    <a href="https://teletype.in/@archeonzero/TKkJXqqqwgD" target="_blank">Бесплатные нейросети 2026: какую выбрать</a>
+    <a href="https://teletype.in/@archeonzero/QPNcxhS3Hdh" target="_blank">Бесплатные нейросети и ИИ-агенты</a>
+    <a href="https://teletype.in/@archeonzero/H-Vh-ax7obe" target="_blank">Чему ИИ нас учит</a>
+    <a class="sb-active" href="zai-protiv-deepseek-qwen-kimi.html">Z.ai против DeepSeek, Qwen и Kimi</a>
+</aside>
+        <article class="article">
+    <div class="article-topline">ИИ как катализатор · № 027 · Z.ai / GLM</div>
+    <h1 class="article-h1">Нейросеть Z.ai против DeepSeek, Qwen и Kimi: лимиты, объём и правка кода на практике</h1>
+    <p class="article-lead">три отказа за один вечер — дневной лимит DeepSeek посреди кода, лимит картинок у Qwen и отвал Kimi после первого запроса. Дальше — честное сравнение Z.ai с тремя конкурентами по глубине контекста, правке кода и цене в лимитах.</p>
+    <figure>
+        <img src="img/027-01-zai-glm-chat-oblozhka.png" alt="Интерфейс бесплатной нейросети chat.z.ai на модели GLM 5.3 Flash с открытым чатом и списком моделей в переключателе.">
+        <figcaption>Chat.z.ai на GLM 5.3 Flash — чат, в котором я и разбирал подборку, и правил код.</figcaption>
+    </figure>
+    <p>Когда один ИИ-чат обрывает на половине запроса и говорит извините, но дневной лимит закончен (это я про DeepSeek) прямо в разгар <strong>генерации кода программы</strong>, когда половина модулей уже написана, а до этого постепенно укорачивает длину контекста и строки. В это же время другой перед очередной генерацией изображения говорит извините, но дневной лимит генераций исчерпан, приходите завтра (это я про нейросеть Qwen). А третий ИИ-агент вообще отваливается после первого же запроса и сообщает, что нейросеть не может ответить в связи с большим количеством запросов и даже толком не можешь понять на сколько хорошо работает модель Kimi. <em>Волей не волей</em> задумаешься о пересмотре и расстановке новых приоритетов использования чатов нейросетей.</p>
+    <p>Чатов у меня несколько, и это не изменилось: чат Zai на ГЛМ 5.3 Флешь, чат Qwen 3.7 и 3.8, чат DeepSeek, тоже флешь (понабрали скоростных) и Kimi на K2.6. Никакого &quot;единственного и неповторимого&quot; с ИИ-чатами нет, принцип тот же, что я разбирал в материале про задачи, которые решают чаты <a href="https://vc.ru/id6054863/3129621-deepseek-multitool-openclaw-autoclaw-ii-agenty">DeepSeek/MultiTool/OpenClaw/AutoClaw: честный разбор ИИ-агентов</a>: разные корзины под разные этапы разработки — от прототипа и вёрстки до релизной сборки и деплоя. Z.ai просто оказался тем, на котором я чаще всего довожу объёмную работу до конца, поэтому о нём и речь. Ниже три вещи, которые стоят внимания, отдельный разговор про Kimi и четыре претензии, из-за которых я не считаю его идеальным.</p>
+    <h2 id="sec-po-kakoy-osi-sravnivayu-kontekst-kod-i-limity">По какой оси сравниваю: контекст, код и лимиты</h2>
+    <p>Мне надоели обзоры, где модели меряются процентами в таблицах, а потом выясняется, что автор гонял их на пяти коротких вопросах. Поэтому я взял простое правило для резюмирование результатов и показателей, которое важно именно в разработке: сколько глубины контекста облачный сервис заглатывает за один заход, читает ли он структуру проекта и связи между модулями и чем за это платишь временем и расходом запросов. По этой оси чаты нейросетей Z.ai и DeepSeek стоят на разных полюсах: первый тянет объём, второй отдаёт ответ быстро, но коротко, и для кода этого мало. Нейросеть Qwen и Kimi ближе к середине, только у первой плавает квота, а у второго тает кредит. По лимитам Z.ai и Qwen спорят иначе: у Z.ai дневное окно, у Qwen счёт идёт на изображения и секунды. Такой угол сразу отсекает разговор &#171;какая модель умнее&#187; и оставляет практический вопрос: где я получу результат с первого раза, а где буду переспрашивать и ловить отказ на середине.</p>
+    <p>Расклад у меня сейчас такой. GLM Flash в чате Z.ai — рабочая лошадка на объёмах, и лимиты сервиса Z.ai я знаю наизусть: в дневном окне они шире, чем у DeepSeek и Qwen. Нейросеть Qwen 3.7 и 3.8 по лимитам стоит рядом, потому что она лучше рисует и умеет генерировать видео, но квоты Qwen плавают, а публичных цифр по лимитам Qwen никто не публикует, и планировать по ним нельзя. DeepSeek Flash держу для коротких вопросов, где лимиты DeepSeek ещё не мешают. Kimi я иногда пробую зайти и дать запрос, но пока что ответ один и тот же - зайдите завтра, что Вы всё сегодня заходите.</p>
+    <p>И сразу про путаницу, которую я проверил на себе, потому что она мешает читать сравнения: Autoclaw, локальный агент на базе openclaw, и chat.z.ai — та же компания и та же модель под капотом - GLM. Когда я говорю, что сервис разобрал подборку, речь про ту же GLM, что сидит в облачном чате, только упакованную иначе. Разница не в уме, а в окружении и в том, как расходуется квота.</p>
+    <h2 id="sec-vesch-pervaya-30-megov-tekstov">Вещь первая: 30 мегов текстов</h2>
+    <p>У меня накопились архивы запросов чатов в формате файлов Json, md и txt, плюс логи, дампы и выгрузки из базы - набор текстов, свыше тридцати мегов сплошных текстовых данных, несколько десятков файлов за несколько месяцев плотной работы нейросетевого агента разной степени сырости, и разбирать это руками мне казалось неподъёмной задачей. Я дал сервису ссылку и, признаюсь, ждал, что он подавится объёмом: до этого любой другой чат на объёме либо просил прислать частями, либо честно упирался в лимит на размер сообщения.</p>
+    <p>Проблема с объёмом вообще начинается там, где завершается вежливая демонстрация. Любой ассистент охотно перескажет статью на пару страниц, но дайте ему два - три десятка Мб тексты, и выяснится, что один копирует данные себе и копает его плотно, а другой предлагает резать вручную, теряя связки между частями. Вот эта <em>потеря связок</em> меня раздражает больше всего: на стыках кусков исчезает ровно то, ради чего материал и собирали.</p>
+    <p>Здесь всё пошло иначе. Нейросеть Z.ai на GLM взяла файлы целиком, распаковала, разложила по оглавлению и по папкам, разбила на разделы и модули и по каждому написала краткое содержание. Я читал и ловил себя на мысли, что держу в руках не сгенерированный конспект, а грамотную выжимку, где ничего не потерялось по дороге. Мне это важнее скорости: черновик программы, который можно сразу править, экономит вечер, а красивый, но пустой ответ не экономит ничего.</p>
+    <p>Второй заход оказался важнее первого. Как только я дал алгоритм, куда лезть и что проверять, поведение изменилось: сервис чата Z.ai пошёл по шагам, проверил именно то, что просили, и вернул результат с пояснением, где сомневался. Без алгоритма он тоже справляется, но тогда начинает расширять задачу сам, и это уже отдельная история, о ней ниже. Мне понравилось, что он не спорил и не переспрашивал очевидное, а просто взял и сделал по шагам.</p>
+    <p>Вот здесь и начинается разница Z.ai и DeepSeek, и она для меня не академическая. У сервисов нейросети DeepSeek ограничения начинаются раньше, чем заканчиваются документы: сообщение доходит до <strong>40к символом</strong> — один модуль ещё влезает, два уже нет, чатик старше семи дней продолжить нельзя, и 30-ть Мегов текста нужно нарубать самому ручками или сторонними прогами или скриптами, а на стыках теряется смысл. Qwen объём тянет лучше, чем DeepSeek, но на длинной работе я ни разу не был уверен, что дойду до финала, потому что лимиты нейросетевого чата Qwen всплывают в самый неудобный момент. Kimi здесь честно сильнее всех на глубине, только за эту глубину теперь платят кредитами. Про лимиты DeepSeek я разбирал отдельно: <a href="https://vc.ru/id6054863/3270499-limity-deepseek-dlya-besplatnykh-polzovateley">&#171;Лимиты DeepSeek для бесплатных: что ограничили, откуда 8,6-кратный рост и что делать&#187;</a>. По объёму DeepSeek и Qwen спорят до сих пор: нейросеть DeepSeek режет файл на куски, а нейросеть Qwen тянет его целиком, но без гарантий.</p>
+    <figure>
+        <img src="img/027-02-glm-arhiv-oglavlenie.png" alt="Разбор подборки текстов в чате Z.ai: оглавление, разбивка на разделы и краткое содержание по каждому разделу.">
+        <figcaption>Тридцать мегабайт текста превратились в оглавление и краткие содержания по разделам.</figcaption>
+    </figure>
+    <h2 id="sec-vesch-vtoraya-neyroset-dlya-koda-i-pravki-v-chuz">Вещь вторая: нейросеть для кода и правки в чужом репозитории и приложении</h2>
+    <p>С кодом та же фигня, только больнее и жёстче, так как там косяк стоит не вечера, а релиза. Когда правишь собственный файл, любая модель выглядит умной: ты сам помнишь контекст и подсказываешь ей половину. Когда задача приходит в чужой репозиторий, где функция вызывается из трёх мест, половина логики спрятана в обработчиках, зависимости не описаны, а архитектура проекта нигде не зафиксирована, становится видно, кто читает код, а кто угадывает.</p>
+    <p>Меня в модели Z.ai с GLM 5.3 Flash радует не скорость, а поведение. Он ведёт себя как человек, который в проекте уже неделю: не спрашивает, что такое функция, а идёт искать, где она объявлена, и меняет под задачу, ну конечно тоже не без косяков и промашек, нооо всё познаётся в сравнении. С репозиторием работает как с документом: копирует, разворачивает материал, читает код, проверяет конфиг сборки и вносит правку в метод, не задевая интерфейс. С незнакомым фреймворком он экономит вечер: находит точку входа, читает конфиг и манифест, поднимает зависимости и объясняет, как подключить библиотеку, которая не собирается, и что делать, если сервер отвечает не тем кодом.</p>
+    <p>Историю с Android-клиентом Z.ai я вспоминаю как пример. Когда я начинал возиться с приложением под андроид, первые правки мы проходили именно так: я формулировал, что должно быть на выходе, нейросеть для кода <strong>находила место в репозитории</strong> и переписывала функцию, не задевая соседний модуль и оставляя API прежним. Перед релизом я всё равно перечитывал диффы и прогонял тестирование руками, но время уходило не на поиск, а на проверку. Подробности этой истории — в статье про <a href="https://vc.ru/id6054863/3274510-apk-zai-sozdanie-android-klienta-i-rabota-s-glm">Свой Android-клиент Z.ai на WebView: пятнадцать редакций, APK и GLM 5.4</a>.</p>
+    <p>Границы у этой работы есть, и я не жду, что сервис будет держать проект в голове как архитектор. Он видит то, что дали в текущем окне. Если задача размазана по десяти файлам, конфиг сборки, лог ошибок и стек-трейс лежат в разных местах, а сама правка небольшая, код нейросети в чате Z.ai придётся кормить порциями, держать бэкап и коммит перед правкой и проверять стыки руками, <em>иначе локальная правка тихо ломает вызов в соседнем файле</em>. Я к этому привык и считаю нормальной ценой: полностью автономную правку в чужом проекте я бы всё равно не доверил никакой модели. Если сравнивать Z.ai GLM и DeepSeek по квотам, а Qwen и Kimi по глубине, картина не меняется: у каждого своя плата, и выбирать приходится не лучшего, а удобного.</p>
+    <p>У DeepSeek и Z.ai с кодом по-разному: DeepSeek понимает архитектуру и предлагает аккуратные изменения, но упирается в ограничения на каждом шагу, а длинные модули приходится резать, и это ломает ровно ту работу, ради которой его берёшь. Qwen и Kimi на мелких правках выглядят ровнее: разметку интерфейса, фронтенд и обработчики Qwen поправляет уверенно, но в объёмной сборке я его не вёл и сравнивать на равных не стану. Z.ai и DeepSeek по правкам в коде я сравнивал не по скорости, а по числу переделок. Qwen и Kimi в эту же таблицу не попали: нейросеть Qwen я не гонял на больших проектах, а нейросеть Kimi бережёт кредиты.</p>
+    <figure>
+        <img src="img/027-03-glm-kod-pravka.png" alt="Правка кода Android-клиента в чате Z.ai: поиск функции в репозитории и замена её под задачу.">
+        <figcaption>Не &#171;объясни, что тут написано&#187;, а &#171;найди и поменяй&#187; — с этим он справляется.</figcaption>
+    </figure>
+    <h2 id="sec-vesch-tretya-video-kotorogo-net-u-z-ai-i-qwen">Вещь третья: видео, которого нет у Z.ai и Qwen</h2>
+    <p>Третья вещь выпадает из общей логики, и именно поэтому её стоит назвать. Генерации видео в чате Z.ai нет как функции, и по всем признакам эту задачу должен закрывать другой сервис. Но проблема в том, что у конкурентов генерация тоже упирается в ограничения: у Qwen это пять секунд в сутки, у DeepSeek ролика нет вообще, а сервис Kimi в эту сторону не смотрит. Получается, что идеального варианта нет ни у кого, и вопрос сводится к тому, кто доводит задачу до файла.</p>
+    <p>Здесь сервис Z.ai выкрутился обходным путём. Он собрал кадры по исходному изображению, выстроил их в таймлайн, наложил звук и отдал готовый ролик. Криво, с поправками, но результат в руках, и главное — задача закрыта, а не отписана фразой &#171;не умею&#187;. Пользователь в этом месте получает готовый файл, а не объяснение, почему файла быть не может. Мне было интереснее не качество картинки, а сам факт: инструмент не отказался, а придумал, как дойти до результата теми средствами, которые у него есть.</p>
+    <p>Так что третья вещь звучит не &#171;Z.ai генерирует видос&#187;, а &#171;нейросеть Z.ai дотаскивает задачу до mpeg, даже без генератора и внешнего рендера&#187;. У Qwen, для сравнения, создание video есть, но <strong>пятисекундная заставка в сутки</strong> не закрывает даже превью, а у Дипсика эту задачу закрывать нечем. Z.ai и Qwen тут единственные, кто отдаёт хоть что-то похожее на результат. DeepSeek и Kimi в этой нише отсутствуют, и спорить там не о чем. Я не считаю обходной путь полноценной заменой монтажной программе, но для превью и короткой нарезки его хватает.</p>
+    <figure>
+        <img src="img/027-04-glm-kadry-v-video.png" alt="Сборка видео из сгенерированных кадров в чате Z.ai: последовательность изображений, монтаж и наложенная звуковая дорожка.">
+        <figcaption>Кадры по картинке, сборка и звук — ролик без генератора видео.</figcaption>
+    </figure>
+    <h2 id="sec-kimi-kredity-glubina-i-dlinnye-dokumenty">Kimi: кредиты, глубина и длинные документы</h2>
+    <p>Про Kimi логично сказать здесь, потому что именно он показывает, чего мне не хватает в остальных. На длинных документах он по-прежнему силён: держит объём, находит связи между частями, копает глубже, чем ждёшь от ассистента. Если задача стоит того, чтобы в неё вложиться, Kimi даёт результат, которого от других не добьёшься: ни Z.ai, ни Qwen на такой глубине с ним не сравнятся. Я люблю его за глубину и не люблю за то, что глубина теперь по счёту.</p>
+    <p>Плата за это выросла: кредиты Kimi считают по остатку, и остаток тает быстро. Бесплатный тариф Adagio урезали <strong>примерно до шести кредитов в месяц</strong>, модели K3 и K3.1 Pro ушли в платные планы, и кредиты Kimi в месяц закрывают большой документ, не выше. Поэтому у меня он живёт по принципу &#171;когда задача того стоит&#187;: разобрать договор, сверить две версии, вытащить структуру из книги или схему базы. Как ежедневный инструмент я его не держу, и это моё решение, а не претензия к нему.</p>
+    <figure>
+        <img src="img/027-05-kimi-kredity-i-limity.png" alt="Сравнение бесплатных тарифов Kimi и chat.z.ai: кредиты в месяц против дневных лимитов нейросети.">
+        <figcaption>Kimi сильнее на длинных текстах, но шесть кредитов в месяц меняют расклад.</figcaption>
+    </figure>
+    <h2 id="sec-chetyre-servisa-ryadom-z-ai-qwen-deepseek-i-kimi">Четыре сервиса рядом: Z.ai, Qwen, DeepSeek и Kimi</h2>
+    <p>Если свести всё, что я сказал выше, получается такая картина.</p>
+    <figure>
+        <img src="img/027-07-tablica-sravneniya.png" alt="Таблица сравнения четырёх сервисов: Z.ai на GLM 5.3 Flash, Qwen 3.7 и 3.8, DeepSeek и Kimi K2.6 — что даёт каждый и чем платишь.">
+        <figcaption>Четыре сервиса рядом: что получаю за подход и чем плачу.</figcaption>
+    </figure>
+    <p>По таблице видно главное, что я хотел сказать: идеального варианта нет, есть <strong>обмен</strong>. Z.ai я выбрал не потому, что он самый умный, а потому, что на объёмной работе он реже всех заставляет меня останавливаться. Полная таблица, где сравниваю двенадцать чатов и что из них открывается из России, будет в следующем материале.</p>
+    <h2 id="sec-chto-ne-zashlo-uzhe-v-samom-z-ai">Что не зашло уже в самом Z.ai</h2>
+    <p>Четыре нюанса я накопил за полгода, и все они про общее: агент везде требует внимания и контроля. Это касается и нейросети Z.ai, и нейросети DeepSeek: у обеих ограничение всплывает там, где его не ждёшь.</p>
+    <p>Первый затык — скорость на средних задачах. Простую правку кода сервис делает быстро: переписать абзац, найти ошибку в функции, объяснить строку, написать утилиту или дописать миграцию. Но стоит подсунуть что-то, где надо собирать информацию из нескольких мест репозитория, и он уходит в долгий проход: ждёшь, смотришь на мигающий курсор, потом получаешь подробный разбор с высокой детализацией. Время тратится у z.ai не зря, но у планирования это отнимает свободу, поэтому мелочь я отправляю в чат, а объёмную сборку оставляю на вечер.</p>
+    <p>Второй нюанс — картинки. Изображения у Z.ai не рандомайзер, но и не Пикассо: крепкий средний уровень, и на мой вкус чат сервис Qwen рисует интереснее, особенно когда нужен дизайн обложки, а не абстракция. У Qwen при этом есть дневной лимит около пятнадцати изображений в сутки, и на видео те же пять секунд, что для обложки и пары иллюстраций хватает, а для серии уже нет. Так что тут не победа первого над вторым, а два разных компромисса, и я выбираю тот, который меньше мешает работе.</p>
+    <p>Третье - это ограничения, о которых узнаёшь в работе. Дневные лимиты нейросети в чате достижимы, но просторные: <em>до них ещё надо дожить</em>. Раздражает не сам лимит, а момент, когда он срабатывает: остаток не показывают, время сброса тоже, и считать приходится по ощущениям. Я привык держать запас, но привычка не отменяет того, что это неудобно.</p>
+    <p>Четвёртая сложность — самодеятельность. Бывает, сервис делает больше, чем просили: просишь текст, получаешь текст плюс файл в docx и pdf, а то и патч в репозиторий, потому что так удобнее, или разделы, которых не было в задании. Лечится фразой в следующем сообщении, но осадок остаётся, потому что проверять приходится не только результат, но и то, не приписал ли он себе лишнего. С кодом это особенно заметно: лишняя правка в соседнем модуле выглядит как забота, а на деле добавляет мне ревью.</p>
+    <figure>
+        <img src="img/027-06-glm-linity-i-ozhidanie.png" alt="Экран чата Z.ai во время ожидания длинного ответа на объёмную задачу: индикатор работы модели и таймер.">
+        <figcaption>Средняя задача — это когда идёшь пить чай и возвращаешься к подробному разбору.</figcaption>
+    </figure>
+    <h2 id="sec-komu-podoydut-servisy-neyroseti-z-ai-na-glm-fayl">Кому подойдут сервисы нейросети Z.ai на GLM: файлы, код и админка сайта</h2>
+    <p>Я бы советовал её тому, кто работает с файлами и объёмом: разобрать чужую подборку, вытащить структуру, получить конспект по разделам. Облачных нейросетей много, а весь объём редко тянет хоть какой-то сервис. И тому, кто занимается разработкой и правит код небольшими порциями: чужие репозитории он читает уверенно, а стыки проверить всё равно придётся руками, зато рутины становится меньше. Модель Z.ai в этой роли мне удобнее, чем сервис нейросети Kimi, именно из-за дневного окна. Нейросетевой чат Qwen и нейросетевой чат DeepSeek на таком объёме я держу только для коротких подзадач.</p>
+    <p>Отдельно скажу про тех, кто держит свой сайт и сам пишет для него код: домен и хостинг настраиваются раз в год, а админка сайта, вёрстка, данные из базы, сборка, деплой и логи — каждый день. Здесь инструмент, который читает код, экономит больше всего времени, и именно на таких задачах я его и держу.</p>
+    <p>Не подойдёт данный нейросетевой сервис z.ai в том случае, если вы ждёте мгновенных ответов на тяжёлые правки, генерируете изображения пачками каждый день или хотите, чтобы сервис сам держал архитектуру проекта в голове и не путал имена функций на десятом файле. Этого он не умеет, и обещать за него я не стану.</p>
+    <h2 id="sec-chastye-voprosy-pro-z-ai-glm-5-3-flash-deepseek">Частые вопросы про Z.ai, GLM 5.3 Flash, DeepSeek, Qwen и Kimi</h2>
+    <p><strong>Чем модель GLM 5.3 Flash отличается от GLM 5.4 в чате Z.ai?</strong></p>
+    <p>Это разные контуры доступа. Flash остаётся рабочей моделью с просторными дневными лимитами, а 5.4 идёт отдельно и по квотам жёстче: в моём случае запрос в сутки, не больше. Поэтому основная нагрузка на Flash, а 5.4 достаю, когда нужен разовый тяжёлый ответ.</p>
+    <p><strong>Правда ли, что нейросеть Z.ai разбирает файлы и пакеты свыше 30-ти Мб?</strong></p>
+    <p>В моём случае нейросетевой чат Z.ai на модели GLM разобрала подборку объёмом свыше тридцати мегоФФ: выдала оглавление, разбила на разделы и написала краткое содержание по каждому. Если материала весомее, мне кажется, лучше давать частями и просить структуру по каждой части, хотя однозначно не скажу, не исключено, что сервисы нейросетевого чата Z.ai способны и на большее (Например Autoclaw на той же GLM нагенерировал макетов мегов на 300 и норм).</p>
+    <p><strong>Почему вы не советуете нейросеть DeepSeek для больших файлов?</strong></p>
+    <p>Потому что лимиты DeepSeek начинаются раньше, чем заканчивается файл: сообщение до сорока тысяч знаков, старые диалоги закрываются, и материал приходится дробить вручную. Для коротких вопросов, мелких скриптов и объяснения алгоритма он удобен, для объёмной работы не подходит.</p>
+    <p><strong>Можно ли получить ролик, если генератора видео нет?</strong></p>
+    <p>Да, через кадры: нейросеть Z.ai и нейросеть Qwen собирают последовательность изображений по исходной картинке, вы собираете их в ролик и добавляете звук. У нейросети Qwen, для сравнения, генерация встроена, но ограничена пятью секундами в сутки.</p>
+    <p><strong>Сильно ли Z.ai отличается от Autoclaw?</strong></p>
+    <p>GLM та же. Разница в упаковке: Autoclaw живёт локально на базе openclaw, а chat.z.ai остаётся облачным чатом, а не локальным ботом на своём железе. Результаты по тексту и коду близкие, отличаются окружение и лимиты Z.ai.</p>
+    <p>Дальше берусь за то, что здесь осталось за кадром: разбираю двенадцать бесплатных чатов, смотрю, у кого квота выгорает за час, а у кого живёт весь день, и что из этого открывается из России без липких обходов. Таблица уже собрана, осталось сверить цифры по свежим документам. Заглядывайте следом.</p>
+    <div class="article-tags"><span>#нейросети</span><span>#Zai</span><span>#GLM</span><span>#DeepSeek</span><span>#Qwen</span><span>#Kimi</span></div>
+    <div class="article-nav">
+        <a class="article-nav-link" href="zai-chat-glm-5-4.html"><span class="article-nav-arrow">←</span><span><span class="article-nav-title">Предыдущая: Клиент Z.ai и GLM 5.4</span></span></a>
+        <a class="article-nav-link article-nav-next" href="deepseek-limity.html"><span><span class="article-nav-title">Следующая: Лимиты DeepSeek: что ограничили</span></span><span class="article-nav-arrow">→</span></a>
+    </div></article>
+<aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+        <div class="toc">
+        <a href="#sec-po-kakoy-osi-sravnivayu-kontekst-kod-i-limity">По какой оси сравниваю: контекст, код и лимиты</a>
+        <a href="#sec-vesch-pervaya-30-megov-tekstov">Вещь первая: 30 мегов текстов</a>
+        <a href="#sec-vesch-vtoraya-neyroset-dlya-koda-i-pravki-v-chuz">Вещь вторая: нейросеть для кода и правки в чужом репозитории и приложении</a>
+        <a href="#sec-vesch-tretya-video-kotorogo-net-u-z-ai-i-qwen">Вещь третья: видео, которого нет у Z.ai и Qwen</a>
+        <a href="#sec-kimi-kredity-glubina-i-dlinnye-dokumenty">Kimi: кредиты, глубина и длинные документы</a>
+        <a href="#sec-chetyre-servisa-ryadom-z-ai-qwen-deepseek-i-kimi">Четыре сервиса рядом: Z.ai, Qwen, DeepSeek и Kimi</a>
+        <a href="#sec-chto-ne-zashlo-uzhe-v-samom-z-ai">Что не зашло уже в самом Z.ai</a>
+        <a href="#sec-komu-podoydut-servisy-neyroseti-z-ai-na-glm-fayl">Кому подойдут сервисы нейросети Z.ai на GLM: файлы, код и админка сайта</a>
+        <a href="#sec-chastye-voprosy-pro-z-ai-glm-5-3-flash-deepseek">Частые вопросы про Z.ai, GLM 5.3 Flash, DeepSeek, Qwen и Kimi</a>
+    </div>
+</aside>
+<button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+<div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+        <div class="toc">
+        <a href="#sec-po-kakoy-osi-sravnivayu-kontekst-kod-i-limity">По какой оси сравниваю: контекст, код и лимиты</a>
+        <a href="#sec-vesch-pervaya-30-megov-tekstov">Вещь первая: 30 мегов текстов</a>
+        <a href="#sec-vesch-vtoraya-neyroset-dlya-koda-i-pravki-v-chuz">Вещь вторая: нейросеть для кода и правки в чужом репозитории и приложении</a>
+        <a href="#sec-vesch-tretya-video-kotorogo-net-u-z-ai-i-qwen">Вещь третья: видео, которого нет у Z.ai и Qwen</a>
+        <a href="#sec-kimi-kredity-glubina-i-dlinnye-dokumenty">Kimi: кредиты, глубина и длинные документы</a>
+        <a href="#sec-chetyre-servisa-ryadom-z-ai-qwen-deepseek-i-kimi">Четыре сервиса рядом: Z.ai, Qwen, DeepSeek и Kimi</a>
+        <a href="#sec-chto-ne-zashlo-uzhe-v-samom-z-ai">Что не зашло уже в самом Z.ai</a>
+        <a href="#sec-komu-podoydut-servisy-neyroseti-z-ai-na-glm-fayl">Кому подойдут сервисы нейросети Z.ai на GLM: файлы, код и админка сайта</a>
+        <a href="#sec-chastye-voprosy-pro-z-ai-glm-5-3-flash-deepseek">Частые вопросы про Z.ai, GLM 5.3 Flash, DeepSeek, Qwen и Kimi</a>
+    </div>
+</div>
+    </div>
+</main>
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+<script>
+(function(){
+  var tt=document.querySelector('.toc-toggle'), tp=document.getElementById('tocPanel');
+  if(!tt||!tp) return;
+  tt.addEventListener('click',function(){ var o=tp.classList.toggle('open'); tt.setAttribute('aria-expanded', o?'true':'false'); });
+  tp.addEventListener('click',function(e){ if(e.target&&e.target.tagName==='A'){ tp.classList.remove('open'); tt.setAttribute('aria-expanded','false'); } });
+  document.addEventListener('click',function(e){ if(!tp.classList.contains('open')) return; if(tp.contains(e.target)||tt.contains(e.target)) return; tp.classList.remove('open'); tt.setAttribute('aria-expanded','false'); });
+})();
+</script>
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
