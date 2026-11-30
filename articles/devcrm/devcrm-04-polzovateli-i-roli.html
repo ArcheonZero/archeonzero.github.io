@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Как в CRM на WPF развести роли пользователей: четыре уровня доступа, проверка роли в коде, фильтрация данных и грабли со строкой вместо enum. DevCrm 04.">
+    <title>DevCrm 04 - Пользователи и роли в CRM на WPF: управление доступом — Archeon Zero</title>
+    <meta name="keywords" content="роли пользователей в crm, управление пользователями, распределение прав доступа, rbac, wpf, mvvm, csharp, devcrm">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="DevCrm 04 - Пользователи и роли в CRM на WPF: управление доступом — Archeon Zero">
+    <meta property="og:description" content="Как в CRM на WPF развести роли пользователей: четыре уровня доступа, проверка роли в коде, фильтрация данных и грабли со строкой вместо enum. DevCrm 04.">
+    <meta property="og:image" content="img/devcrm-04-01-roli-polzovateley-crm-wpf.png">
+    <meta property="article:published_time" content="2026-11-30T00:00:00+03:00">
+    <meta property="article:section" content="Разработка">
+    <meta property="article:tag" content="WPF, C#, MVVM, CRM, SQLite, DevCrm">
+    <link rel="canonical" href="https://archeonzero.ru/articles/devcrm/devcrm-04-polzovateli-i-roli.html">
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и цикл DevCrm">
+        <h3>Разделы сайта</h3>
+        <a href="../../index.html">Главная</a>
+        <a href="../../index.html#proekty">Проекты</a>
+        <a href="../../index.html#stati">Статьи</a>
+        <a href="../../index.html#ploshadki">Площадки</a>
+        <a href="../../index.html#kontakty">Контакты</a>
+        <h3>Цикл DevCrm</h3>
+        <a href="devcrm-00-razrabotka-crm-na-wpf.html"><strong>00</strong> Как делали CRM на WPF: от идеи до прототипа</a>
+        <a href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html"><strong>01</strong> Почему не редактируются контакты?</a>
+        <a href="devcrm-02-arhitektura-sloev-crm-na-wpf.html"><strong>02</strong> Архитектура, слои и первые модели</a>
+        <a href="devcrm-03-korzina-myagkoe-udalenie-crm.html"><strong>03</strong> Корзина и мягкое удаление</a>
+        <a class="sb-active" href="devcrm-04-polzovateli-i-roli.html"><strong>04</strong> Пользователи и роли</a>
+        <a href="https://teletype.in/@archeonzero/TszNycO_oXQ" target="_blank"><strong>05</strong> «Кандовенько выглядит»</a>
+        <a href="https://teletype.in/@archeonzero/7OhnHwkPCkF" target="_blank"><strong>06</strong> «Верхняя панель ушла к себе!»</a>
+        <a href="https://teletype.in/@archeonzero/HAHIemNcfxP" target="_blank"><strong>07</strong> Чат в CRM: нужен ли он</a>
+        <a href="https://teletype.in/@archeonzero/J7P7gLMcQQA" target="_blank"><strong>08</strong> MainViewModel 1300+ строк</a>
+        <a href="https://teletype.in/@archeonzero/2279Vq-rrWZ" target="_blank"><strong>09</strong> Единая система стилей WPF</a>
+        <a href="https://teletype.in/@archeonzero/2fcmL1RhnBR" target="_blank"><strong>10</strong> Как поставить точку</a>
+</aside>
+        <article class="article">
+    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 04</div>
+    <h1>DevCrm 04 - Пользователи и роли в CRM на WPF: как я разделил доступ и не запутался в правах</h1>
+    <p># DevCrm 04 - Пользователи и роли в CRM на WPF: как я разделил доступ и не запутался в правах</p>
+    <figure>
+        <img src="img/devcrm-04-01-roli-polzovateley-crm-wpf.png" alt="Схема четырёх ролей пользователей в CRM на WPF: User, Manager, SuperManager, Admin">
+        <figcaption>Роли пользователей в CRM на WPF: четыре уровня — от своих клиентов до полного контроля базы.</figcaption>
+    </figure>
+    <p>Кто-то поправил чужую карточку в базе. Кто-то снёс запись. И уже не понять, кто что делал и кто за что отвечает, потому что месяц назад срм-ка была рассчитана на одни руки: сам завёл, сам обработал, сам и в ответе. А потом появился второй человек, за ним третий, и началось. <strong>Пиши пропало.</strong></p>
+    <p>Стоп. Порядок начинается не с настроек, а с людей: как я разделил доступ в CRM так, чтобы у каждого был свой участок базы, чужие записи были чужими, а опасные кнопки сами спрашивали роль. Покажу на живом коде: строка-правило, пара проверок в сервисе, вкладка для старших. И обещаю грабли под занавес, на которые сам наступил, чтобы вы в них не влезли.</p>
+    <h2 id="sec-kto-zhivet-v-crm-yuzery-menedzhery-i-adminy">Кто живёт в CRM: юзеры, менеджеры и админы</h2>
+    <p>Первым делом — люди: кто вообще живёт в системе и кто ею распоряжается. Очень интересно! А чтобы решать этот вопрос, надо понимать, что мы вообще защищаем. По-умному это Customer Relationship Management, а по-нашему записная книжка с идеальной памятью на людей: помнит, кто твой человек, что ему нужно и когда о себе напомнить. Вещь полезная, пока вы в ней хозяйствуете в гордом одиночестве.</p>
+    <p>Как только людей в системе несколько, без распределения ролей приложение превращается в проходной двор, и это жутко бесит. Утренний разбор того дня я помню дословно:</p>
+    <ul>
+        <li>Кто правил не своё? Тишина на весь опенспейс.</li>
+        <li>А кто снёс целую строку базы? Тишина вдвойне, аж обидно. Понятно, с кем имею дело.</li>
+    </ul>
+    <p>Так кто же и с чем взаимодействует? Понятно: юзер, он же менеджер, — с клиентом. А как? Получает его карточку из CRM и начинает обрабатывать: контакты, задачи, обещания. Что и когда сделать, на виду. Создаётся запись, и ей тут же назначается ответственный. А назначает либо менеджер, либо кто-то повыше. Правило &#171;кто завёл, тот и в ответе&#187; запомните: дальше на нём стоят все проверки.</p>
+    <p>И тут, на второй неделе общего доступа, всплывает главный вопрос: кто что может открывать и делать, то есть сама система прав доступа в CRM. Чужие карточки в списке не появляются вовсе. Свои — всегда на экране. А редактировать? Только свои записи! В сухой логике моей срм-ки это и есть жёсткий контроль доступа: <strong>у каждого свой участок, чужой участок не твой</strong>, а порядок в границах держит чёткое разграничение ролей в приложении.</p>
+    <h2 id="sec-roli-polzovateley-v-crm-chetyre-urovnya-dost">Роли пользователей в CRM: четыре уровня доступа и кто что может</h2>
+    <p>Но и это полдела: осталось решить, кто может удалять по-настоящему. В сухом остатке получилось четыре касты:</p>
+    <ul>
+        <li>User — работает только со своими клиентами.</li>
+        <li>Manager — видит все записи и возвращает их из корзины.</li>
+        <li>SuperManager — всё, что Manager, плюс безвозвратная зачистка.</li>
+        <li>Admin — управление юзерами, настройки, полный доступ.</li>
+    </ul>
+    <p>Почему четыре уровня, а не два? Два — это качели: либо в CRM все могут всё, либо никто ничего. Первое напоминает знакомый проходной двор, только теперь с пропуском на шее. Во втором менеджер за каждой стёртой строкой бегает к админу, как за справкой в жэк. А между &#171;работать с клиентами&#187; и &#171;чинить настройки&#187; живёт целая прослойка: кому-то надо уметь вернуть стёртую запись, а окончательно удалять должен только тот, кто понимает, что корзина уже точно не поможет.</p>
+    <p>Такое распределение прав разруливает оттенки. И вечный вопрос &#171;почему у соседа список шире&#187; отпадает сам: сосед видит ровно то, что ведёт.</p>
+    <p>Так и вырисовывается карта территорий: у каждой касты свой район и свой уровень силы.</p>
+    <p>Сразу скажу: сама по себе четырехуровневая ролевая модель доступа звучит громоздко, но на практике она разгружает голову. Я перестал гадать, что мне можно, а что нет: у каждой роли свой допуск и контроль в сервисе, заданы заранее. <strong>Меньше свободы, меньше соблазнов.</strong></p>
+    <p>С тех пор менеджер не лезет в чужие карточки, суперменеджер не боится, что кто-то ещё без спроса сотрёт базу, а админ отвечает только за настройку системы. Разграничение прав — это способ не превратить CRM в общий котёл, где все копаются во всём подряд. До каст я варился в этом котле сам, в трёх лицах: сам завёл, сам обработал, сам и в ответе.</p>
+    <p>Кстати, а у вас сколько человек может парой щелчков разнести всю базу? Если точного ответа нет за секунду, порядок в доступах пока на бумаге, и это грустно.</p>
+    <figure>
+        <img src="img/devcrm-04-02-raspredelenie-prav-dostupa.png" alt="Таблица распределения прав доступа по ролям в CRM на WPF">
+        <figcaption>Распределение прав доступа по ролям: кто видит своих клиентов, а кто — всю базу.</figcaption>
+    </figure>
+    <h2 id="sec-proverka-dostupa-v-kode-stroka-pravilo-i-aut">Проверка доступа в коде: строка-правило и AuthService</h2>
+    <p>Ну как-то так. Тем же вечером от слов переходим к коду: создаём правило в Models — все, кто ходит в CRM под своей учёткой, это юзеры:</p>
+    <pre>public string Role { get; set; } = &quot;User&quot;; // User, Manager, SuperManager, Admin</pre>
+    <p>В AuthService проверяем роль:</p>
+    <pre>public bool IsSuperManager() =&gt; _currentUser?.Role == &quot;SuperManager&quot;;</pre>
+    <p>И протягиваем в MainViewModel:</p>
+    <pre>public bool IsSuperManager =&gt; _authService.IsSuperManager();</pre>
+    <p>Теперь команда окончательного удаления проходит проверку роли в коде:</p>
+    <pre>if (!IsSuperManager)
+{
+MessageBox.Show(&quot;Только SuperManager или Admin могут окончательно удалять клиентов.&quot;,
+&quot;Доступ запрещён&quot;, MessageBoxButton.OK, MessageBoxImage.Warning);
+return;
+}</pre>
+    <p>Заметили, сколько тут кода? Мало. Ни таблиц прав, ни отдельного окна безопасности в CRM (всё честно) — правило в модели и проверка доступа перед опасным действием. Это не лень, а осознанный минимум: <strong>чем меньше мест, где спрятаны код и проверки, тем меньше шансов запутаться</strong>. Стабильно, предсказуемо, скучно и путаться не в чем. Я, честно, тоже не сразу в это поверил.</p>
+    <h2 id="sec-grablya-stroka-vmesto-enum-i-sotrudnik-prizr">Грабля: строка вместо enum и сотрудник-призрак</h2>
+    <p>Здесь, между прочим, прячется грабля, на которую я наступил позже. Поле с уровнем доступа у меня живёт обычной строкой, а не enum: как-то под конец рабочего дня, опечатался и написал SuperManagerr с тремя &#171;р&#187;. Приложение согласилось не задумываясь, услужливое до безобразия, ничего не заподозрило, а у нового сотрудника оказался пустой экран. Полчаса я искал, почему. Искал и злился, честное слово. Знаете, что обиднее всего? Ошибки нет: всё принимается, но ведёт себя не с тем, с кем я хотел.</p>
+    <pre>public enum UserRole { User, Manager, SuperManager, Admin }</pre>
+    <p><strong>Компилятор строки не проверяет, тестирование проходит, ловится только глазами.</strong> Коллега, глядя на пустой экран новичка, съязвил: — Поздравляю, ты завёл сотрудника-призрака. Отвечать было нечего: своя опечатка, свой караул. У программистов для этого есть термин <em>stringly typed</em>: важные вещи, завёрнутые в строки. Лечится строчкой перечисления: опечатка перестаёт собираться в Visual Studio до запуска. Пока оставил как есть: четыре значения нагляднее в коде, чем справочник, но бэклог я завёл, и этот пункт там первый.</p>
+    <p>Менять все проверки разом не стал: дороже сломать работающее. Вывод записал на полях: <strong>система допуска, собранная на строках, прощает всё, кроме внимательности</strong>. А внимательность к вечеру всегда кончается.</p>
+    <h2 id="sec-upravlenie-polzovatelyami-vkladka-dlya-admin">Управление пользователями: вкладка для админа</h2>
+    <p>Есть и место, где эти уровни раздают: главный участок админа — вкладка &#171;Пользователи&#187;. Она открыта всем, но каждому рисует свою картинку:</p>
+    <ul>
+        <li>User — видит только имена и роли.</li>
+        <li>Manager — имена, роли и контакты.</li>
+        <li>SuperManager — то же самое.</li>
+        <li>Admin — полный список плюс управление: добавлять, редактировать, блокировать, назначать роли.</li>
+    </ul>
+    <p>Для админа это рабочее место: <strong>управление пользователями без прыжков по меню</strong>. Роли пользователей, блокировки, сотрудники — всё в едином окне. На неделе повторил за минуту: завёл сотрудника, назначил роль, заблокировал уволившегося. Три движения, и порядок. Остальным туда лезть незачем: список нужен, чтобы понимать расклад по людям. Пусть не смущает скучный вид: в здоровой системе такие списки скучные по определению, и это правильно. Территория каждого обозначена, поддержка CRM упрощается: виден расклад фронтов.</p>
+    <p>Роли в приложении смотрят не на человека, а на его уровень: сменил вкладку, и сразу понятно, что ты можешь. У меня ролевая модель доступа в десктопной CRM на WPF устроена без сервера и без сложной магии. Вся конструкция держится на нескольких булевых свойствах во ViewModel и паре проверок в сервисах. И главное — не перепутать, где проверять: <strong>скрыть кнопку в интерфейсе мало, надо ещё проверять роль в коде самого метода</strong>, иначе любое ограничение превращается в декорацию.</p>
+    <figure>
+        <img src="img/devcrm-04-03-upravlenie-polzovatelyami-crm.png" alt="Вкладка управления пользователями в CRM на WPF с ролями и блокировками">
+        <figcaption>Управление пользователями в CRM: роли, блокировки и статусы сотрудников в одном окне.</figcaption>
+    </figure>
+    <h2 id="sec-kak-spryatat-knopku-v-wpf-privyazki-i-inotif">Как спрятать кнопку в WPF: привязки и INotifyPropertyChanged</h2>
+    <p>А прятать кнопку от чужих рук в WPF — сплошное удовольствие: фреймворк с библиотеками под десктоп на все случаи. В WPF-приложении привязка видимости делается строкой кода: подписываешь кнопку на булево свойство во ViewModel, и экран сам понимает, что ему показывать, а что держать в тени, без всякой ручной перерисовки интерфейса.</p>
+    <p>Рядом с этой идиллией лежит тонкость, которую WPF прячет от новичка. Привязка смотрит на свойство, но <strong>чтобы экран заметил перемену, свойство обязано сообщить о смене</strong>: интерфейс INotifyPropertyChanged и вызов PropertyChanged в сеттере. Забыл реализовать уведомления, и получается смешно: свойства услужливо хранят новые значения, а кнопка в интерфейсе не появляется, потому что никто не крикнул экрану, вернувшемуся с обеда. Код выглядит правильным. Проходит проверки. Даже работает.</p>
+    <p>Ловится в окне Output, в серых строчках про несработавшую привязку, которые я поначалу пролистывал. Теперь читаю: Output висит открытым всегда, и каждая строка про BindingExpression это вопрос, на который надо ответить, а не белый шум.</p>
+    <p>Вся эта отладка проста ещё и потому, что локальная CRM на WPF — не веб, где на каждый чих гоняются запросы к серверу через API, а безопасностью рулит серверный код. Здесь всё живёт под общей крышей: строка подключения в конфиге, файл базы на той же машине, и связка WPF и MVVM раскладывает всё по местам: границы в логике сервисных классов, картинка на экране. Никакого шаманства: крайний в любой передряге известен заранее, и это я.</p>
+    <h2 id="sec-bag-kotoryy-ne-rugaetsya-propavshiy-ismanage">Баг, который не ругается: пропавший IsManager</h2>
+    <p>И тут в этой удобной картине выяснилась забавная вещь. СуперМенеджеров добавили, а менеджеров?.. Нет менеджеров — перевелись все! Сидим, смотрим друг на друга. Не пойдёт. Роль в списке объявили, а отдельный метод для неё забыли. Поэтому в сервисах нужен метод:</p>
+    <pre>public bool IsManager()
+{
+return _currentUser?.Role == &quot;Manager&quot;;
+}</pre>
+    <p>И тогда уже вьюмодель может честно сказать:</p>
+    <pre>public bool IsManager =&gt; _userService.IsManager();</pre>
+    <p>Классический баг: на бумаге роль есть, а в коде — пусто, кнопки для менеджеров не появились, проверки молчали, а лог ошибок и вовсе чистый: система не ругается на то, что забыто. Ни намёка, ни сообщения. Приложение делает вид, что так и задумано. Поймал я его за десять минут отладчиком и злорадно хмыкнул: тестирование такую дыру спокойно пропускает. Но мораль запомнил: если что-то объявлено в списке, оно должно появиться и в коде, и до релиза доживёт.</p>
+    <p>Кстати, без магии. Сначала подозревал всё на свете, кроме себя. База? Вряд ли: целая. Кэш? Тот вообще ни при чём. Студия? Ну уж нет. Потом точка останова в конструкторе вьюмодели, F5, окно Locals, и в нём нет свойства IsManager: привязке не за что цепляться. Открываю AuthService, а метода в нём нет: я его не написал, проверять нечего. <strong>Отладчик не чинит код, он показывает место, где я наврал сам себе.</strong> С тех пор брейкпоинт ставлю раньше, чем начинаю гадать.</p>
+    <p>Теперь любая команда задаёт сервису тот же вопрос: &#171;а мне это можно?&#187; и решает, показывать действие или прятать. Правила не размазываются по кнопкам и не дублируются в окнах — собираются в сервисах. Если завтра придумают пятую роль, добавишь метод в сервис, и все запреты подтянутся сами, без беготни по всему проекту с паяльником наперевес.</p>
+    <p>Вот главная фича сервисного слоя для ролей в приложении: <strong>роль описана один раз, и вся система смотрит на неё одинаково</strong>. Хочешь вспомнить, какие роли пользователей у тебя заведены? Открой AuthService и UserService, и весь расклад на ладони: где фильтруются клиенты, где стирается окончательно, где рулят настройки. Не надо прыгать по окнам и вспоминать, где какую проверку запихнул.</p>
+    <figure>
+        <img src="img/devcrm-04-04-roli-v-prilozhenii-mvvm.png" alt="Схема проверки роли в сервисном слое MVVM-приложения на WPF">
+        <figcaption>Роли в приложении на WPF и MVVM: роль описана один раз, а смотрят на неё все команды.</figcaption>
+    </figure>
+    <h2 id="sec-filtraciya-dannyh-svoe-kazhdomu">Фильтрация данных: своё — каждому</h2>
+    <p>Дальше рисуем сами границы в интерфейсе. Ну а чтобы у юзеров в списке были только их люди — фильтруем при загрузке:</p>
+    <pre>if (!IsAdmin &amp;&amp; !IsSuperManager &amp;&amp; !IsManager)
+{
+var list = await _clientService.GetAllAsync(false);
+list = list.Where(c =&gt; c.AssignedUserId == CurrentUser.Id).ToList();
+Clients = new ObservableCollection&lt;Client&gt;(list);
+}</pre>
+    <p>А для окончательного удаления — отдельная проверка, что запись не привязана к админу или суперу:</p>
+    <pre>var assignedUser = _userService.GetUserById(SelectedDeletedClient.AssignedUserId ?? 0);
+if (assignedUser?.Role == &quot;Admin&quot; || assignedUser?.Role == &quot;SuperManager&quot;)
+{
+MessageBox.Show(&quot;Вы не можете окончательно удалить клиента, привязанного к администратору или суперменеджеру.&quot;,
+&quot;Доступ запрещён&quot;, MessageBoxButton.OK, MessageBoxImage.Warning);
+return;
+}</pre>
+    <p>Нюанс, который я понял не сразу: у рядового менеджера перед глазами только своё, а руководитель обязан обозревать всех: иначе не проконтролировать работу команды. Фильтр у меня включается по условию роли: админ, суперменеджер и менеджер, которым положено держать в поле зрения всю команду, получают полный список, а обычному сотруднику достаются только закреплённые за ним люди.</p>
+    <p>Эта арифметика видна сразу: зашёл менеджер, очутился на своём участке, поработал — и ни единой лишней записи перед ним, чистый рабочий стол. Ничего лишнего, строгие границы.</p>
+    <p>У этого правила есть обратная сторона: сделай фильтр криво — и сотрудник либо утонет в чужих записях, либо, наоборот, потеряет свою базу и полдня будет бегать по кабинетам с вопросом, куда всё делось, хотя кнопки он и не трогал. <strong>Фильтрация идёт сразу при загрузке, ещё до интерфейса</strong>: роли в приложении решают, что показывать, а не человек вручную прячет лишнее. Из таких мелочей складывается защита данных, которую не стыдно показать заказчику: работает ровно и надёжно. Без сюрпризов и полночных звонков.</p>
+    <h2 id="sec-cena-filtra-obem-dannyh-i-where">Цена фильтра: объём данных и WHERE</h2>
+    <p>Но у территории есть цена, и у фильтра эта цена — объём данных. Пока клиентов было немного, CRM летала: выгрузил всё, отрезал лишнее LINQ-ом, показал список, и это была красота. Когда строки перевалили за пару тысяч, при открытии вкладки стала заметна ленивая пауза: интерфейс замирает на полсекунды, и человек успевает подумать, что всё зависло, мысленно распрощаться с несохранённым и повернуться к соседу:</p>
+    <ul>
+        <li>У тебя тоже висит?</li>
+        <li>У меня работает. Только что фильтр в запрос переписал, летает.</li>
+    </ul>
+    <p>Я тогда тоже переписал — только не запрос, а приоритеты: полчаса просидел в профайлере и честно почувствовал себя глупо, когда увидел, сколько лишнего ходит по сети.</p>
+    <p>Причина техническая: выборка идёт целиком, а отрезание лишнего происходит уже у того, кто открыл вкладку.</p>
+    <p>Правильное место для фильтра — слой данных: запрос к базе, WHERE по ответственному, в идеале по проиндексированному полю, чтобы лишние записи вообще не ходили по сети. У себя я пока оставил как есть. Сначала было незаметно, а потом стало заметно. Такие вещи не чинятся в последний момент, они закладываются заранее. Загляните к себе (проверено на своей шкуре): фильтр в памяти или в запросе? Разница проявится внезапно, в самый тихий и неподходящий момент.</p>
+    <p>Не админ и не супер — иди на... жуй опилки. Ну вы поняли!))) Вот так юзеры стали просто юзерами.</p>
+    <h2 id="sec-komu-podoydet-takoy-podhod">Кому подойдёт такой подход</h2>
+    <p>Разбор закончен, примерьте всё на себя.</p>
+    <p>Если вы:</p>
+    <ul>
+        <li>пишете CRM на WPF и хотите разграничить права доступа между сотрудниками;</li>
+        <li>ищете примеры реализации ролевой модели <em>(RBAC)</em> в MVVM;</li>
+        <li>столкнулись с тем, что чужие данные не отделены от рядовых сотрудников;</li>
+        <li>хотите понять, как безопасно реализовать удаление записей в базе;</li>
+        <li>разрастаетесь командой и хотите навести порядок в ролях.</li>
+    </ul>
+    <p>А вот не подойдёт, если вы:</p>
+    <h2 id="sec-chastye-voprosy">Частые вопросы</h2>
+    <ul>
+        <li>используете готовые фреймворки безопасности (ASP.NET Identity) — там эти механизмы уже встроены;</li>
+        <li>работаете с веб-приложениями, где авторизация происходит на уровне сервера.</li>
+    </ul>
+    <p class="faq-q"><strong>Зачем разделять роли в локальной CRM?</strong></p>
+    <p>Практика простая: даже в десктопном WPF-приложении надо знать, кто и что меняет. Если в CRM несколько менеджеров работают за общим компьютером или через общую базу (например, PostgreSQL), разделение ролей спасает от случайного удаления чужих записей, бэкап и тот не всегда выручает. Роли в приложении дисциплинируют, как порядок в проекте: вроде необязательно, а через месяц без них никто не найдёт ничего.</p>
+    <p class="faq-q"><strong>Что такое RBAC в WPF?</strong></p>
+    <figure>
+        <img src="img/devcrm-04-05-rbac-rolevaya-model.png" alt="Ролевая модель доступа RBAC в десктопной CRM на WPF">
+        <figcaption>Ролевая модель RBAC: права выдаются роли, а не человеку — и проверяются в сервисе.</figcaption>
+    </figure>
+    <p>Role-Based Access Control (RBAC) — это подход, при котором доступ выдаётся не конкретному человеку, а его роли. В коде это условие перед критической операцией: if (user.Role == &quot;Admin&quot;). Грубо говоря, система спрашивает не &#171;кто ты такой&#187;, а &#171;что тебе разрешено&#187; на этой вкладке, и по ответу решает, пускать или нет. Это принцип минимальных привилегий, только без пафоса.</p>
+    <p class="faq-q"><strong>Как скрыть вкладку от обычного юзера?</strong></p>
+    <p>Самый простой способ в WPF — привязать свойство Visibility вкладки к булеву свойству во ViewModel (например, IsAdmin). Если роль не подходит, вкладка вообще не рендерится. Так вкладка сама знает, кому что показывать: решение принимает не человек, а роль.</p>
+    <p class="faq-q"><strong>Почему важна проверка роли в коде, а не только в UI?</strong></p>
+    <p>Потому что интерфейс можно обойти: любая атака начинается с обхода кнопки. Если скроете кнопку удаления, но оставите метод публичным, опытный юзер или хакер вызовет его программно. Шифрование тут не спасёт: проверка доступа в коде метода (if (!IsSuperManager) return;) — последний рубеж обороны вашей црм системы.</p>
+    <p class="faq-q"><strong>Что, если ролей станет больше?</strong></p>
+    <p>Ничего страшного. Главная фича такого подхода — роли не зашиты в логику каждой кнопки, а проверяются через сервис. Добавил роль, завёл метод IsAnalyst, и все подхватили новое правило. Главное не сваливать проверки в кашу, а держать их в сервисе, чтобы правки в правах доступа не превращались в квест по всему проекту.</p>
+    <p class="faq-q"><strong>Что такое управление пользователями в CRM на WPF и как это работает?</strong></p>
+    <p>Это набор действий, который в моей срм-ке достался админу: добавить сотрудника, назначить или сменить уровень, заблокировать, посмотреть, кто за какой участок отвечает. В локальной CRM всё это живёт на вкладке Пользователи и в паре проверок доступа в сервисах — без сервера, без API, без миграций, без интеграций и без лицензий на доступ. Только WPF, MVVM и аккуратная, почти домашняя раздача уровней доступа.</p>
+    <p class="faq-q"><strong>Кто должен распределять права — разработчик или админ?</strong></p>
+    <p>Оба, но по очереди. Разработчик разово закладывает распределение прав по ролям в код: роль в модели, проверки в сервисах, привязки во ViewModel. Дальше админ назначает, кому что положено: проверка доступа в CRM работает сама. Лучше сделать это сразу, а не &#171;когда-нибудь потом&#187;: перекраивать допуски в готовой CRM на порядок муторнее, чем заложить с самого начала.</p>
+    <p>Вся ролевая модель доступа в локальной CRM — это распределение прав по ролям, собранное в четыре правила: каждый юзер работает со своим участком, руководитель видит всех своих, суперменеджер управляет удалением, а админ раздаёт роли. Четыре строчки устава, и никаких вечерних совещаний на тему &#171;а кто это сделал&#187;. Обе сцены из первого абзаца я наблюдал лично, и обе стоили мне пары нервных клеток; теперь спокойный сон разработчика входит в комплект, а утренний разбор превратился в формальность: все при своих участках.</p>
+    <p>В моей срм-ке всё сошлось на простом принципе: доступ в CRM на WPF даётся роли, а не человеку. Управление доступом здесь — не серверная магия, а аккуратные проверки в коде, повторяющиеся в каждой критичной команде. Безопасность при этом не стала самоцелью: доступ разграничен ровно настолько, чтобы работать было удобно и не бояться случайно что-то сломать. Каждый при своём участке, границы охраняет сама система, и порядок в базе перестаёт быть квестом.</p>
+    <p>Закончил, выдохнул, посмотрел на экране, глаза уже в кучку от <em>private public string bool</em>, утомляет эта борьба с кодом, надо глянуть как работает. Перехожу в интерфейс, а там ТАКОЕ... но об этом уже в следующий раз — в следующей статье.</p>
+    <p>#NET #CSharp #Программирование #CRM #WPF #MVVM #Разработка_десктопных_приложений #Visual_Studio #отладка_кода #Архитектура_приложений #Безопасность</p>
+    <p>NET, CSharp, Программирование, WPF, MVVM, Разработка_десктопных_приложений, Visual_Studio, отладка_кода, Архитектура_приложений, Безопасность, RBAC, CRM, роли пользователей</p>
+
+    <hr class="article-hr">
+
+    <div class="article-tags">
+        <span>#DevCrm</span>
+        <span>#WPF</span>
+        <span>#CSharp</span>
+        <span>#CRM</span>
+        <span>#MVVM</span>
+        <span>#RBAC</span>
+        <span>#программирование</span>
+    </div>
+
+    <nav class="article-nav" aria-label="Навигация по циклу">
+        <a class="article-nav-link article-nav-prev" href="devcrm-03-korzina-myagkoe-udalenie-crm.html">
+            <span class="article-nav-arrow">←</span>
+            <span class="article-nav-label"><span class="article-nav-title">03 · Корзина, восстановление и мягкое удаление</span></span>
+        </a>
+        <a class="article-nav-link article-nav-next" href="https://teletype.in/@archeonzero/TszNycO_oXQ" target="_blank" rel="noopener">
+            <span class="article-nav-label"><span class="article-nav-title">05 · «Что-то как-то кандовенько выглядит»</span></span>
+            <span class="article-nav-arrow">→</span>
+        </a>
+    </nav>
+</article>
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-kto-zhivet-v-crm-yuzery-menedzhery-i-adminy">Кто живёт в CRM: юзеры, менеджеры и админы</a>
+        <a href="#sec-roli-polzovateley-v-crm-chetyre-urovnya-dost">Роли пользователей в CRM: четыре уровня доступа и кто что может</a>
+        <a href="#sec-proverka-dostupa-v-kode-stroka-pravilo-i-aut">Проверка доступа в коде: строка-правило и AuthService</a>
+        <a href="#sec-grablya-stroka-vmesto-enum-i-sotrudnik-prizr">Грабля: строка вместо enum и сотрудник-призрак</a>
+        <a href="#sec-upravlenie-polzovatelyami-vkladka-dlya-admin">Управление пользователями: вкладка для админа</a>
+        <a href="#sec-kak-spryatat-knopku-v-wpf-privyazki-i-inotif">Как спрятать кнопку в WPF: привязки и INotifyPropertyChanged</a>
+        <a href="#sec-bag-kotoryy-ne-rugaetsya-propavshiy-ismanage">Баг, который не ругается: пропавший IsManager</a>
+        <a href="#sec-filtraciya-dannyh-svoe-kazhdomu">Фильтрация данных: своё — каждому</a>
+        <a href="#sec-cena-filtra-obem-dannyh-i-where">Цена фильтра: объём данных и WHERE</a>
+        <a href="#sec-komu-podoydet-takoy-podhod">Кому подойдёт такой подход</a>
+        <a href="#sec-chastye-voprosy">Частые вопросы</a>
+    </div>
+</aside>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+<div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-kto-zhivet-v-crm-yuzery-menedzhery-i-adminy">Кто живёт в CRM: юзеры, менеджеры и админы</a>
+        <a href="#sec-roli-polzovateley-v-crm-chetyre-urovnya-dost">Роли пользователей в CRM: четыре уровня доступа и кто что может</a>
+        <a href="#sec-proverka-dostupa-v-kode-stroka-pravilo-i-aut">Проверка доступа в коде: строка-правило и AuthService</a>
+        <a href="#sec-grablya-stroka-vmesto-enum-i-sotrudnik-prizr">Грабля: строка вместо enum и сотрудник-призрак</a>
+        <a href="#sec-upravlenie-polzovatelyami-vkladka-dlya-admin">Управление пользователями: вкладка для админа</a>
+        <a href="#sec-kak-spryatat-knopku-v-wpf-privyazki-i-inotif">Как спрятать кнопку в WPF: привязки и INotifyPropertyChanged</a>
+        <a href="#sec-bag-kotoryy-ne-rugaetsya-propavshiy-ismanage">Баг, который не ругается: пропавший IsManager</a>
+        <a href="#sec-filtraciya-dannyh-svoe-kazhdomu">Фильтрация данных: своё — каждому</a>
+        <a href="#sec-cena-filtra-obem-dannyh-i-where">Цена фильтра: объём данных и WHERE</a>
+        <a href="#sec-komu-podoydet-takoy-podhod">Кому подойдёт такой подход</a>
+        <a href="#sec-chastye-voprosy">Частые вопросы</a>
+    </div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
