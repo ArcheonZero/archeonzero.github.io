@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Как я за вечер вытащил интерфейс CRM на WPF из Windows ME: палитра и базовые стили в ресурсах, стили кнопок, вкладки и таблицы, единый ResourceDictionary без сторонних библиотек. DevCrm 05.">
+    <title>DevCrm 05 - Кандовенько выглядит: стилизация интерфейса WPF — Archeon Zero</title>
+    <meta name="keywords" content="стилизация wpf, стиль интерфейса приложения, стили кнопок crm, resourcedictionary, xaml, crm на wpf, devcrm">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="DevCrm 05 - Кандовенько выглядит: стилизация интерфейса WPF — Archeon Zero">
+    <meta property="og:description" content="Как я за вечер вытащил интерфейс CRM на WPF из Windows ME: палитра и базовые стили в ресурсах, стили кнопок, вкладки и таблицы, единый ResourceDictionary без сторонних библиотек. DevCrm 05.">
+    <meta property="og:image" content="img/devcrm-05-01-wpf-styling-cover.png">
+    <meta property="article:published_time" content="2026-08-16T00:00:00+03:00">
+    <meta property="article:section" content="Разработка">
+    <meta property="article:tag" content="WPF, C#, MVVM, CRM, SQLite, DevCrm">
+    <link rel="canonical" href="https://archeonzero.ru/articles/devcrm/devcrm-05-kandovenko.html">
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и цикл DevCrm">
+        <h3>Разделы сайта</h3>
+        <a href="../../index.html">Главная</a>
+        <a href="../../index.html#proekty">Проекты</a>
+        <a href="../../index.html#stati">Статьи</a>
+        <a href="../../index.html#ploshadki">Площадки</a>
+        <a href="../../index.html#kontakty">Контакты</a>
+        <h3>Цикл DevCrm</h3>
+        <a href="devcrm-00-razrabotka-crm-na-wpf.html"><strong>00</strong> Как делали CRM на WPF: от идеи до прототипа</a>
+        <a href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html"><strong>01</strong> Почему не редактируются контакты?</a>
+        <a href="devcrm-02-arhitektura-sloev-crm-na-wpf.html"><strong>02</strong> Архитектура, слои и первые модели</a>
+        <a href="devcrm-03-korzina-myagkoe-udalenie-crm.html"><strong>03</strong> Корзина и мягкое удаление</a>
+        <a href="devcrm-04-polzovateli-i-roli.html"><strong>04</strong> Пользователи и роли</a>
+        <a class="sb-active" href="devcrm-05-kandovenko.html"><strong>05</strong> Кандовенько выглядит: стилизация WPF</a>
+        <a href="https://teletype.in/@archeonzero/7OhnHwkPCkF" target="_blank"><strong>06</strong> Верхняя панель ушла к себе</a>
+        <a href="https://teletype.in/@archeonzero/HAHIemNcfxP" target="_blank"><strong>07</strong> Чат в CRM: нужен ли он</a>
+        <a href="https://teletype.in/@archeonzero/J7P7gLMcQQA" target="_blank"><strong>08</strong> MainViewModel 1300+ строк</a>
+        <a href="https://teletype.in/@archeonzero/2279Vq-rrWZ" target="_blank"><strong>09</strong> Единая система стилей WPF</a>
+        <a href="https://teletype.in/@archeonzero/2fcmL1RhnBR" target="_blank"><strong>10</strong> Как поставить точку</a>
+</aside>
+        <article class="article">
+    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 05</div>
+    <h1 class="article-h1">DevCrm 05 - Что-то как-то &#171;кандовенько&#187; выглядит окно интерфейса CRM приложения WPF, тебе так не кажется? Стилизация Windows приложения своими руками</h1>
+    <figure>
+        <img src="img/devcrm-05-01-candovenko-interface.png" alt="Интерфейс CRM на WPF в стиле Windows 98/ME: серые кнопки, устаревшие контролы и &#171;кандовенький&#187; вид интерфейса" loading="lazy">
+        <figcaption>Стиль интерфейса приложения до стилизации: серые кнопки, Windows Millennium Edition как есть.</figcaption>
+    </figure>
+    <p>Сижу, в очередной раз запускаю проверить, как всё работает, и тут до меня доходит: стиль окна WPF приложения как-то кандовенько смотрится. Я даже обиделся. Серьёзно. Какие-то отзвуки того, что тут даже не Windows XP, а скорее Windows Millennium Edition. Дааа, было время... несколько переустановок винды в день, и каждый раз по-разному. Синие окна смерти, постоянная борьба с зависанием.</p>
+    <p>Так, всё, это ностальгия. А теперь похожий облик уже не комильфо. <em>Стиль окна, рубленный топором</em>, — в этом, конечно, что-то есть. Но в конечном счёте эстетическое качество тоже должно присутствовать, хотя бы в первом приближении. Так что будем приводить мою срм-ку в приглядный вид.</p>
+    <p>По сути, <strong>это моя первая серьёзная стилизация WPF интерфейса в приложении</strong>. Раньше оформление собиралось на скорую руку: покрасил интерфейс, на скорую определил стиль кнопок приложения, глянул, работает — и ладно. Теперь под рукой целое приложение, которое сам же и писал: можно спокойно экспериментировать, а что-то пойдёт не так — всегда откатиться.</p>
+    <p>За вечер, без сторонних библиотек и фреймворков, я вытащил интерфейс своей СРМ из Windows ME в нормальный вид. Без единой строчки чужого кода: только разметка XAML и мои же цвета.</p>
+    <p>Красиво здесь не каприз, а часть работы: весь фронтенд живёт в разметке XAML, и вся дальнейшая доводка стиля интерфейса СРМ приложения строится вокруг палитры и стилей.</p>
+    <figure>
+        <img src="img/devcrm-05-01-wpf-styling-cover.png" alt="Обложка статьи: крупный заголовок &#171;Кандовенько&#187;, разработчик перед экраном, где старый интерфейс рассыпается в частицы, а современный CRM собирается из золота и синего." loading="lazy">
+        <figcaption>Слева — облик из эпохи Windows ME, справа — то, что получилось за один вечер: CRM на WPF своими руками.</figcaption>
+    </figure>
+    <h2 id="sec-problema-interfeys-rezhet-glaz">Проблема: интерфейс режет глаз</h2>
+    <p>Каждый раз, открывая CRM программу, я ловил себя на мысли, что что-то в облике программы не так. Функционал как раз прошёл тестирование и работал как надо. Претензия у меня была одна: как выглядел стиль интерфейса WPF. Внешним видом я до того дня толком не занимался. Цвета постоянно конфликтовали друг с другом, контролы были стандартными и чужеродными, вкладки опять сливались с фоном. Весь этот визуальный шум просто мешал сосредоточиться на работе.</p>
+    <p>И ведь не сразу поймёшь, в чём дело. Однажды коллега заглянул ко мне через плечо и дипломатично спросил:</p>
+    <ul>
+        <li>А ты этой программой сам-то пользуешься?</li>
+        <li>Пользуюсь. А чего?</li>
+        <li>Ну так причёсать бы её. А то глаза разбегаются.</li>
+    </ul>
+    <p>Резко, но честно. Я даже спорить не стал: сам же и увидел, что коллега прав.</p>
+    <p>Даже у хорошего WPF-разработчика интерфейс CRM приложения может выглядеть как черновик: всё формально на месте, а эстетика хромает. У меня было ровно так. Особенно заметно, когда придумываешь палитру &#171;на ходу&#187;. И не можешь решить, какой оттенок куда поставить.</p>
+    <p><strong>В итоге дизайн интерфейса окон программы WPF получается совсем случайным</strong>. Я это понял по себе: пользователь сразу чувствует хаос, даже если не может объяснить почему. Всё внутри может работать как надо, но если глаза устают уже на второй минуте, мне и самому работать тяжелее.</p>
+    <p>Стилизация интерфейса программы WPF тут, по-моему, <strong>не украшение, а гигиена</strong>: не роскошь, а обычная часть работы. Грамотное оформление интерфейса — это когда глазу есть за что зацепиться: важные элементы видны сразу, меню не раздражает. Кнопка удаления красная, активная вкладка подсвечена, поиск ровно на своём месте. Показатель, по которому я это понял, простой: глаза устают раньше рук. Я решил потратить вечер и навести порядок в визуальной части своей приграммы. Чтобы внешний вид перестал отвлекать меня от сути.</p>
+    <p>Любое оформление начинается с вопроса &#171;как я хочу, чтобы это выглядело&#187;, а не &#171;как это сделать быстрее&#187;. Я себе задаю его каждый раз перед правками. Ответ на первый вопрос и есть направление для всей доводки: дальше остаётся спокойно оформить каждый элемент под эту цель. Без ответа, как я убедился, вся затея быстро вырождается в случайную перекраску.</p>
+    <p>Раньше я красил окна по наитию: сегодня синие, завтра золотые. Но разовая стилизация окна CRM WPF программы не спасает — нужен единый план на всё приложение. Именно поэтому стилизация у меня идёт строго по очереди: сначала палитра, потом стили, затем вкладки, таблицы и окна. Такой порядок экономит кучу времени: каждый следующий шаг опирается на предыдущий, и код не разваливается на лоскуты.</p>
+    <h2 id="sec-palitra-s-chego-nachinaetsya-stilizaciya">Палитра: с чего начинается стилизация</h2>
+    <p>Начал я с главного: задал палитру и базовые стили в ресурсах главного окна приложения СРМ. Чтобы каждый раз не прописывать цвета вручную и не путаться:</p>
+    <pre>&lt;Window.Resources&gt;
+    &lt;SolidColorBrush x:Key=&quot;AccentGold&quot; Color=&quot;#C9A04E&quot;/&gt;
+    &lt;SolidColorBrush x:Key=&quot;AccentDeepBlue&quot; Color=&quot;#2A3B8C&quot;/&gt;
+    &lt;SolidColorBrush x:Key=&quot;TextMuted&quot; Color=&quot;#5A5A6E&quot;/&gt;
+    &lt;SolidColorBrush x:Key=&quot;DangerRed&quot; Color=&quot;#D32F2F&quot;/&gt;
+    &lt;!-- плюс светлая карточка, фон, рамка и тёмный текст — по тому же принципу --&gt;
+&lt;/Window.Resources&gt;</pre>
+    <figure>
+        <img src="img/devcrm-05-02-wpf-styling-palette-resources.png" alt="Светящиеся образцы четырёх цветов палитры CRM, соединённые нитями света с голограммой окна приложения." loading="lazy">
+        <figcaption>Палитра CRM живёт в одном словаре ресурсов: синий — главное действие, золотой — акцент, красный — только удаление.</figcaption>
+    </figure>
+    <p><strong>Цветовая схема интерфейса CRM держит на себе всю стилизацию</strong>: подбирая палитру приложения, я подглядел фирменный синий в логотипе на сайте компании. Правило у меня простое: основные цвета спокойные, акцент выразительный, а опасные действия всегда узнаваемые, поэтому синий идёт на главное действие, золотой — на акцент, а красный — только на удаление, и каждый цвет закреплён отдельно. Фактически весь внешний вид программы живёт в едином словаре. Код цветов лежит в ресурсах XAML и работает ровно как конфиг всех окон.</p>
+    <p>Правила простые, но они сильно упрощают жизнь владельцу приги: стилизация окон программы перестаёт быть ручной работой, и оформление получается цельным, а я, честно, только диву давался, сколько раз до этого перекрашивал каждое окно по отдельности, когда здесь хватает одного захода на всё.</p>
+    <p>Если цвета разбросаны по каждому окну бессистемно, они начинают спорить друг с другом, и, поверьте, даже аккуратная вёрстка на их фоне выглядит случайным набором. А вот когда палитра одна, интерфейс читается как единая тема — я это почувствовал сразу. Палитра — база: на неё опираются все дальнейшие стили.</p>
+    <p>Я дописал тени — без них картинка выглядит плоской:</p>
+    <pre>&lt;DropShadowEffect x:Key=&quot;ShadowEffect&quot; BlurRadius=&quot;10&quot; ShadowDepth=&quot;2&quot; Opacity=&quot;0.08&quot;/&gt;</pre>
+    <p><strong>Тени, отступы, радиусы скругления — это та мелкая моторика</strong>, которую замечаешь только когда она есть. Уберёшь тень — и карточка вдруг становится плоской как лист бумаги. Добавишь её чуть-чуть — и элементы начинают &#171;дышать&#187;.</p>
+    <p>Вся тонкость, как я понял на своих тенях, не в перегрузе эффектами, а в дозировке. Одна тень на карточку, лёгкий блик на элементе, аккуратный скруглённый угол. И всё вместе уже не выглядит нарисованным в редакторе наскоро. Тут я для себя вывел простую закономерность: чем меньше эффектов, тем дороже выглядит элемент.</p>
+    <p>Туда же я навёл порядок в шрифтах и отступах. Всё приложение сидит на Segoe UI: заголовки — 14 пунктов, остальное — 12. Между блоками — 16 пикселей, в таблицах — 8. Плюс общий Padding у контейнеров, чтобы ничего не липло к краям интерфейса. Затраты нулевые, а экран перестал выглядеть как скриншот из 2007 года.</p>
+    <p>Такой вычитки мелочей и не хватает самодельным срм-кам: про неё проще всего забыть, когда вся голова у меня занята логикой, а в стилизации мелочи и есть дизайн.</p>
+    <p>Отдельно про палитру. Сколько цветов вообще брать? Многие думают: хватит двух или трёх, и дело с концом. На практике стилизация держится на согласованной палитре от пяти до семи оттенков. Основные цвета, акцент, фон, текст, рамки, предупреждающий красный.</p>
+    <p>Если всё это прописать в ресурсах стилей приложения crm, оформление сразу становится единым, и наоборот: без общей палитры весь интерфейс разваливается на куски, каждый из которых живёт своей жизнью. А сама программа при этом остаётся лёгкой: ни одной внешней зависимости, всё решение внутри платформы .NET.</p>
+    <p>Так и вышло: общие ресурсы заметно экономят нервы после релиза — проверено на себе. Все цвета при этом говорят на одном языке.</p>
+    <p>Заодно палитра — подготовка к будущему. Захотите сделать тёмную тему: просто поменяете значения в одном месте, и стилизация окон приложения обновится сама. Вся система стоит на одних ресурсах, в этом её запас прочности.</p>
+    <h2 id="sec-stil-knopok-programmy-ot-standartnyh-seryh-k">Стиль кнопок программы: от стандартных серых к аккуратным</h2>
+    <p><strong>Стили кнопок CRM приложения — это первое, на что падает взгляд</strong>. Штатные контролы выглядят откровенно чужеродно, будто собрал программу из деталей разных наборов, а bottom WPF — это не только рабочий инструмент, но и часть лица всей программы. А лицо собирается из таких мелочей. Это, пожалуй, самый частый вопрос по стилизации: как сделать кнопку WPF приложения ЦРМ, чтобы она отличалась от серого прямоугольника из коробки. Пишем свой стиль:</p>
+    <pre>&lt;Style TargetType=&quot;Button&quot; x:Key=&quot;AccentButton&quot;&gt;
+    &lt;Setter Property=&quot;Background&quot; Value=&quot;{StaticResource AccentDeepBlue}&quot;/&gt;
+    &lt;Setter Property=&quot;Cursor&quot; Value=&quot;Hand&quot;/&gt;
+    &lt;!-- плюс Foreground, Padding, FontWeight: белая надпись, простор, полужирный шрифт --&gt;
+    &lt;Setter Property=&quot;Template&quot;&gt;
+        &lt;Setter.Value&gt;
+            &lt;ControlTemplate TargetType=&quot;Button&quot;&gt;
+                &lt;Border Background=&quot;{TemplateBinding Background}&quot; CornerRadius=&quot;6&quot;
+                        Padding=&quot;{TemplateBinding Padding}&quot;&gt;
+                    &lt;ContentPresenter HorizontalAlignment=&quot;Center&quot; VerticalAlignment=&quot;Center&quot;/&gt;
+                &lt;/Border&gt;
+            &lt;/ControlTemplate&gt;
+        &lt;/Setter.Value&gt;
+    &lt;/Setter&gt;
+    &lt;Style.Triggers&gt;
+        &lt;Trigger Property=&quot;IsMouseOver&quot; Value=&quot;True&quot;&gt;
+            &lt;Setter Property=&quot;Background&quot; Value=&quot;#3A4EAA&quot;/&gt;
+        &lt;/Trigger&gt;
+        &lt;!-- IsPressed углубляет цвет, IsEnabled красит кнопку в серый — об этом ниже --&gt;
+    &lt;/Style.Triggers&gt;
+&lt;/Style&gt;</pre>
+    <p>Каждый контрол, который я оформил в своей срм-ке, получал единую логику: основной цвет, состояние при наведении, состояние при нажатии и при отключении — всё это я уложил в единый стиль кнопок CRM. Триггер здесь работает как обработчик события. Код на C# писать не нужно: событие ловится прямо в разметке XAML.</p>
+    <p>Такая мелочь, как <strong>Cursor=Hand</strong>, на первый взгляд незаметна, но сразу делает стиль интерфейса программы отзывчивее, а скруглённые углы и выверенный шрифт смягчают резкость стандартного прямоугольника. Мелочь? Да. Но глаз мгновенно цепляется за разницу.</p>
+    <p>Наведение мягко подсвечивает контрол: это подсказка, что по нему можно кликнуть. Нажатие углубляет цвет — отклик, что действие началось, а отключённое состояние делает кнопку серой: сейчас по ней кликать нельзя. Кстати, фокус по Tab подсвечивает её для тех, кто работает с клавиатуры. Мелочь, а полезно.</p>
+    <p>У каждого действия свой характер отклика: программа отвечает на каждое движение мыши, и мне это нравится — интерфейс перестаёт быть картинкой.</p>
+    <figure>
+        <img src="img/devcrm-05-03-wpf-styling-button-states.png" alt="Четыре состояния кнопки CRM — обычное, наведение, нажатие, отключённое — и отдельная красная кнопка удаления." loading="lazy">
+        <figcaption>У каждого состояния свой отклик: наведение подсвечивает, нажатие углубляет цвет, а удаление всегда красное.</figcaption>
+    </figure>
+    <p>Всё это вместе даёт тот &#171;живой&#187; стиль окна интерфейса WPF программы, к которому мне самому хочется возвращаться.</p>
+    <p>Единственный контрол WPF приложения CRM поддаётся быстро, и оно оживает на глазах. Контролы отзываются сразу, быстрее, чем пинг уходит до сервера. Тяжёлое — api, база, синхронизация — живёт на других слоях. Поэтому поток интерфейса не подвисает.</p>
+    <p>Доводка целой CRM по одной логике — уже правило. До того интерфейса моей срм-ки были серой массой. После — у каждого действия свой характер.</p>
+    <p>Дальше — по готовому маршруту: каждый новый экран и облик CRM собираются в том же стиле.</p>
+    <p>А дальше кнопка такая, кнопка сякая: кнопки в окнах CRM приложения — LoginButton на форме входа, FlatButton и другие. Вот, например, &#171;опасный&#187; вариант, чтобы удаление всегда смотрелось как удаление:</p>
+    <pre>&lt;Style TargetType=&quot;Button&quot; x:Key=&quot;DangerButton&quot;&gt;
+    &lt;Setter Property=&quot;Background&quot; Value=&quot;{StaticResource DangerRed}&quot;/&gt;
+    &lt;!-- Foreground, Padding, FontWeight — как у AccentButton --&gt;
+&lt;/Style&gt;</pre>
+    <p>Кнопка удаления просто обязана выделяться: красный цвет привычно связан с опасностью, и пользователь ещё успевает подумать, прежде чем нажать, потому что делать её такой же нейтральной, как остальные, — плохая идея. Человек кликает по ней по инерции и только потом понимает, что произошло. Мне хватило одного такого раза, чтобы вынести удаление в отдельный красный стиль.</p>
+    <p>Так что отдельный стиль для &#171;опасных&#187; действий в CRM — это уже забота о пользователе и его данных, а не каприз перфекциониста: у меня удаление сначала открывает диалог подтверждения, и каждое действие падает в лог, где админ всегда найдёт, кто и что убрал.</p>
+    <p>И ещё момент. <em>Стандартная кнопка WPF</em>, если с ней ничего не делать, заставляет сам облик программы выглядеть устаревшим, даже когда остальной интерфейс уже приведён в порядок.</p>
+    <p><strong>Меня смущает даже одна стандартная кнопка среди обновлённых окон</strong>: глаз цепляется сразу, будто в новой комнате висит старая лампочка. Поэтому я иду по элементам по очереди, пока не закрою последний недооформленный угол. Тут дело не в отдельной кнопке: мне нужно, чтобы вся программа смотрелась ровно, от главного окна до последнего диалога.</p>
+    <h2 id="sec-stilizaciya-vkladok-i-tablic-dannyh-ubiraem">Стилизация вкладок и таблиц данных: убираем визуальный шум</h2>
+    <p>Дальше — вкладки, чтобы они не отвлекали взгляд. Вкладки WPF часто оставляют как есть, и они снова сливаются с фоном, как из девяностых. Я задал их через разметку XAML:</p>
+    <pre>&lt;Style TargetType=&quot;TabItem&quot;&gt;
+    &lt;Setter Property=&quot;Background&quot; Value=&quot;Transparent&quot;/&gt;
+    &lt;Setter Property=&quot;Foreground&quot; Value=&quot;{StaticResource TextMuted}&quot;/&gt;
+    &lt;!-- Padding и FontWeight: простор и полужирный шрифт --&gt;
+    &lt;Style.Triggers&gt;
+        &lt;Trigger Property=&quot;IsSelected&quot; Value=&quot;True&quot;&gt;
+            &lt;Setter Property=&quot;Foreground&quot; Value=&quot;{StaticResource AccentDeepBlue}&quot;/&gt;
+            &lt;!-- плюс линия-подчёркивание выбранной вкладки фирменным цветом --&gt;
+        &lt;/Trigger&gt;
+    &lt;/Style.Triggers&gt;
+&lt;/Style&gt;</pre>
+    <p><strong>Выбранная вкладка подсвечивается фирменным цветом</strong>, остальные остаются спокойными. Пользователь сразу видит, в какой раздел CRM попал: интерфейс сам молча ведёт человека, не заставляя его гадать. В такой навигации не запутается даже бот. Если разделов много, облик вкладок даже важнее, чем вид остальных элементов: именно по вкладкам человек ориентируется каждый день. Вкладки правятся за десять минут, а эффект большой.</p>
+    <figure>
+        <img src="img/devcrm-05-04-wpf-styling-tabs-datagrid.png" alt="Голограмма интерфейса CRM: выбранная вкладка и таблица DataGrid с золотой светящейся строкой, слева призрак старого интерфейса 1990-х." loading="lazy">
+        <figcaption>Вкладка подсвечена фирменным синим, строка таблицы — золотом: интерфейс сам молча ведёт взгляд.</figcaption>
+    </figure>
+    <p>Таблицы DataGrid в CRM — то, чем менеджер пользуется весь день: список задач, сделок, справочников, поэтому оформление таблиц, по-моему, самая нудная часть всей затеи: фон, выделение строк и ячеек, шапка колонок, но именно оно отделяет порядок от каши.</p>
+    <p>Разметка XAML позволяет задать всё это раз и навсегда, не повторяя в каждом окне программы, а особенно выручает живой DataGrid: сетка колонок, скролл, сортировка и фильтр на месте, дальше остаются только привязки, и коллекция данных сама ложится в строки.</p>
+    <p>Стили окон WPF проги, которые раньше приходилось прописывать в каждой форме почти идентично, теперь собраны кучно. И работают как целое. Трогаешь определение. Обновление тут же разлетается по всей CRM: в окна, таблицы, отчёты и дашборд.</p>
+    <p>С таким единым хранилищем сопровождение становится заметно легче, и быстрый анализ интерфейса на живом экране занимает у меня минуту.</p>
+    <p>Хочешь поменять фирменный цвет — просто меняешь одну строку. Нужно добавить новый контрол — берёшь готовый стиль. Это и есть нормальная работа с WPF: не разовое &#171;покрасить&#187;, а выстроенный ход работы.</p>
+    <p>Архитектура WPF при этом не страдает: фронтенд правится в разметке XAML, а бекенд с данными остаётся целым, потому что классы, методы и команды мы не трогаем. Под капотом всё своё: данные — в SQLite, синхронизация с сервером и шифрование — на своих слоях. Вход — по доменной учётке, доступом рулит админ: разметка этого не задевает.</p>
+    <p><strong>Весь код стилей лежит в едином ресурсном словаре проекта (ResourceDictionary)</strong> и не расползается по вкладкам, поэтому когда приходит задача поменять тему стиля интерфейса программы целиком, я меняю исходную палитру, и весь облик перерисовывается сам, без переделки десятка форм вручную.</p>
+    <h2 id="sec-itog-navodim-krasotu">Итог: наводим красоту</h2>
+    <p>После того как очередь дошла до последнего элемента, я выдохнул: интерфейс перестал резать глаза. Стало аккуратнее: кнопки СРМ отзываются на наведение, вкладки показывают выбранную, таблицы читаются.</p>
+    <p>В общем, время потрачено не зря: то, что открывается на экране, теперь выглядит по-взрослому. Я запускаю сборку. Она стартует, и первое же окно встречает по-новому. Теперь оформление работает на меня, а не против.</p>
+    <figure>
+        <img src="img/devcrm-05-05-wpf-styling-final-build.png" alt="Готовое окно CRM светится как маяк в тёмном зале, разработчик откидывается в кресле." loading="lazy">
+        <figcaption>Сборка стартует, и первое же окно встречает по-новому: теперь оформление работает на меня, а не против.</figcaption>
+    </figure>
+    <p>Главный вывод: <strong>стилизация WPF программы — это не грим, а инженерная работа</strong>. Когда весь набор хранится кучно, программу и ее стили окон становится проще поддерживать. И любая правка дизайна занимает минуты, а не половину выходных.</p>
+    <p>Это заметно не сразу. Но при следующем &#171;а давай поменяем фон&#187; всё решается на месте: правка съедает пару минут. Значит, сделал всё правильно. Такой порядок дальше только крепнет: каждый новый экран ложится в готовую схему, и переделывать ничего не приходится.</p>
+    <p>И когда в проект приходит новая фича или новая кнопка приложения CRM, ты просто подключаешь готовый блок разметки. А не изобретаешь велосипед с нуля. Вот ради чего всё и затевалось.</p>
+    <p>Я не скажу, что это был подвиг или что-то героическое. Вся стилизация уместилась в единственный присест. Немного терпения, пара компиляций, пока компилятор не сдастся, и щепотка отладки до последнего ворнинга в разметке. Сборка проекта при этом не страдает. Весь код — отдельно от логики, в той же среде разработки Visual Studio.</p>
+    <p>Но после неё <strong>моя срм-ка перестала ощущаться свалкой разрозненных окон</strong>. Экраны подхватывают друг друга, и в глазах уже не рябит. Когда всё — от цвета фона до радиуса кнопки — живёт по одной логике, даже код становится понятнее.</p>
+    <p>Знаешь, где что лежит, — и не ищешь заново. Захочешь откатить — открываешь диф в git. Коммит со стилями лежит отдельно, репозиторий дышит спокойно, и код-ревью занимает от силы минуты.</p>
+    <p>Ещё пара наблюдений, которые я вынес для себя:</p>
+    <h2 id="sec-komu-podoydet-etot-podhod">Кому подойдёт этот подход</h2>
+    <h2 id="sec-a-vot-ne-podoydet-esli-vy">А вот не подойдёт, если вы:</h2>
+    <h2 id="sec-chastye-voprosy">Частые вопросы</h2>
+    <ul>
+        <li>наводите порядок в интерфейсе своей CRM на WPF и хотите, чтобы окна стали менее &#171;кандовенькими&#187;;</li>
+        <li>поддерживаете легаси-программу и хотите вытащить её из нулевых без переписывания;</li>
+        <li>ищете образцы для контролов и таблиц DataGrid в XAML;</li>
+        <li>хотите подобрать современную цветовую палитру для десктопного приложения;</li>
+        <li>делаете первые шаги в программировании интерфейсов и хотите кодить руками, без чужих конструкторов.</li>
+        <li>уже используете готовые темы (MaterialDesign, MahApps) — темы идут из коробки, отдельный набор ни к чему;</li>
+        <li>считаете, что функционал важнее внешнего вида — тогда вам прямая дорога в консольные утилиты.</li>
+    </ul>
+    <p class="faq-q"><strong>Как изменить цвет кнопки при наведении в WPF?</strong></p>
+    <p>Используйте Style.Triggers внутри стиля кнопки приложения WPF. Триггер IsMouseOver=&quot;True&quot; позволяет менять свойства кнопки (например, Background) в момент наведения курсора. Это ходовой приём без единого скрипта — чистый XAML: с него начинают почти все, кто пишет разметку под MVVM.</p>
+    <p class="faq-q"><strong>Чем своя стилизация отличается от готовых библиотек тем?</strong></p>
+    <p>Сторонние темы — это, по сути, пакет чужих стилей: на сайте они уместны, а в десктопную CRM притащат лишние пакеты и зависимости. Своя стилизация гибче: это frontend-работа, логику она не задевает. Палитрой, стилями приложения и триггерами вы управляете по отдельности. Приложение остаётся лёгким и не обрастает лишним.</p>
+    <p class="faq-q"><strong>Что за зверь этот ControlTemplate и зачем он нужен?</strong></p>
+    <p>В WPF это внутреннее устройство элемента: шаблон задаёт, из чего собран визуальный облик. Переопределив его в разметке XAML, можно до неузнаваемости изменить внешность той же кнопки: убрать стандартную рамку, добавить скругления (CornerRadius). Привязки данных при этом не затрагиваются — оформление не конфликтует с MVVM. То есть модель и представление остаются как были.</p>
+    <p class="faq-q"><strong>Как задать цветовую тему приложения в WPF?</strong></p>
+    <p>Соберите палитру и стили в Window.Resources или в общем словаре, который подключается в App.xaml. Тогда тема приложения станет единой для всех экранов, а смена цветов сведётся ровно к правке одного файла. Эта ступень — самая первая; с неё и советую стартовать.</p>
+    <p class="faq-q"><strong>Как задать &#171;опасную&#187; кнопку в WPF-приложении?</strong></p>
+    <p>Создайте собственный стиль (например, DangerButton) и задайте ему Background красного цвета (#D32F2F). Применяйте его через атрибут Style=&quot;{StaticResource DangerButton}&quot;.</p>
+    <p class="faq-q"><strong>Где держать стили в WPF: в окне или в отдельном файле?</strong></p>
+    <p>В маленькой утилите держи стили прямо в Window.Resources. В серьёзном проекте заведи общий ресурс темы: правишь раз — меняется весь облик приложения. Стиль задаётся в общем файле, порядок становится предсказуемее. И разметка XAML не размазывается по коду всех экранов.</p>
+    <p class="faq-q"><strong>Сколько времени это займёт?</strong></p>
+    <p>Всё зависит от объёма. Палитра и пара стилей — это половина дела. Полная стилизация всего приложения займёт примерно вечер спокойной работы на любом компьютере, где крутится .NET. Первый заход всегда идёт дольше второго. Главное — двигаться поэтапно и не пытаться объять всё сразу — сам на этом обжигался.</p>
+    <p>А потом я глянул на верхнюю панель — ту, где логотип, поиск, меню экспорта и вход. Она разрослась и занимала чуть ли не четверть окна CRM. И я подумал: а не пора ли ей... уйти к себе? Но об этом — следующая статья.</p>
+
+    <hr class="article-hr">
+
+    <div class="article-tags">
+        <span>#WPF</span>
+        <span>#CSharp</span>
+        <span>#XAML</span>
+        <span>#дизайн</span>
+        <span>#стилизация</span>
+        <span>#CRM</span>
+        <span>#DevCrm</span>
+    </div>
+
+    <nav class="article-nav" aria-label="Навигация по циклу">
+        <a class="article-nav-link article-nav-prev" href="devcrm-04-polzovateli-i-roli.html">
+            <span class="article-nav-arrow">←</span>
+            <span class="article-nav-label"><span class="article-nav-title">04 · Пользователи и роли: управление доступом</span></span>
+        </a>
+        <a class="article-nav-link article-nav-next" href="https://teletype.in/@archeonzero/7OhnHwkPCkF" target="_blank" rel="noopener">
+            <span class="article-nav-label"><span class="article-nav-title">06 · «Верхняя панель ушла к себе!»</span></span>
+            <span class="article-nav-arrow">→</span>
+        </a>
+    </nav>
+</article>
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-problema-interfeys-rezhet-glaz">Проблема: интерфейс режет глаз</a>
+        <a href="#sec-palitra-s-chego-nachinaetsya-stilizaciya">Палитра: с чего начинается стилизация</a>
+        <a href="#sec-stil-knopok-programmy-ot-standartnyh-seryh-k">Стиль кнопок программы: от стандартных серых к аккуратным</a>
+        <a href="#sec-stilizaciya-vkladok-i-tablic-dannyh-ubiraem">Стилизация вкладок и таблиц данных: убираем визуальный шум</a>
+        <a href="#sec-itog-navodim-krasotu">Итог: наводим красоту</a>
+        <a href="#sec-komu-podoydet-etot-podhod">Кому подойдёт этот подход</a>
+        <a href="#sec-a-vot-ne-podoydet-esli-vy">А вот не подойдёт, если вы:</a>
+        <a href="#sec-chastye-voprosy">Частые вопросы</a>
+    </div>
+</aside>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+<div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-problema-interfeys-rezhet-glaz">Проблема: интерфейс режет глаз</a>
+        <a href="#sec-palitra-s-chego-nachinaetsya-stilizaciya">Палитра: с чего начинается стилизация</a>
+        <a href="#sec-stil-knopok-programmy-ot-standartnyh-seryh-k">Стиль кнопок программы: от стандартных серых к аккуратным</a>
+        <a href="#sec-stilizaciya-vkladok-i-tablic-dannyh-ubiraem">Стилизация вкладок и таблиц данных: убираем визуальный шум</a>
+        <a href="#sec-itog-navodim-krasotu">Итог: наводим красоту</a>
+        <a href="#sec-komu-podoydet-etot-podhod">Кому подойдёт этот подход</a>
+        <a href="#sec-a-vot-ne-podoydet-esli-vy">А вот не подойдёт, если вы:</a>
+        <a href="#sec-chastye-voprosy">Частые вопросы</a>
+    </div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
