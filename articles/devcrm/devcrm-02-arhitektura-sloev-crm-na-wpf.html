@@ -290,10 +290,10 @@
         <h3>Цикл DevCrm</h3>
         <a href="devcrm-00-razrabotka-crm-na-wpf.html"><strong>00</strong> Как делали CRM на WPF: от идеи до прототипа</a>
         <a href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html"><strong>01</strong> Почему не редактируются контакты?</a>
-        <a href="devcrm-02-arhitektura-sloev-crm-na-wpf.html"><strong>02</strong> Архитектура, слои и первые модели</a>
+        <a class="sb-active" href="devcrm-02-arhitektura-sloev-crm-na-wpf.html"><strong>02</strong> Архитектура, слои и первые модели</a>
         <a href="devcrm-03-korzina-myagkoe-udalenie-crm.html"><strong>03</strong> Корзина и мягкое удаление</a>
         <a href="devcrm-04-polzovateli-i-roli.html"><strong>04</strong> Пользователи и роли</a>
-        <a class="sb-active" href="devcrm-05-kandovenko.html"><strong>05</strong> Кандовенько выглядит: стилизация WPF</a>
+        <a href="devcrm-05-kandovenko.html"><strong>05</strong> Кандовенько выглядит: стилизация WPF</a>
         <a href="https://teletype.in/@archeonzero/7OhnHwkPCkF" target="_blank"><strong>06</strong> Верхняя панель ушла к себе</a>
         <a href="https://teletype.in/@archeonzero/HAHIemNcfxP" target="_blank"><strong>07</strong> Чат в CRM: нужен ли он</a>
         <a href="https://teletype.in/@archeonzero/J7P7gLMcQQA" target="_blank"><strong>08</strong> MainViewModel 1300+ строк</a>
@@ -301,7 +301,7 @@
         <a href="https://teletype.in/@archeonzero/2fcmL1RhnBR" target="_blank"><strong>10</strong> Как поставить точку</a>
 </aside>
         <article class="article">
-    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 02<
+    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 02</div>
 <h1 class="article-h1">DevCrm 02 - Архитектура слоёв для CRM на WPF: как я захлёбывался в собственном коде и всё-таки вылез</h1>
 <figure>
   <img src="img/devcrm-02-01-crm-on-wpf-code-wall.png" alt="Хаос из файлов кода CRM перед началом рефакторинга." loading="lazy">
@@ -411,6 +411,16 @@ AssignedUserId = _authService.GetCurrentUser()?.Id
 <p class="faq-q"><strong>Что, если не разделять ответственность?</strong></p>
 <p>Даже мелкое изменение однажды потребует проверки половины файла. Когда вся бизнес-логика, доступ к данным и управление интерфейсом собраны в одном классе WPF-приложения без архитектуры, любой рефакторинг превращается в минное поле. Это цена архитектуры, которой не было. Поддержка превращается в подвиг, а приложение становится источником страха, а не инструментом.</p>
 <p>И вот когда всё встало на свои места, я выдохнул. Но радость была недолгой. Однажды всё пошло не так, и мне пришлось в срочном порядке пересмотреть подход к данным. Спойлер: одна кнопка может стоить вам всего.</p>
+    <div class="article-tags">
+        <span>#WPF</span>
+        <span>#CSharp</span>
+        <span>#MVVM</span>
+        <span>#CRM</span>
+        <span>#SOLID</span>
+        <span>#SQLite</span>
+        <span>#DevCrm</span>
+    </div>
+
 <nav class="article-nav" aria-label="Навигация по циклу">
   <a class="article-nav-link article-nav-prev" href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html">
     <span class="article-nav-arrow">←</span>
@@ -433,9 +443,7 @@ AssignedUserId = _authService.GetCurrentUser()?.Id
 <a href="#sec-6">Частые вопросы</a>
 </div>
 </aside>
-        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
-        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
-<div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button><div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
     <h3>Содержание статьи</h3>
     <div class="toc">
 <a href="#sec-1">Проблема: когда нет архитектуры, всё валяется кучей</a>

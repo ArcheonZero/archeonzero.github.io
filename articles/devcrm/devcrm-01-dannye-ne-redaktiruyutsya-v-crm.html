@@ -289,11 +289,11 @@
         <a href="../../index.html#kontakty">Контакты</a>
         <h3>Цикл DevCrm</h3>
         <a href="devcrm-00-razrabotka-crm-na-wpf.html"><strong>00</strong> Как делали CRM на WPF: от идеи до прототипа</a>
-        <a href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html"><strong>01</strong> Почему не редактируются контакты?</a>
+        <a class="sb-active" href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html"><strong>01</strong> Почему не редактируются контакты?</a>
         <a href="devcrm-02-arhitektura-sloev-crm-na-wpf.html"><strong>02</strong> Архитектура, слои и первые модели</a>
         <a href="devcrm-03-korzina-myagkoe-udalenie-crm.html"><strong>03</strong> Корзина и мягкое удаление</a>
         <a href="devcrm-04-polzovateli-i-roli.html"><strong>04</strong> Пользователи и роли</a>
-        <a class="sb-active" href="devcrm-05-kandovenko.html"><strong>05</strong> Кандовенько выглядит: стилизация WPF</a>
+        <a href="devcrm-05-kandovenko.html"><strong>05</strong> Кандовенько выглядит: стилизация WPF</a>
         <a href="https://teletype.in/@archeonzero/7OhnHwkPCkF" target="_blank"><strong>06</strong> Верхняя панель ушла к себе</a>
         <a href="https://teletype.in/@archeonzero/HAHIemNcfxP" target="_blank"><strong>07</strong> Чат в CRM: нужен ли он</a>
         <a href="https://teletype.in/@archeonzero/J7P7gLMcQQA" target="_blank"><strong>08</strong> MainViewModel 1300+ строк</a>
@@ -301,7 +301,7 @@
         <a href="https://teletype.in/@archeonzero/2fcmL1RhnBR" target="_blank"><strong>10</strong> Как поставить точку</a>
 </aside>
         <article class="article">
-    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 01<
+    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 01</div>
 <h1 class="article-h1">DevCrm 01 - Чтоже я такого на кодил и почему не редактируются данные в фронтенде CRM на WPF: честный разбор бага прав доступа в MVVM</h1>
 <p>А начались эти баги в коде <strong>на ровном месте</strong>!</p>
 <p>Сижу довольный, пью кофеёк. Это моя первая срм-ка: только что дописал интерфейс авторизации пользователя, прикрутил базу данных SQLite — локальный файл, без сервера, — накатил схему скриптом, настроил MVVM под .NET, собрал билд костяк models, протянул вьюхи, вью-модельки и конфиг приложения. Думаю: «Пора тестить модуль». Запускаю свою CRM через Visual Studio, захожу в панель управления с login и password, нажимаю вкладку клиентов, жму «Add client». Всё работало. Кроме <strong>одной кнопки</strong>. Той, ради которой всё затевалось.</p>
@@ -428,6 +428,16 @@ SelectedClient = null;
 <p class="faq-q"><strong>Как связаны валидация данных и неработающая кнопка?</strong></p>
 <p>Чаще всего никак, и в этом ловушка. Когда кнопка молчит, сразу подозреваешь валидацию данных, но проблема может быть в другом месте, например в этом баге с <code>IsAuthenticated</code>. Поэтому сначала проверяйте, доходит ли команда до валидации, и только потом чините правила ввода. Иначе вы будете лечить валидацию данных, которая ни в чём не виновата.</p>
 <p>Но радость была недолгой. Стоило добавить новую фичу, как MainViewModel начал раздуваться. И я понял: нужна архитектура, иначе через пару месяцев я утону в моём коде. Об этом уже в следующей статье — <a href="https://archeonzero.ru/articles/devcrm/devcrm-02-arhitektura-sloev-crm-na-wpf.html">DevCrm 02 - Архитектура и слои приложения для CRM на WPF</a>.</p>
+    <div class="article-tags">
+        <span>#WPF</span>
+        <span>#CSharp</span>
+        <span>#MVVM</span>
+        <span>#CRM</span>
+        <span>#SQLite</span>
+        <span>#отладка</span>
+        <span>#DevCrm</span>
+    </div>
+
 <nav class="article-nav" aria-label="Навигация по циклу">
   <a class="article-nav-link article-nav-prev" href="devcrm-00-razrabotka-crm-na-wpf.html">
     <span class="article-nav-arrow">←</span>
@@ -450,9 +460,7 @@ SelectedClient = null;
 <a href="#sec-6">Частые вопросы</a>
 </div>
 </aside>
-        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
-        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
-<div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button><div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
     <h3>Содержание статьи</h3>
     <div class="toc">
 <a href="#sec-1">Ступор</a>
