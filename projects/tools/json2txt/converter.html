@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Конвертер JSON-выгрузки переписки в TXT, CSV, HTML и MD прямо в браузере: файл никуда не отправляется, сервер не нужен.">
+    <title>JSON → TXT: конвертер переписки в браузере — Archeon Zero</title>
+    <link rel="stylesheet" href="../../../themes.css">
+<link rel="canonical" href="https://archeonzero.ru/projects/tools/json2txt/converter.html">
+<style>
+.j2t{
+  --t-bg: #08090a;                 
+  --t-bg-panel: #0f1011;           
+  --t-surface: rgba(255,255,255,0.02);   
+  --t-surface-2: rgba(255,255,255,0.04); 
+  --t-surface-3: rgba(255,255,255,0.05);
+  --t-field: rgba(255,255,255,0.03);
+  --t-fg: #f7f8f8;
+  --t-fg-2: #d0d6e0;
+  --t-muted: #8a8f98;
+  --t-subtle: #62666d;
+  --t-border: rgba(255,255,255,0.08);
+  --t-border-soft: rgba(255,255,255,0.05);
+  --t-accent: #5e6ad2;
+  --t-accent-strong: #7170ff;
+  --t-accent-hover: #828fff;
+  --t-on-accent: #ffffff;          
+  --t-success: #27a644;
+  --t-danger: #e5484d;
+  --t-warn: #d4940e;
+
+  --t-accent-soft: color-mix(in oklch, var(--t-accent) 16%, transparent);
+  --t-danger-soft: color-mix(in oklch, var(--t-danger) 12%, transparent);
+  --t-warn-soft: color-mix(in oklch, var(--t-warn) 12%, transparent);
+  --t-success-soft: color-mix(in oklch, var(--t-success) 14%, transparent);
+
+  --t-font-ui: 'Inter', 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --t-font-mono: 'Berkeley Mono', ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Courier New', monospace;
+
+  --t-fs-h1: clamp(30px, 4.2vw, 42px);
+  --t-fs-h2: 22px;
+  --t-fs-h3: 16px;
+  --t-fs-lead: 17px;
+  --t-fs-body: 15px;
+  --t-fs-small: 13px;
+  --t-fs-micro: 11.5px;
+
+  --t-gap-xs: 8px;
+  --t-gap-sm: 12px;
+  --t-gap-md: 20px;
+  --t-gap-lg: 32px;
+  --t-gap-xl: 48px;
+  --t-container: 1120px;
+  --t-gutter: 28px;
+
+  --t-radius: 8px;
+  --t-radius-lg: 12px;
+
+  --t-focus-ring: 0 0 0 2px var(--t-bg), 0 0 0 4px color-mix(in oklch, var(--t-accent-strong) 70%, transparent);
+}.j2t *, .j2t *::before, .j2t *::after{ box-sizing: border-box; }.j2t{ -webkit-text-size-adjust: 100%; }.j2t{
+  margin: 0;
+  background: var(--t-bg);
+  color: var(--t-fg);
+  font-family: var(--t-font-ui);
+  font-size: var(--t-fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}.j2t img, .j2t svg{ display: block; max-width: 100%; }.j2t a{ color: inherit; text-decoration: none; }.j2t button{ font: inherit; cursor: pointer; }.j2t p{ text-wrap: pretty; }.j2t h1, .j2t h2, .j2t h3{ text-wrap: balance; }.j2t [hidden]{ display: none !important; }.j2t ::selection{ background: var(--t-accent-soft); }.j2t .container{ max-width: var(--t-container); margin-inline: auto; padding-inline: var(--t-gutter); }.j2t .section{ padding-block: clamp(36px, 6vw, 64px); }.j2t .stack{ display: flex; flex-direction: column; }.j2t .stack > * + *{ margin-top: var(--t-gap-md); }.j2t .row{ display: flex; align-items: center; gap: var(--t-gap-sm); }.j2t .row-between{ display: flex; align-items: center; justify-content: space-between; gap: var(--t-gap-md); }.j2t h1, .j2t .h1{
+  font-size: var(--t-fs-h1); font-weight: 600; line-height: 1.08;
+  letter-spacing: -0.022em; margin: 0; color: var(--t-fg);
+}.j2t h2, .j2t .h2{ font-size: var(--t-fs-h2); font-weight: 590; line-height: 1.2; letter-spacing: -0.015em; margin: 0; }.j2t h3, .j2t .h3{ font-size: var(--t-fs-h3); font-weight: 590; line-height: 1.3; letter-spacing: -0.01em; margin: 0; }.j2t .lead{ font-size: var(--t-fs-lead); line-height: 1.6; color: var(--t-muted); max-width: 62ch; margin: 0; }.j2t .eyebrow{
+  font-family: var(--t-font-mono); font-size: var(--t-fs-micro); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--t-muted); margin: 0 0 var(--t-gap-sm);
+}.j2t .meta{ font-family: var(--t-font-mono); font-size: 12px; color: var(--t-muted); letter-spacing: 0.02em; }.j2t .num{ font-family: var(--t-font-mono); font-variant-numeric: tabular-nums; }.j2t .muted{ color: var(--t-muted); }.j2t .subtle{ color: var(--t-subtle); }.j2t .topnav{
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in oklch, var(--t-bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--t-border-soft);
+}.j2t .topnav-inner{ display: flex; align-items: center; justify-content: space-between; padding-block: 13px; }.j2t .brand{ display: flex; align-items: center; gap: 10px; }.j2t .brand-mark{
+  width: 26px; height: 26px; display: grid; place-items: center;
+  border: 1px solid var(--t-border); border-radius: 7px;
+  background: var(--t-surface); color: var(--t-accent-strong);
+}.j2t .brand-mark svg{ width: 15px; height: 15px; }.j2t .brand-name{ font-weight: 590; font-size: 14.5px; letter-spacing: -0.01em; }.j2t .brand-note{ color: var(--t-subtle); font-size: 12px; }.j2t .topnav-right{ display: flex; align-items: center; gap: 10px; }.j2t .btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: var(--t-radius);
+  border: 1px solid transparent; font-size: 14px; font-weight: 500;
+  letter-spacing: 0.01em; color: var(--t-fg);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+  text-decoration: none; user-select: none;
+  background: none;
+}.j2t .btn:active{ transform: translateY(1px); }.j2t .btn:focus-visible{ outline: none; box-shadow: var(--t-focus-ring); }.j2t .btn[disabled]{ opacity: 0.45; cursor: not-allowed; transform: none; }.j2t .btn-primary{ background: var(--t-accent); color: var(--t-on-accent); border-color: var(--t-accent); }.j2t .btn-primary:hover:not([disabled]){ background: var(--t-accent-hover); border-color: var(--t-accent-hover); }.j2t .btn-secondary{ background: var(--t-surface-2); border-color: var(--t-border); color: var(--t-fg-2); }.j2t .btn-secondary:hover:not([disabled]){ background: var(--t-surface-3); border-color: color-mix(in oklch, var(--t-border) 50%, var(--t-fg)); color: var(--t-fg); }.j2t .btn-ghost{ background: transparent; color: var(--t-muted); padding-inline: 10px; }.j2t .btn-ghost:hover:not([disabled]){ color: var(--t-fg); background: var(--t-surface); }.j2t .btn svg{ width: 15px; height: 15px; }.j2t .card{
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: var(--t-radius-lg);
+  padding: 20px;
+}.j2t .card-title{
+  font-family: var(--t-font-mono); font-size: var(--t-fs-micro); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--t-subtle); margin: 0 0 14px;
+}.j2t .chip{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 1px solid var(--t-border-soft); border-radius: 999px;
+  font-family: var(--t-font-mono); font-size: var(--t-fs-micro); letter-spacing: 0.04em;
+  color: var(--t-muted); background: var(--t-surface);
+}.j2t .chip-accent{ border-color: color-mix(in oklch, var(--t-accent) 45%, transparent); color: var(--t-accent-strong); background: var(--t-accent-soft); }.j2t .tool-grid{
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--t-gap-md); align-items: start;
+}.j2t .tool-col{ display: flex; flex-direction: column; gap: var(--t-gap-md); min-width: 0; }.j2t .dropzone{
+  display: block; text-align: center; padding: 26px 18px;
+  background: var(--t-bg-panel);
+  border: 1.5px dashed color-mix(in oklch, var(--t-border) 160%, transparent);
+  border-radius: var(--t-radius-lg);
+  cursor: pointer; user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}.j2t .dropzone:hover{ border-color: color-mix(in oklch, var(--t-border) 260%, transparent); background: var(--t-surface); }.j2t .dropzone.is-drag{ border-color: var(--t-accent-strong); background: var(--t-accent-soft); }.j2t .dropzone:focus-within{ outline: none; box-shadow: var(--t-focus-ring); }.j2t .dropzone-icon{
+  width: 34px; height: 34px; margin: 0 auto 10px;
+  display: grid; place-items: center;
+  border: 1px solid var(--t-border); border-radius: 9px;
+  background: var(--t-surface); color: var(--t-accent-strong);
+}.j2t .dropzone-icon svg{ width: 17px; height: 17px; }.j2t .dropzone-title{ font-weight: 590; font-size: 14.5px; margin: 0 0 3px; }.j2t .dropzone-hint{ margin: 0; color: var(--t-muted); font-size: var(--t-fs-small); }.j2t .dropzone-lock{
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 14px; color: var(--t-subtle); font-size: var(--t-fs-micro);
+}.j2t .dropzone-lock svg{ width: 12px; height: 12px; }.j2t .sr-only{
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}.j2t .file-meta{ display: flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 22px; flex-wrap: wrap; }.j2t .file-name{ font-family: var(--t-font-mono); font-size: 12px; color: var(--t-fg-2); overflow-wrap: anywhere; }.j2t .field{ display: flex; flex-direction: column; gap: 6px; }.j2t .field label{ font-size: var(--t-fs-small); color: var(--t-muted); }.j2t .input{
+  width: 100%; padding: 8px 10px; border-radius: var(--t-radius);
+  border: 1px solid var(--t-border); background: var(--t-field); color: var(--t-fg);
+  font: inherit; font-size: 14px;
+}.j2t .input:focus-visible{ outline: none; border-color: var(--t-accent-strong); box-shadow: var(--t-focus-ring); }.j2t .input-inline{ width: 96px; }.j2t .check-row{ display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; }.j2t .check-row input[type="checkbox"]{
+  appearance: none; -webkit-appearance: none;
+  width: 16px; height: 16px; margin: 2px 0 0; flex: none;
+  border: 1px solid var(--t-border); border-radius: 4px;
+  background: var(--t-field); cursor: pointer; position: relative;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}.j2t .check-row input[type="checkbox"]::after{
+  content: ''; position: absolute; left: 4.5px; top: 1.5px;
+  width: 5px; height: 9px;
+  border: solid var(--t-fg); border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.12s ease;
+}.j2t .check-row input[type="checkbox"]:checked{
+  border-color: var(--t-accent-strong);
+  background: color-mix(in oklch, var(--t-accent) 24%, transparent);
+}.j2t .check-row input[type="checkbox"]:checked::after{ transform: rotate(45deg) scale(1); }.j2t .check-row input[type="checkbox"]:focus-visible{ outline: none; box-shadow: var(--t-focus-ring); }.j2t .check-row label{ font-size: 14px; color: var(--t-fg-2); cursor: pointer; }.j2t .check-note{ color: var(--t-subtle); font-size: var(--t-fs-micro); margin: 2px 0 0; }.j2t .opt-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }.j2t .stats{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--t-gap-xs); }.j2t .stat-tile{
+  background: var(--t-surface); border: 1px solid var(--t-border);
+  border-radius: var(--t-radius); padding: 10px 12px; min-width: 0;
+}.j2t .stat-value{ font-family: var(--t-font-mono); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 590; line-height: 1.1; }.j2t .stat-value.is-danger{ color: var(--t-danger); }.j2t .stat-label{
+  font-family: var(--t-font-mono); font-size: 10px; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--t-subtle); margin-top: 3px; white-space: nowrap;
+}.j2t .preview-head{ display: flex; align-items: center; justify-content: space-between; gap: var(--t-gap-sm); flex-wrap: wrap; }.j2t .status{ margin: 0; font-size: var(--t-fs-small); color: var(--t-muted); }.j2t .status.is-ok{ color: var(--t-success); }.j2t .status.is-warn{ color: var(--t-warn); }.j2t .status.is-err{ color: var(--t-danger); }.j2t .preview-box{ margin-top: 12px; }.j2t .preview-pre{
+  margin: 0; padding: 14px; max-height: 380px; overflow: auto;
+  background: var(--t-bg-panel); border: 1px solid var(--t-border-soft); border-radius: var(--t-radius);
+  font-family: var(--t-font-mono); font-size: 12.5px; line-height: 1.6; color: var(--t-fg-2);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}.j2t .preview-pre .placeholder{ color: var(--t-subtle); }.j2t .alert{
+  margin-top: 12px; padding: 12px 14px; border-radius: var(--t-radius);
+  border: 1px solid var(--t-danger-soft); background: var(--t-danger-soft);
+  font-size: var(--t-fs-small);
+}.j2t .alert-title{ font-weight: 590; margin: 0 0 2px; color: var(--t-fg); }.j2t .alert-text{ margin: 0; color: var(--t-fg-2); }.j2t .alert-hint{ margin: 6px 0 0; color: var(--t-muted); font-size: var(--t-fs-micro); }.j2t .alert.is-warn{ border-color: var(--t-warn-soft); background: var(--t-warn-soft); }.j2t .notes{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--t-gap-md); }.j2t .note{ padding: 18px; border-top: 1px solid var(--t-border); }.j2t .note-icon{
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border: 1px solid var(--t-border); border-radius: 8px; color: var(--t-fg-2);
+  background: var(--t-surface); margin-bottom: 12px;
+}.j2t .note-icon svg{ width: 15px; height: 15px; }.j2t .note h3{ margin-bottom: 6px; }.j2t .note p{ margin: 0; color: var(--t-muted); font-size: 14px; }.j2t .pagefoot{ border-top: 1px solid var(--t-border-soft); padding-block: var(--t-gap-lg); margin-top: var(--t-gap-lg); }.j2t .pagefoot .row-between{ flex-wrap: wrap; gap: var(--t-gap-sm); }.j2t .pagefoot{ color: var(--t-muted); font-size: var(--t-fs-small); }.j2t .seg{ display: flex; gap: 8px; }.j2t .seg .btn{ flex: 1; }.j2t .seg .btn.is-active{ background: var(--t-accent); border-color: var(--t-accent); color: var(--t-on-accent); }.j2t .seg .btn.is-active:hover{ background: var(--t-accent-hover); }@media (max-width: 920px){.j2t .tool-grid, .j2t .notes{ grid-template-columns: 1fr; }.j2t .stats{ grid-template-columns: repeat(2, minmax(0, 1fr)); }.j2t .opt-grid{ grid-template-columns: 1fr 1fr; }.j2t .brand-note{ display: none; }}@media (max-width: 480px){.j2t .stats{ grid-template-columns: 1fr 1fr; }.j2t .btn{ width: 100%; }.j2t .row .btn{ width: auto; }}@media (prefers-reduced-motion: reduce){.j2t *{ transition: none !important; }}
+
+/* Палитра инструмента привязана к темам сайта: переключение темы перекрашивает и конвертер. */
+.j2t {
+  --t-bg: var(--bg);
+  --t-bg-panel: var(--surface);
+  --t-surface: var(--surface);
+  --t-surface-2: var(--surface-2);
+  --t-surface-3: var(--surface-2);
+  --t-field: var(--surface-2);
+  --t-fg: var(--ink);
+  --t-fg-2: var(--ink-soft);
+  --t-muted: var(--muted);
+  --t-subtle: var(--ink-soft);
+  --t-border: var(--line);
+  --t-border-soft: var(--line);
+  --t-accent: var(--accent);
+  --t-accent-strong: var(--accent-dark);
+  --t-accent-hover: var(--accent-dark);
+  --t-on-accent: #ffffff;
+  --t-font-ui: var(--font-body);
+  --t-font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+}
+.j2t { color: var(--t-fg); }
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="../../../index.html">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../../index.html">Главная</a>
+            <a class="nav-link" href="../../../index.html#proekty">Проекты</a>
+            <a class="nav-link" href="../../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+
+<main id="main">
+<div class="j2t">
+<section class="section" data-od-id="hero" style="padding-bottom: 12px;">
+    <div class="container">
+      <p class="eyebrow">инструмент · выгрузки чатов</p>
+      <h1>Переписка из JSON — в аккуратный TXT.</h1>
+      <p class="lead" style="margin-top: 14px;">Выберите файл выгрузки, проверьте результат и скачайте его в удобном формате — TXT, CSV, HTML или MD. Всё считается прямо в браузере — данные не покидают ваш компьютер.</p>
+      <div class="row" style="margin-top: 22px; flex-wrap: wrap;">
+        <label class="btn btn-primary" for="fileInput">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>
+          Выбрать файл
+        </label>
+        <button class="btn btn-secondary" type="button" id="btnSample">Загрузить пример</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Инструмент ──────────────────────────────────────────────────── -->
+  <section class="section" 
+<section class="section" data-od-id="tool" style="padding-top: 24px;">
+    <div class="container">
+      <div class="tool-grid">
+
+        <!-- Левая колонка -->
+        <div class="tool-col">
+          <div class="card">
+            <p class="card-title">1 · Исходный файл</p>
+
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <span class="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>
+                </svg>
+              </span>
+              <p class="dropzone-title">Перетащите JSON сюда</p>
+              <p class="dropzone-hint">или нажмите, чтобы выбрать файл · до 200 МБ</p>
+              <span class="dropzone-lock">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                Файл не покидает ваш компьютер
+              </span>
+            </label>
+            <input class="sr-only" type="file" id="fileInput" accept=".json,application/json,text/plain" aria-describedby="fileMeta" />
+
+            <div class="file-meta" id="fileMeta">
+              <span class="muted" style="font-size: 13px;">Файл не выбран</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <p class="card-title">2 · Настройки</p>
+            <div class="check-row">
+              <input type="checkbox" id="optAuthors" checked />
+              <label for="optAuthors">Добавлять метки авторов перед сообщениями</label>
+            </div>
+            <div class="check-row">
+              <input type="checkbox" id="optHeader" checked />
+              <label for="optHeader">Заголовок с именем файла и датой</label>
+            </div>
+            <div class="check-row">
+              <input type="checkbox" id="optNumbered" />
+              <label for="optNumbered">Нумеровать сообщения</label>
+            </div>
+            <div class="opt-grid">
+              <div class="field">
+                <label for="optReq">Метка «ты»</label>
+                <input class="input" id="optReq" type="text" value="(ты)" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="optResp">Метка «я»</label>
+                <input class="input" id="optResp" type="text" value="(я)" autocomplete="off" />
+              </div>
+            </div>
+            <p class="check-note">Настройки сохраняются в этом браузере.</p>
+          </div>
+
+          <div class="card">
+            <p class="card-title">3 · Экспорт</p>
+            <div class="seg" id="fmtSeg" role="group" aria-label="Формат вывода">
+              <button class="btn btn-secondary is-active" type="button" data-fmt="txt">TXT</button>
+              <button class="btn btn-secondary" type="button" data-fmt="csv">CSV</button>
+              <button class="btn btn-secondary" type="button" data-fmt="html">HTML</button>
+              <button class="btn btn-secondary" type="button" data-fmt="md">MD</button>
+            </div>
+            <div class="stack" style="margin-top: 12px;">
+              <button class="btn btn-primary" type="button" id="btnDownload" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+                <span id="dlLabel">Скачать TXT</span>
+              </button>
+              <div class="row">
+                <button class="btn btn-secondary" type="button" id="btnCopy" disabled style="flex: 1;">Скопировать текст</button>
+                <button class="btn btn-ghost" type="button" id="btnReset">Сбросить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая колонка -->
+        <div class="tool-col">
+          <div class="stats" aria-label="Статистика разбора">
+            <div class="stat-tile">
+              <div class="stat-value" id="statMessages">—</div>
+              <div class="stat-label">сообщений</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value" id="statReq">—</div>
+              <div class="stat-label">ты</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value" id="statResp">—</div>
+              <div class="stat-label">я</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value" id="statSearch">—</div>
+              <div class="stat-label">поиск</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value" id="statFile">—</div>
+              <div class="stat-label">файлы</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value" id="statErrors">—</div>
+              <div class="stat-label">ошибок</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="preview-head">
+              <p class="card-title" style="margin: 0;">Предпросмотр</p>
+              <p class="status" id="statusLine" role="status" aria-live="polite">Ожидаю файл…</p>
+            </div>
+            <div class="preview-box">
+              <pre class="preview-pre" id="previewPre" aria-label="Предпросмотр результата"><span class="placeholder">Здесь появится результат.
+
+Выберите JSON-файл или перетащите его в область слева — конвертер сразу покажет статистику и первые сообщения.</span></pre>
+            </div>
+            <div class="alert" id="alertBox" role="alert" hidden>
+              <p class="alert-title" id="alertTitle"></p>
+              <p class="alert-text" id="alertText"></p>
+              <p class="alert-hint" id="alertHint"></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Пояснения ───────────────────────────────────────────────────── -->
+  <section class="section" 
+</div></main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2>Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+            <p>Книга: <a href="../../../books/mirrorvortex/index.html">MIRROR꩜VORTEX³ — гипертекстовый роман о памяти, идентичности и петле между человеком и машиной</a>.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../../index.html#proekty">Проекты</a>
+            <a href="../../../index.html#stati">Статьи</a>
+            <a href="../../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero">Дзен</a>
+            <a href="https://vc.ru/id6054863">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub">VK</a>
+            <a href="https://github.com/ArcheonZero">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script>
+/* CONVERTER-ENGINE-START */
+(function (global) {
+  'use strict';
+
+  var DEFAULT_REQUEST_LABEL = '(ты)';
+  var DEFAULT_RESPONSE_LABEL = '(я)';
+  var DEFAULT_SEARCH_LABEL = '(поиск)';
+  var DEFAULT_FILE_LABEL = '(файл)';
+  var UNKNOWN_LABEL = 'Сообщение';
+  var METHOD_LABELS = {
+    json: 'JSON',
+    recovered: 'JSON (восстановлен)',
+    regex: 'поиск по тексту (резерв)'
+  };
+
+  function newResult() {
+    return {
+      messages: [],
+      errors: [],
+      method: 'json',
+      encoding: 'utf-8',
+      sourceSize: 0,
+      requestCount: 0,
+      responseCount: 0,
+      searchCount: 0,
+      fileCount: 0,
+      unknownCount: 0,
+      skippedEmpty: 0
+    };
+  }
+
+  function methodLabel(res) { return METHOD_LABELS[res.method] || res.method; }
+
+  function roleLabel(role, reqLabel, respLabel) {
+    if (role === 'request') { return reqLabel; }
+    if (role === 'response') { return respLabel; }
+    if (role === 'tool_search') { return DEFAULT_SEARCH_LABEL; }
+    if (role === 'tool_file') { return DEFAULT_FILE_LABEL; }
+    return UNKNOWN_LABEL;
+  }
+
+  function logFn(log, msg) { if (typeof log === 'function') { try { log(msg); } catch (e) {} } }
+
+  function decodeBytes(bytes) {
+    var buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    try { return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), encoding: 'utf-8' }; }
+    catch (e) {
+      try { return { text: new TextDecoder('windows-1251').decode(buf), encoding: 'cp1251' }; }
+      catch (e2) { return { text: new TextDecoder('utf-8').decode(buf), encoding: 'utf-8' }; }
+    }
+  }
+
+  function appendMessage(res, role, text) {
+    res.messages.push({ role: role, text: text });
+    if (role === 'request') { res.requestCount++; }
+    else if (role === 'response') { res.responseCount++; }
+    else if (role === 'tool_search') { res.searchCount++; }
+    else if (role === 'tool_file') { res.fileCount++; }
+    else { res.unknownCount++; }
+  }
+
+  function walkForFragments(obj, res, log, path, depth) {
+    path = path || 'root';
+    depth = depth || 0;
+    if (depth > 300) { return; }
+    try {
+      if (Array.isArray(obj)) {
+        for (var i = 0; i < obj.length; i++) { walkForFragments(obj[i], res, log, path + '[' + i + ']', depth + 1); }
+        return;
+      }
+      if (obj && typeof obj === 'object') {
+        if (Array.isArray(obj.fragments)) {
+          for (var j = 0; j < obj.fragments.length; j++) {
+            var frag = obj.fragments[j];
+            if (!frag || typeof frag !== 'object') { continue; }
+            var ftype = String(frag.type || '').trim().toUpperCase();
+            if (ftype === 'REQUEST' || ftype === 'RESPONSE') {
+              var content = frag.content;
+              if (typeof content === 'string' && content.trim()) {
+                appendMessage(res, ftype === 'REQUEST' ? 'request' : 'response', content);
+              } else if (typeof content === 'string') {
+                res.skippedEmpty++;
+              }
+            } else if (ftype === 'SEARCH') {
+              var q = frag.query || frag.search_query || '';
+              var results = frag.results;
+              var blocks = [];
+              if (typeof q === 'string' && q.trim()) { blocks.push('Запрос: ' + q.trim()); }
+              if (Array.isArray(results)) {
+                for (var rI = 0; rI < results.length; rI++) {
+                  var r = results[rI];
+                  if (!r || typeof r !== 'object') { continue; }
+                  var title = (r.title || '').toString().trim();
+                  var url = (r.url || '').toString().trim();
+                  if (title || url) {
+                    blocks.push('  • ' + (title || url) + (title && url ? '\n    ' + url : ''));
+                  }
+                }
+              }
+              var sText = blocks.join('\n').trim();
+              if (sText) { appendMessage(res, 'tool_search', sText); }
+              else { res.skippedEmpty++; }
+            } else if (ftype === 'FILE') {
+              var files = frag.files;
+              var names = [];
+              if (Array.isArray(files)) {
+                for (var fI = 0; fI < files.length; fI++) {
+                  var fl = files[fI];
+                  if (!fl || typeof fl !== 'object') { continue; }
+                  var fn = (fl.file_name || fl.name || '').toString().trim();
+                  var sz = fl.file_size;
+                  if (fn) {
+                    var l2 = fn;
+                    if (typeof sz === 'number' && sz) { l2 += ' (' + sz + ' байт)'; }
+                    names.push(l2);
+                  }
+                }
+              }
+              var fText = names.join('\n').trim();
+              if (fText) { appendMessage(res, 'tool_file', fText); }
+              else { res.skippedEmpty++; }
+            }
+          }
+        }
+        for (var key in obj) {
+          if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            walkForFragments(obj[key], res, log, path + '.' + key, depth + 1);
+          }
+        }
+      }
+    } catch (e) {
+      var err = 'Ошибка при обработке ' + path + ': ' + e;
+      res.errors.push(err);
+      logFn(log, err);
+    }
+  }
+
+  function tryRecover(text, res, log) {
+    var attempts = 0;
+    var chars = [']', '}'];
+    for (var ci = 0; ci < chars.length; ci++) {
+      var ch = chars[ci];
+      var pos = text.lastIndexOf(ch);
+      while (pos !== -1 && attempts < 60) {
+        attempts++;
+        try {
+          var data = JSON.parse(text.slice(0, pos + 1));
+          var cut = text.length - (pos + 1);
+          logFn(log, 'JSON восстановлен: отрезано ' + cut + ' символов хвоста.');
+          res.method = 'recovered';
+          return { parsed: true, data: data };
+        } catch (e) {
+          pos = text.lastIndexOf(ch, pos - 1);
+        }
+      }
+    }
+    logFn(log, 'Восстановить JSON обрезкой не удалось (' + attempts + ' попыток).');
+    return { parsed: false, data: null };
+  }
+
+  var RE_CONTENT = /"content"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+  var RE_CONTENT_SIMPLE = /"content"\s*:\s*"([^"]*)"/g;
+
+  function decodeJsonFragment(raw) {
+    try { return JSON.parse('"' + raw + '"'); }
+    catch (e) { return raw; }
+  }
+
+  function extractByRegex(text, res, log) {
+    var list = [];
+    var m;
+    RE_CONTENT.lastIndex = 0;
+    while ((m = RE_CONTENT.exec(text)) !== null) {
+      list.push({ raw: m[1], start: m.index });
+      if (m.index === RE_CONTENT.lastIndex) { RE_CONTENT.lastIndex++; }
+    }
+    if (!list.length) {
+      logFn(log, 'Основной шаблон пуст — пробую упрощённый поиск content.');
+      RE_CONTENT_SIMPLE.lastIndex = 0;
+      while ((m = RE_CONTENT_SIMPLE.exec(text)) !== null) {
+        list.push({ raw: m[1], start: m.index });
+        if (m.index === RE_CONTENT_SIMPLE.lastIndex) { RE_CONTENT_SIMPLE.lastIndex++; }
+      }
+    }
+    if (!list.length) { return; }
+    logFn(log, 'Резервный режим: найдено фрагментов content — ' + list.length + '.');
+    for (var i = 0; i < list.length; i++) {
+      var raw = list[i].raw;
+      if (!raw.trim()) { res.skippedEmpty++; continue; }
+      var before = text.slice(Math.max(0, list[i].start - 400), list[i].start).toUpperCase();
+      var iReq = before.lastIndexOf('REQUEST');
+      var iResp = before.lastIndexOf('RESPONSE');
+      var role = 'unknown';
+      if (iReq !== -1 || iResp !== -1) {
+        role = (iResp === -1 || (iReq !== -1 && iReq > iResp)) ? 'request' : 'response';
+      }
+      appendMessage(res, role, decodeJsonFragment(raw));
+    }
+  }
+
+  function analyzeText(text, log) {
+    var res = newResult();
+    res.sourceSize = text.length;
+
+    var parsed = false;
+    var data = null;
+    try {
+      data = JSON.parse(text);
+      parsed = true;
+      logFn(log, '✅ JSON успешно распарсен (строгий режим).');
+    } catch (e) {
+      logFn(log, '⚠️ Строгий разбор JSON не прошёл: ' + e.message);
+      var rec = tryRecover(text, res, log);
+      parsed = rec.parsed;
+      data = rec.data;
+    }
+
+    if (parsed && data !== null && data !== undefined) {
+      walkForFragments(data, res, log);
+    }
+
+    if (!res.messages.length) {
+      if (parsed) { logFn(log, 'Структура без fragments — включаю резервный поиск по тексту.'); }
+      extractByRegex(text, res, log);
+      if (res.messages.length) { res.method = 'regex'; }
+    }
+
+    logFn(log, '📊 Итого: ' + res.messages.length + ' сообщений (ты: ' + res.requestCount +
+      ', я: ' + res.responseCount + ', без метки: ' + res.unknownCount + ', пустых пропущено: ' + res.skippedEmpty + ').');
+    return res;
+  }
+
+  function formatOutput(res, sourceName, opts) {
+    opts = opts || {};
+    var includeHeader = opts.header !== false;
+    var includeAuthors = opts.authors !== false;
+    var numbering = !!opts.numbering;
+    var reqLabel = opts.reqLabel || DEFAULT_REQUEST_LABEL;
+    var respLabel = opts.respLabel || DEFAULT_RESPONSE_LABEL;
+
+    var lines = [];
+    var sep = new Array(61).join('=');
+
+    if (includeHeader) {
+      var stamp = opts.when || new Date().toLocaleString('ru-RU', { hour12: false });
+      lines.push(sep);
+      lines.push('Извлечение сообщений из: ' + sourceName);
+      lines.push('Дата: ' + stamp);
+      lines.push(sep);
+      lines.push('');
+    }
+
+    for (var i = 0; i < res.messages.length; i++) {
+      var m = res.messages[i];
+      if (includeAuthors) {
+        var label = roleLabel(m.role, reqLabel, respLabel);
+        lines.push(numbering ? ('=== ' + (i + 1) + '. ' + label + ' ===') : ('=== ' + label + ' ==='));
+      } else if (numbering) {
+        lines.push('=== ' + (i + 1) + ' ===');
+      }
+      lines.push(m.text);
+      lines.push('');
+    }
+
+    if (res.errors && res.errors.length) {
+      lines.push('');
+      lines.push(sep);
+      lines.push('⚠️ ОШИБКИ ПРИ ОБРАБОТКЕ');
+      lines.push(sep);
+      lines.push('');
+      for (var k = 0; k < res.errors.length; k++) { lines.push('• ' + res.errors[k]); }
+    }
+
+    var out = lines.join('\n');
+    return out.replace(/\s+$/, '') + '\n';
+  }
+
+  function csvEscape(value, sep) {
+    sep = sep || ';';
+    if (value.indexOf(sep) !== -1 || value.indexOf('"') !== -1 ||
+        value.indexOf('\n') !== -1 || value.indexOf('\r') !== -1) {
+      return '"' + value.replace(/"/g, '""') + '"';
+    }
+    return value;
+  }
+
+  function formatCsv(res, opts) {
+    opts = opts || {};
+    var includeAuthors = opts.authors !== false;
+    var reqLabel = opts.reqLabel || DEFAULT_REQUEST_LABEL;
+    var respLabel = opts.respLabel || DEFAULT_RESPONSE_LABEL;
+    var rows = [];
+    rows.push(includeAuthors ? '№;Автор;Текст' : '№;Текст');
+    for (var i = 0; i < res.messages.length; i++) {
+      var m = res.messages[i];
+      if (includeAuthors) {
+        var label = roleLabel(m.role, reqLabel, respLabel);
+        rows.push((i + 1) + ';' + csvEscape(label) + ';' + csvEscape(m.text));
+      } else {
+        rows.push((i + 1) + ';' + csvEscape(m.text));
+      }
+    }
+    return rows.join('\n') + '\n';
+  }
+
+  function formatMd(res, sourceName, opts) {
+    opts = opts || {};
+    var includeHeader = opts.header !== false;
+    var includeAuthors = opts.authors !== false;
+    var numbering = !!opts.numbering;
+    var reqLabel = opts.reqLabel || DEFAULT_REQUEST_LABEL;
+    var respLabel = opts.respLabel || DEFAULT_RESPONSE_LABEL;
+    var lines = [];
+    if (includeHeader) {
+      var stamp = opts.when || new Date().toLocaleString('ru-RU', { hour12: false });
+      lines.push('# Переписка');
+      lines.push('');
+      lines.push('_Извлечение сообщений из: ' + sourceName + ' · ' + stamp + '_');
+      lines.push('');
+    }
+    for (var i = 0; i < res.messages.length; i++) {
+      var m = res.messages[i];
+      if (includeAuthors) {
+        var label = roleLabel(m.role, reqLabel, respLabel);
+        var head = numbering ? ('=== ' + (i + 1) + '. ' + label + ' ===') : ('=== ' + label + ' ===');
+        lines.push('**' + head + '**');
+      } else if (numbering) {
+        lines.push('**=== ' + (i + 1) + ' ===**');
+      }
+      lines.push('');
+      lines.push(m.text);
+      lines.push('');
+    }
+    if (res.errors && res.errors.length) {
+      lines.push('## Ошибки при обработке');
+      lines.push('');
+      for (var k = 0; k < res.errors.length; k++) { lines.push('- ' + res.errors[k]); }
+      lines.push('');
+    }
+    return lines.join('\n').replace(/\s+$/, '') + '\n';
+  }
+
+  var HTML_CSS = ("body{margin:0;background:#0b0c0e;color:#e8ecf3;"
+    + "font:15px/1.6 'Segoe UI',Arial,sans-serif}"
+    + ".wrap{max-width:780px;margin:0 auto;padding:28px 20px 60px}"
+    + "h1{font-size:22px;margin:0 0 4px}"
+    + ".meta{color:#8a8f98;font-size:13px;margin:0 0 22px}"
+    + ".msg{border:1px solid #23252a;border-radius:8px;padding:12px 14px;"
+    + "margin:0 0 10px;background:#111318}"
+    + ".lbl{font-family:Consolas,'Courier New',monospace;font-size:11px;"
+    + "letter-spacing:.08em;margin:0 0 6px}"
+    + ".req .lbl{color:#8f97e8}.resp .lbl{color:#7fc99a}.srch .lbl{color:#d4940e}.file .lbl{color:#e58fb7}.unk .lbl{color:#8a8f98}"
+    + ".txt{white-space:pre-wrap;overflow-wrap:anywhere}"
+    + "@media print{body{background:#fff;color:#111}.msg{border-color:#ddd;"
+    + "background:#fff}.lbl{color:#666}}");
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  }
+
+  function formatHtml(res, sourceName, opts) {
+    opts = opts || {};
+    var includeHeader = opts.header !== false;
+    var includeAuthors = opts.authors !== false;
+    var reqLabel = opts.reqLabel || DEFAULT_REQUEST_LABEL;
+    var respLabel = opts.respLabel || DEFAULT_RESPONSE_LABEL;
+    var stamp = opts.when || new Date().toLocaleString('ru-RU', { hour12: false });
+    var parts = [];
+    parts.push('<!doctype html>');
+    parts.push('<html lang="ru">');
+    parts.push('<head>');
+    parts.push('<meta charset="utf-8">');
+    parts.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
+    parts.push('<title>Переписка — ' + escHtml(sourceName) + '</title>');
+    parts.push('<style>' + HTML_CSS + '</style>');
+    parts.push('</head>');
+    parts.push('<body>');
+    parts.push('<div class="wrap">');
+    if (includeHeader) {
+      parts.push('<h1>Переписка</h1>');
+      parts.push('<p class="meta">' + escHtml(sourceName) + ' · сообщений: ' + res.messages.length + ' · ' + escHtml(stamp) + '</p>');
+    }
+    for (var i = 0; i < res.messages.length; i++) {
+      var m = res.messages[i];
+      var cls = m.role === 'request' ? 'req' : (m.role === 'response' ? 'resp' : (m.role === 'tool_search' ? 'srch' : (m.role === 'tool_file' ? 'file' : 'unk')));
+      if (includeAuthors) {
+        var label = roleLabel(m.role, reqLabel, respLabel);
+        parts.push('<article class="msg ' + cls + '"><div class="lbl">' + escHtml(label)
+          + '</div><div class="txt">' + escHtml(m.text) + '</div></article>');
+      } else {
+        parts.push('<article class="msg ' + cls + '"><div class="txt">' + escHtml(m.text) + '</div></article>');
+      }
+    }
+    if (res.errors && res.errors.length) {
+      parts.push('<h2>Ошибки при обработке</h2>');
+      parts.push('<ul>');
+      for (var k = 0; k < res.errors.length; k++) { parts.push('<li>' + escHtml(res.errors[k]) + '</li>'); }
+      parts.push('</ul>');
+    }
+    parts.push('</div>');
+    parts.push('</body>');
+    parts.push('</html>');
+    return parts.join('\n') + '\n';
+  }
+
+  function formatAny(fmt, res, sourceName, opts) {
+    fmt = (fmt || 'txt').toLowerCase();
+    if (fmt === 'csv') { return formatCsv(res, opts); }
+    if (fmt === 'md') { return formatMd(res, sourceName, opts); }
+    if (fmt === 'html') { return formatHtml(res, sourceName, opts); }
+    return formatOutput(res, sourceName, opts);
+  }
+
+  var api = {
+    DEFAULT_REQUEST_LABEL: DEFAULT_REQUEST_LABEL,
+    DEFAULT_RESPONSE_LABEL: DEFAULT_RESPONSE_LABEL,
+    OUTPUT_FORMATS: ['txt', 'csv', 'html', 'md'],
+    analyzeText: analyzeText,
+    formatOutput: formatOutput,
+    formatCsv: formatCsv,
+    formatMd: formatMd,
+    formatHtml: formatHtml,
+    formatAny: formatAny,
+    decodeBytes: decodeBytes,
+    methodLabel: methodLabel
+  };
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  global.ChatConverter = api;
+})(typeof window !== 'undefined' ? window : this);
+/* CONVERTER-ENGINE-END */
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var CC = window.ChatConverter;
+  var MAX_BYTES = 200 * 1024 * 1024;
+  var PREVIEW_LIMIT = 200000;
+  var STORAGE_KEY = 'json2txt-web-v1';
+
+  var els = {
+    dropzone: document.getElementById('dropzone'),
+    fileInput: document.getElementById('fileInput'),
+    fileMeta: document.getElementById('fileMeta'),
+    optAuthors: document.getElementById('optAuthors'),
+    optHeader: document.getElementById('optHeader'),
+    optNumbered: document.getElementById('optNumbered'),
+    optReq: document.getElementById('optReq'),
+    optResp: document.getElementById('optResp'),
+    btnDownload: document.getElementById('btnDownload'),
+    dlLabel: document.getElementById('dlLabel'),
+    btnCopy: document.getElementById('btnCopy'),
+    btnReset: document.getElementById('btnReset'),
+    btnSample: document.getElementById('btnSample'),
+    statMessages: document.getElementById('statMessages'),
+    statReq: document.getElementById('statReq'),
+    statResp: document.getElementById('statResp'),
+    statSearch: document.getElementById('statSearch'),
+    statFile: document.getElementById('statFile'),
+    statErrors: document.getElementById('statErrors'),
+    statusLine: document.getElementById('statusLine'),
+    previewPre: document.getElementById('previewPre'),
+    alertBox: document.getElementById('alertBox'),
+    alertTitle: document.getElementById('alertTitle'),
+    alertText: document.getElementById('alertText'),
+    alertHint: document.getElementById('alertHint')
+  };
+
+  var state = { result: null, fileName: '', busy: false, outFormat: 'txt' };
+
+  var PLACEHOLDER = 'Здесь появится результат.\n\nВыберите JSON-файл или перетащите его в область слева — конвертер сразу покажет статистику и первые сообщения.';
+
+  var SAMPLE_NAME = 'example_chat.json';
+  var SAMPLE_JSON = JSON.stringify({
+    export_info: { app: 'example', exported_at: '2026-10-12T10:30:00', version: 1 },
+    dialogs: [
+      { id: 1, fragments: [
+        { type: 'REQUEST', content: 'Привет! Помоги, пожалуйста, разобраться с конвертером.' },
+        { type: 'RESPONSE', content: 'Привет! Конечно. Что нужно сделать?' }
+      ]},
+      { id: 2, fragments: [
+        { type: 'REQUEST', content: 'Хочу перенести папку на другой диск, но боюсь, что всё сломается.' },
+        { type: 'SEARCH', results: [
+          { title: 'Перенос программы на другой диск', url: 'https://example.com/move' }
+        ]},
+        { type: 'FILE', files: [
+          { file_name: 'otchet.pdf', file_size: 12345 }
+        ]},
+        { type: 'RESPONSE', content: 'Для новой версии это не проблема: она не использует виртуальное окружение — в ней нет абсолютных путей.' },
+        { type: 'REQUEST', content: 'Отлично, спасибо! Тогда переношу.' }
+      ]}
+    ]
+  }, null, 2);
+
+  /* ── настройки ── */
+  function loadOpts() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (typeof saved.authors === 'boolean') { els.optAuthors.checked = saved.authors; }
+        if (typeof saved.header === 'boolean') { els.optHeader.checked = saved.header; }
+        if (typeof saved.numbered === 'boolean') { els.optNumbered.checked = saved.numbered; }
+        if (typeof saved.req === 'string') { els.optReq.value = saved.req; }
+        if (typeof saved.resp === 'string') { els.optResp.value = saved.resp; }
+        if (typeof saved.fmt === 'string' && CC.OUTPUT_FORMATS.indexOf(saved.fmt) !== -1) { state.outFormat = saved.fmt; }
+      }
+    } catch (e) {}
+  }
+  function saveOpts() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        authors: els.optAuthors.checked,
+        header: els.optHeader.checked,
+        numbered: els.optNumbered.checked,
+        req: els.optReq.value,
+        resp: els.optResp.value,
+        fmt: state.outFormat
+      }));
+    } catch (e) {}
+  }
+
+  /* ── интерфейс ── */
+  function setStatus(text, kind) {
+    els.statusLine.textContent = text;
+    els.statusLine.className = 'status' + (kind ? ' is-' + kind : '');
+  }
+  function showAlert(kind, title, text, hint) {
+    els.alertBox.hidden = false;
+    els.alertBox.className = 'alert' + (kind === 'warn' ? ' is-warn' : '');
+    els.alertTitle.textContent = title;
+    els.alertText.textContent = text;
+    els.alertHint.textContent = hint || '';
+    els.alertHint.hidden = !hint;
+  }
+  function hideAlert() { els.alertBox.hidden = true; }
+
+  function fmtSize(n) {
+    if (n < 1024) { return n + ' Б'; }
+    if (n < 1024 * 1024) { return (n / 1024).toFixed(1) + ' КБ'; }
+    return (n / (1024 * 1024)).toFixed(1) + ' МБ';
+  }
+
+  function currentOpts() {
+    return {
+      authors: els.optAuthors.checked,
+      header: els.optHeader.checked,
+      numbering: els.optNumbered.checked,
+      reqLabel: els.optReq.value || CC.DEFAULT_REQUEST_LABEL,
+      respLabel: els.optResp.value || CC.DEFAULT_RESPONSE_LABEL
+    };
+  }
+
+  function renderStats() {
+    var r = state.result;
+    if (!r) {
+      els.statMessages.textContent = '—'; els.statReq.textContent = '—';
+      els.statResp.textContent = '—'; els.statSearch.textContent = '—';
+      els.statFile.textContent = '—'; els.statErrors.textContent = '—';
+      els.statErrors.classList.remove('is-danger');
+      return;
+    }
+    els.statMessages.textContent = String(r.messages.length);
+    els.statReq.textContent = String(r.requestCount);
+    els.statResp.textContent = String(r.responseCount);
+    els.statSearch.textContent = String(r.searchCount || 0);
+    els.statFile.textContent = String(r.fileCount || 0);
+    els.statErrors.textContent = String(r.errors.length);
+    els.statErrors.classList.toggle('is-danger', r.errors.length > 0);
+  }
+
+  function renderPreview() {
+    var r = state.result;
+    if (!r || !r.messages.length) {
+      els.previewPre.innerHTML = '';
+      var span = document.createElement('span');
+      span.className = 'placeholder';
+      span.textContent = PLACEHOLDER;
+      els.previewPre.appendChild(span);
+      return;
+    }
+    var text = CC.formatAny(state.outFormat, r, state.fileName, currentOpts());
+    var note = '';
+    if (text.length > PREVIEW_LIMIT) {
+      text = text.slice(0, PREVIEW_LIMIT);
+      note = '\n\n… предпросмотр обрезан — полный текст будет в скачанном файле.';
+    }
+    els.previewPre.textContent = text + note;
+  }
+
+  function renderFileMeta() {
+    els.fileMeta.innerHTML = '';
+    if (!state.result) {
+      var ph = document.createElement('span');
+      ph.className = 'muted';
+      ph.style.fontSize = '13px';
+      ph.textContent = 'Файл не выбран';
+      els.fileMeta.appendChild(ph);
+      return;
+    }
+    var name = document.createElement('span');
+    name.className = 'file-name';
+    name.textContent = state.fileName;
+    els.fileMeta.appendChild(name);
+    var chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = state.result.encoding;
+    els.fileMeta.appendChild(chip);
+  }
+
+  function setBusy(busy, statusText) {
+    state.busy = busy;
+    if (statusText) { setStatus(statusText, busy ? 'idle' : null); }
+    els.btnDownload.disabled = busy || !state.result || !state.result.messages.length;
+    els.btnCopy.disabled = els.btnDownload.disabled;
+  }
+
+  function renderFormats() {
+    var btns = document.querySelectorAll('#fmtSeg .btn[data-fmt]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-active', btns[i].getAttribute('data-fmt') === state.outFormat);
+    }
+    if (els.dlLabel) { els.dlLabel.textContent = 'Скачать ' + state.outFormat.toUpperCase(); }
+  }
+
+  function updateUi() {
+    renderFileMeta();
+    renderStats();
+    renderPreview();
+    renderFormats();
+    var ok = state.result && state.result.messages.length;
+    els.btnDownload.disabled = !ok;
+    els.btnCopy.disabled = !ok;
+  }
+
+  /* ── обработка файла ── */
+  function handleFile(file) {
+    if (!file || state.busy) { return; }
+    hideAlert();
+    if (file.size === 0) {
+      state.result = null; state.fileName = '';
+      updateUi();
+      setStatus('Файл пустой.', 'err');
+      showAlert('error', 'Файл пустой', '«' + file.name + '» — 0 байт.', 'Проверьте, что выгрузка сохранилась полностью.');
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      setStatus('Файл слишком большой.', 'err');
+      showAlert('error', 'Файл слишком большой', '«' + file.name + '» — ' + fmtSize(file.size) + '. Поддерживаются файлы до 200 МБ.',
+        'Разделите выгрузку на части или воспользуйтесь настольной версией.');
+      return;
+    }
+
+    setBusy(true, 'Читаю файл…');
+    var reader = new FileReader();
+    reader.onerror = function () {
+      setBusy(false);
+      setStatus('Не удалось прочитать файл.', 'err');
+      showAlert('error', 'Не удалось прочитать файл', 'Браузер не смог открыть «' + file.name + '».',
+        'Попробуйте скопировать файл в другую папку и выбрать снова.');
+    };
+    reader.onload = function (ev) {
+      window.setTimeout(function () {
+        try {
+          var dec = CC.decodeBytes(new Uint8Array(ev.target.result));
+          var res = CC.analyzeText(dec.text, function (m) { console.log('[converter]', m); });
+          res.encoding = dec.encoding;
+          state.result = res;
+          state.fileName = file.name;
+          updateUi();
+          setBusy(false);
+          if (res.messages.length) {
+            setStatus('Готово: ' + res.messages.length + ' сообщений · способ: ' + CC.methodLabel(res), 'ok');
+          } else {
+            setStatus('Сообщений не найдено.', 'warn');
+            showAlert('warn', 'Сообщений не найдено',
+              'Файл прочитан, но ни одной пары «fragments» с REQUEST/RESPONSE внутри не нашлось.',
+              'Проверьте, что это выгрузка переписки. Если структура нестандартная — напишите, добавим поддержку.');
+          }
+        } catch (e) {
+          setBusy(false);
+          setStatus('Ошибка разбора файла.', 'err');
+          showAlert('error', 'Ошибка разбора', String(e && e.message ? e.message : e),
+            'Попробуйте другой файл — или сообщите об этом, чтобы мы посмотрели.');
+        }
+      }, 30);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  /* ── действия ── */
+  function download() {
+    if (!state.result || !state.result.messages.length) { return; }
+    var text = CC.formatAny(state.outFormat, state.result, state.fileName, currentOpts());
+    var types = { txt: 'text/plain;charset=utf-8', csv: 'text/csv;charset=utf-8',
+                  html: 'text/html;charset=utf-8', md: 'text/markdown;charset=utf-8' };
+    var payload = state.outFormat === 'csv' ? ['\ufeff', text] : [text];
+    var blob = new Blob(payload, { type: types[state.outFormat] || types.txt });
+    var base = state.fileName.replace(/\.json$/i, '');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = base + '_clean.' + state.outFormat;
+    document.body.appendChild(a);
+    a.click();
+    window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    setStatus('Файл сохранён: ' + a.download, 'ok');
+  }
+
+  function copyText() {
+    if (!state.result || !state.result.messages.length) { return; }
+    var text = CC.formatAny(state.outFormat, state.result, state.fileName, currentOpts());
+    function done() {
+      var old = els.btnCopy.textContent;
+      els.btnCopy.textContent = 'Скопировано';
+      window.setTimeout(function () { els.btnCopy.textContent = old; }, 1600);
+      setStatus('Текст скопирован в буфер обмена.', 'ok');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { setStatus('Не удалось скопировать — скачайте файл.', 'err'); }
+      ta.remove();
+    }
+  }
+
+  function reset() {
+    state.result = null; state.fileName = '';
+    els.fileInput.value = '';
+    hideAlert();
+    updateUi();
+    setStatus('Ожидаю файл…', null);
+  }
+
+  function loadSample() {
+    hideAlert();
+    var res = CC.analyzeText(SAMPLE_JSON, function (m) { console.log('[converter]', m); });
+    state.result = res;
+    state.fileName = SAMPLE_NAME;
+    els.fileInput.value = '';
+    updateUi();
+    setStatus('Пример загружен: ' + res.messages.length + ' сообщений · способ: ' + CC.methodLabel(res), 'ok');
+  }
+
+  /* ── события ── */
+  els.fileInput.addEventListener('change', function () {
+    if (els.fileInput.files && els.fileInput.files[0]) { handleFile(els.fileInput.files[0]); }
+  });
+
+  ['dragenter', 'dragover'].forEach(function (t) {
+    els.dropzone.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); els.dropzone.classList.add('is-drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (t) {
+    els.dropzone.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); els.dropzone.classList.remove('is-drag'); });
+  });
+  els.dropzone.addEventListener('drop', function (e) {
+    var dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length) {
+      if (dt.files.length > 1) {
+        setStatus('Взял первый файл из ' + dt.files.length + '.', 'warn');
+      }
+      handleFile(dt.files[0]);
+    }
+  });
+  document.addEventListener('dragover', function (e) { e.preventDefault(); });
+  document.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  els.btnDownload.addEventListener('click', download);
+  els.btnCopy.addEventListener('click', copyText);
+  els.btnReset.addEventListener('click', reset);
+  els.btnSample.addEventListener('click', loadSample);
+
+  var fmtBtns = document.querySelectorAll('#fmtSeg .btn[data-fmt]');
+  for (var fi = 0; fi < fmtBtns.length; fi++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        state.outFormat = btn.getAttribute('data-fmt');
+        saveOpts();
+        renderFormats();
+        renderPreview();
+      });
+    })(fmtBtns[fi]);
+  }
+
+  [els.optAuthors, els.optHeader, els.optNumbered].forEach(function (el) {
+    el.addEventListener('change', function () { saveOpts(); renderPreview(); });
+  });
+  [els.optReq, els.optResp].forEach(function (el) {
+    el.addEventListener('input', function () { saveOpts(); renderPreview(); });
+  });
+
+  loadOpts();
+  renderFormats();
+  updateUi();
+})();
+</script>
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
