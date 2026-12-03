@@ -620,3 +620,9 @@ body[data-theme="amethyst"] .footer-col h3 { color: #f2ecfc; }
 body[data-theme="amethyst"] .footer-col a { color: var(--ink-soft); }
 body[data-theme="amethyst"] .theme-switcher { background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft); }
 body[data-theme="amethyst"] .theme-switcher button[aria-pressed="true"] { background: var(--accent); color: #14101f; }
+/* Хлебные крошки на вложенных страницах */
+.crumbs { padding: 18px 0 0; font-size: .86rem; color: var(--muted); }
+.crumbs a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent; }
+.crumbs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.crumbs .sep { margin: 0 .5em; opacity: .7; }
+.crumbs [aria-current="page"] { color: var(--ink); }
