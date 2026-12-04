@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Конвертер JSON в текст — бесплатная онлайн-программа с парсером, которая разбирает дампы диалогов ChatGPT и DeepSeek. TXT, CSV под Excel, HTML для печати и MD. Разбирает даже битые файлы. Без регистрации и без ухода данных на сервер.">
+    <title>Конвертер JSON в текст: бесплатная онлайн-программа с парсером — Археон Ноль</title>
+    <meta name="keywords" content="конвертер json в текст, чем открыть json, json в txt, json в csv, json в excel, json в html, json в md, выгрузка чата в текст, парсер json, программа для чтения json файлов">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="Конвертер JSON в текст: бесплатная онлайн-программа с парсером — Archeon Zero">
+    <meta property="og:description" content="Бесплатная онлайн-программа с парсером: разбирает дампы диалогов ChatGPT и DeepSeek в TXT, CSV под Excel, HTML для печати и MD. Разбирает даже битые файлы, без ухода данных на сервер.">
+    <meta property="og:image" content="img/converter-json-01-app-dark.png">
+    <meta property="article:published_time" content="2026-12-04T00:00:00+03:00">
+    <meta property="article:section" content="Инструменты и скрипты">
+    <meta property="article:tag" content="JSON, TXT, Конвертер, Парсер, Инструменты, Скрипты">
+    <link rel="canonical" href="https://archeonzero.ru/articles/instrumenty-i-skripty/converter-json-txt.html">
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и цикл Инструменты и скрипты">
+        <h3>Разделы сайта</h3>
+        <a href="../../index.html">Главная</a>
+        <a href="../../index.html#proekty">Проекты</a>
+        <a href="../../index.html#stati">Статьи</a>
+        <a href="../../index.html#ploshadki">Площадки</a>
+        <a href="../../index.html#kontakty">Контакты</a>
+        <h3>Цикл Инструменты и скрипты</h3>
+        <a class="sb-active" href="converter-json-txt.html">Конвертер JSON в текст</a>
+</aside>
+
+        <article class="article">
+<div class="article-topline">Инструменты и скрипты · № 04</div>
+<h1 class="article-h1">Конвертер JSON в текст: бесплатная онлайн-программа с парсером</h1>
+<figure>
+  <img src="img/converter-json-01-app-dark.png" alt="Окно конвертера JSON в тёмной теме с загруженным примером: панель настроек и предпросмотр переписки с метками «ты» и «я»." loading="lazy">
+  <figcaption>Окно конвертера в тёмной теме: слева настройки, справа предпросмотр переписки.</figcaption>
+</figure>
+<p>Есть задача, которая выглядит на пару движений: был бы JSON, а текст из него я как-нибудь выну. У меня это был дамп диалога: тысячи сообщений, <em>просившихся в читаемый текст</em>. На решение ушло два дня и собственный конвертер. Эта статья о том, почему готовые конвертеры чата в текст не сработали и как я в итоге собрал свой.</p>
+<p>Дальше честная хроника: как выглядел поиск готового конвертера, на чём я спотыкался, почему задача «JSON в текст» выросла в девять редакций и две веб-версии и какие два принципа я вынес из этой истории. В конце три формы инструмента: страница в браузере, версия для запуска без сети и релиз.</p>
+<p>Отдельно про деньги: ничего платного здесь нет. <strong>Конвертер JSON в текст бесплатный, без регистрации, лимитов и установки.</strong> Программа живёт онлайн: код парсера отрабатывает на самом сайте, и файл никуда не уходит с машины; тот же инструмент лежит на флешке для машин без сети. Открыть json файл можно в любом браузере и получить текст за секунду. Почему я вообще полез писать свой код, хотя рынок таких конвертеров огромен, сейчас расскажу.</p>
+<h2 id="sec-poisk-konvertera">Как я два дня искал, чем открыть JSON-файл, и что из этого вышло</h2>
+<p>Если коротко: искал не платформу для работы с данными, а спокойствие. Ровно одно действие: открыть json файл, получить на выходе текст. Не «решение для команд», не программа с подпиской и тремя тарифами. Между этими двумя словами у меня поместились два дня переходов по ссылкам и изрядная доля раздражения.</p>
+<p>Обман оказался трёх сортов, и все три я собрал лично. Первый — «не работает»: нажимаешь кнопку, крутится колёсико, страница тихо умирает. Второй — «поставьте наш софт»: ради банального текста на выходе предлагается установить программу на четыреста мегабайт, зарегистрироваться и подтвердить почту. Третий, самый обидный, — «делает не то»: показывает красивое дерево JSON, подсвечивает скобки, но самих реплик на выходе не даёт.</p>
+<p>Менялся запрос: «чем открыть json», «преобразовать json файл», «json в читаемый вид», менялась только витрина. Такое ощущение, что тебе продали увеличительное стекло, когда просили ножницы.</p>
+<p>Нашёлся сервис, который всё-таки работал: сконвертировал архив, открыл результат, увидел свои сообщения с метками, и на пару дней успокоился. Потом воспользовался ещё раз, по привычке. А когда на руках оказался большой файл выгрузки чата и я закинул его туда же, вылезло всплывающее окно: «неее, дорого, усё, бесплатная конвертация закончена». Мани-мани, и никаких объяснений.</p>
+<figure>
+  <img src="img/converter-json-02-paywall-night.png" alt="Ночная комната, человек за монитором, на экране всплывающее окно с требованием оплаты вместо результата." loading="lazy">
+  <figcaption>Момент, когда файл готов, а дальше — «заплатите».</figcaption>
+</figure>
+<p>Вот на этом месте меня и прорвало. Не из-за денег как таковых: я готов платить за работу. Меня добило, что правила объяснили только там, где я уже оказался в зависимости. Как если бы дверь в подъезд открывалась бесплатно ровно до того дня, когда ты занёс домой последнюю коробку.</p>
+<p>Свой конвертер я решил делать по принципу, который потом ещё не раз выручал: <strong>одна задача, один инструмент.</strong> Не «всё сразу», не комбайн, а ножницы, которые режут. Понадобится молоток, тогда будет отдельный молоток, а не два инструмента на общей ручке.</p>
+<h2 id="sec-zadacha">Что вообще надо было сделать: конвертер чата в текст</h2>
+<p>Технически задача скучная, и это её лучшее свойство. Нужна была программа для чтения json файлов, конвертер из файла в текст: на входе файл выгрузки чата, внутри массив fragments с сообщениями, у каждого сообщения тип: запрос или ответ, и content: реплики, которые человек писал или получал. Иногда это короткая строка, иногда десять абзацев с кодом и списками.</p>
+<p>Экспорт приносит не только реплики: внутри такой json-выгрузки из ChatGPT, DeepSeek и подобных систем, кроме диалога, лежат результаты поиска, вложения, служебные записи. Выбросить их значило бы потерять куски разговора: на одном дампе без поиска и вложений пропало больше сотни фрагментов. Так они стали полноправными участниками текста. Иначе выходил не конвертер чата в текст, а решето с дырками.</p>
+<p>Мне нужен был порядок, в котором видно, кто что сказал. Поэтому в готовом тексте появились метки авторов: «ты» и «я». Читаешь и не путаешься, где твой вопрос, а где ответ ассистента. Простая вещь, но именно она превращает поток фрагментов в разговор, а разговор в читаемый текст.</p>
+<h2 id="sec-chetyre-redakcii">Четыре редакции и общая болезнь</h2>
+<p>Первая редакция конвертера, Py, делала главное: разбирала fragments, ставила метки, восстанавливала обрезанный хвост и писала журнал. Работала, но на сильно битых выгрузках сдавалась. Тогда появилась Py_clean: разбор «по содержимому», регулярками. Она вытаскивала реплики даже там, где строгий парсер видел мусор. Как пинцет, которым достаёшь деталь из щели.</p>
+<p>Потом мне показалось, что всё слишком сложно, и я собрал PyLight: минимализм, без авторов, только содержание. Через день стало ясно, что без авторов читать невозможно. Следующая редакция вернула метки и восстановление и стала PyLight2. Настольный инструмент уже делал то, что нужно, и я был почти счастлив.</p>
+<p>Почти, потому что у всех четырёх редакций была общая болячка, и она не имела отношения к разбору JSON. Стоило перенести всё на другой диск, переименовать каталог или дёрнуть проект на другой машине, как начинались чудеса: программа запускалась и падала, или не запускалась вовсе, или не находила настройки в двух сантиметрах от себя.</p>
+<p>Сначала я лечил это по месту: правил путь, запускал заново, радовался. Потом понял, что лечу симптомы. Болезнь сидела не в коде парсера, а в том, как проект привязан к своему окружению.</p>
+<h2 id="sec-pycharm-python">Разработка: PyCharm, Python и привычки, которые остались</h2>
+<p>Вся разработка шла в PyCharm: привычная среда, в которой я держу все свои мелкие инструменты. Community-версию можно скачать бесплатно, и для такой задачи её хватает с запасом: подсветка, переходы по определениям, встроенная консоль и отладчик.</p>
+<p>Первая версия была даже не программой, а скриптом на питоне: открыть выгрузку, пройти по fragments, вывести реплики. Он запускался из консоли, читал дамп и печатал результат в stdout. Ни окна, ни настроек, зато сразу видно, что разбор вообще живой.</p>
+<p>Дальше пошла обычная рутина разработки: отладчик и точки останова вместо сотни print. Ставишь курсор на подозрительной строке и смотришь, что реально лежит внутри сообщения, а не то, что ты предполагал увидеть. Рефакторинг вытаскивает повторяющиеся куски в функции, импорты раскладываются по модулям, и код читается, а не висит одной простынёй.</p>
+<p>Питон подкупает тем, что для такой задачи не нужны зависимости: json, re, os, pathlib: всё уже в стандартной библиотеке. Сам питон ставится бесплатно, библиотеки тоже. Программа не тянет за собой половину пакетного реестра, установка не превращается в отдельный проект, а сборка не нужна вовсе. Поэтому мой питон-скрипт так и остался скриптом и не разросся в тяжёлое приложение.</p>
+<h2 id="sec-anatomiya-polomki">Анатомия поломки: venv, .idea и абсолютные пути</h2>
+<p>Когда я вскрыл эту привязку, мне стало смешно и стыдно одновременно. В папке лежал venv, виртуальное окружение Python. Внутри скрипт активации, а в нём строка: VIRTUAL_ENV=H:\... Диска H: на новом месте не было. Совсем. Он остался в прошлой жизни, как адрес в накладной после переезда.</p>
+<p>Рядом нашёлся pyvenv.cfg, и там был прописан базовый Python 3.6 из профиля пользователя, которого уже не существовало. А ещё папка .idea, след от редактора с зашитым путём к интерпретатору: открываешь проект, а он ругается, invalid Python interpreter.</p>
+<p>Самое показательное я увидел, когда попробовал запустить интерпретатор вручную. Команда вроде простой проверки, а в ответ: Fatal Python error: unable to load the file system codec, No module named 'encodings'. Питон не мог даже поздороваться, потому что его внутренности искались не там, где лежали.</p>
+<p>Вывод уместился в короткую фразу: <strong>любая жёсткая привязка в файлах рано или поздно ломается при переносе.</strong> Не «может сломаться», а именно ломается, вопрос только в том, случится это через неделю или через год. venv, абсолютный путь, забитый интерпретатор, всё это гвозди, которыми шкаф прибит к стене. Пока стоит в той же комнате, удобно. Переехал, и шкаф остался.</p>
+<h2 id="sec-portativnost">Портативность как принцип</h2>
+<p>Новую редакцию конвертера я собрал отдельной папкой, var5. Старые не трогал: пусть лежат, как черновики, к ним всё равно возвращаешься. А внутри новой папки действовало единственное правило: никаких креплений к стене.</p>
+<p>На практике правило означало несколько приёмов. Код держится на стандартной библиотеке Python плюс tkinter для окна. Никаких venv: нечего активировать, нечему ломаться. Все пути считаются от расположения самого скрипта, от __file__, а не от того, где я сижу в проводнике. Батники запускают Python через %~dp0, то есть «папка, в которой лежит этот батник», и никаких «C:\Users\...». Настройки лежат в settings.json рядом с программой. И отдельная строчка PYTHONDONTWRITEBYTECODE=1, чтобы Python не оставлял кэш: переносишь чистую сборку, а не свалку.</p>
+<p>Проверка была простой и почти обидной: я взял проект, перенёс на флешку, воткнул флешку в другой компьютер и запустил Запуск.bat. Заработало с первого раза. Ни правки, ни подсказки «а здесь путь поправим». В тот момент я понял: портативность это не пункт в списке возможностей, а <strong>отсутствие привязок</strong>, и оно либо есть целиком, либо его нет.</p>
+<h2 id="sec-skript-ili-prilozhenie">Скрипт или приложение: почему я не собирал exe</h2>
+<p>Вопрос, который мне задают чаще всего: почему нет exe? Ответ скучный: сборка превращает лёгкий скрипт в приложение, которое весит десятки мегабайт и всё равно ломается при переносе. Только теперь внутри запакованного архива, где ничего не поправить.</p>
+<p>PyInstaller я пробовал: он ставится бесплатно и работает честно. Но разработка на питоне тем и хороша, что программа остаётся набором понятных строк: открыл, поправил, запустил. После сборки приложение живёт своей жизнью: антивирус ругается на неподписанный exe, окно закрывается раньше, чем успеваешь прочитать ошибку, а отладчик бессилен.</p>
+<p>Оконная программа у меня всё же есть: tkinter поверх того же ядра, запуск двойным щелчком по батнику. Пользователю всё равно, скрипт это или приложение, ему нужно, чтобы программа открылась и отдала текст. А мне важно, что такой код можно поправить в любой момент, не пересобирая проект заново.</p>
+<p>Веб-версия довела ту же мысль до конца: разработка под браузер ничего не собирает, код парсера лежит рядом с интерфейсом, и его видно глазами. Бесплатно, онлайн, без установки, без единого бинарника.</p>
+<h2 id="sec-dvizhok-tri-rezhima">Движок: три режима, если json парсер не справился</h2>
+<p>С разбором JSON я поступил как с замком, к которому потеряли ключ: сделал три способа открыть дверь и выстроил их по порядку.</p>
+<p>Первый, строгий разбор: парсер читает структуру по спецификации и берёт fragments как есть. Это работает в девяти случаях из десяти и самый быстрый путь. Если строгий режим не смог распарсить json, в дело вступает второй.</p>
+<p>Второй, спасение оборванного хвоста. Дамп иногда заканчивается на середине: вкладку закрыли, скачивание прервалось, диск мигнул. Разбор битого файла здесь не «всё или ничего»: парсер отступает назад до последней валидной скобки и разбирает то, что уцелело. В журнале появляется пометка о неполном входе, чтобы потом не гадать, почему диалог заканчивается на полуслове.</p>
+<p>Третий, резервный режим регулярками: грубая сила для ситуаций, где структура развалилась совсем. Ошибка парсинга json здесь не приговор: регулярки вытаскивают реплики и их типы прямо из развалившегося потока, даже если JSON сам себя не переваривает.</p>
+<p>Автора сообщения конвертер определяет по ближайшей подписи перед content. Просто, надёжно и, что важно, объяснимо: если что-то пошло не так, журнал покажет, какой режим справился. Не «магия сработала», а конкретная строка: строгий JSON, восстановление или регулярки. Разбор битого файла перестаёт быть лотереей: в журнале видно, сколько сообщений спасено, каким способом шёл разбор и что потеряно.</p>
+<p>Архитектуру я развёл на два файла: converter_core.py, движок и командная строка, и main.py, окно. Код разделён на два слоя, и это дало три вещи сразу: тесты гоняются без окна, десяток файлов обрабатывается из консоли единственной командой, а веб-версия становится портом того же ядра, который можно сверять с оригиналом.</p>
+<h2 id="sec-interfeys">Интерфейс: предпросмотр, журнал и защита от перезаписи</h2>
+<p>Окно я собрал по принципу «слева делаю, справа смотрю». Слева выбор выгрузки, формат, кнопка. Справа предпросмотр результата: первые двести тысяч символов. Этого хватает, чтобы понять, что разбор не съел половину диалога и подписи стоят на своих местах. Для больших архивов предпросмотр обрезается, но полный результат сохраняется целиком: окно не пытается показать то, что человек всё равно не прочитает за вечер.</p>
+<p>Отдельно я сделал журнал шагов. В нём видно, сколько нашлось реплик, каким из трёх способов разбирался файл, были ли потери. Скучная штука, но именно она однажды спасла мне вечер: я увидел, что фрагментов меньше, чем ожидал, и не стал искать проблему в другом месте.</p>
+<figure>
+  <img src="img/converter-json-05-journal.png" alt="Журнал конвертера: строка о способе разбора (строгий JSON), число сообщений и предупреждение о пропусках." loading="lazy">
+  <figcaption>Журнал шагов: сколько сообщений нашлось и каким способом разбирался файл.</figcaption>
+</figure>
+<p>Настройки меток, заголовка и нумерации вынесены в панель: если хочется, чтобы вместо «ты» и «я» было что-то другое, это делается без правки кода. И защита от перезаписи: конвертер никогда не затирает уже существующее, появится «имя (2).txt», потом «имя (3).txt». Мелочь, а однажды она спасает результат, который ты уже успел отредактировать руками.</p>
+<p>Из граблей этого этапа запомнились белые квадраты. В тёмной теме tkinter чекбоксы по умолчанию рисуются светлыми прямоугольниками, и выглядит это так, будто интерфейс склеили из запчастей разных программ. Пришлось лечить опциями темы. Красиво, конечно, не стало, но перестало выглядеть как ошибка сборки.</p>
+<h2 id="sec-veb-versiya-formaty">Конвертер JSON в текст бесплатно: веб-версия и форматы</h2>
+<p>Идея отдельной веб-версии была простая: дать человеку json конвертер онлайн, код парсера и интерфейс на одной странице, ничего устанавливать не надо. Внутри web/index.html, движок на JavaScript. Сервер не нужен, интернет после загрузки тоже: всё работает на компьютере, результат скачивается на диск. Требование то же, что и к настольной сборке: конвертер JSON в текст бесплатно, без серверов и аккаунтов. Получаешь тот же текст бесплатно и онлайн, ровно то, чего я сам искал два дня.</p>
+<p>Чтобы веб-версия конвертера не разошлась с настольной, я сверял их буквально посимвольно: та же выгрузка прогонялась через Python и через браузер, вывод сравнивался. Четыре из четырёх совпали. Это не гарантия на все времена, но это честная проверка, а не «вроде работает».</p>
+<p>Потом появились форматы: теперь у готового дампа разные оболочки под разные надобности. Для Excel CSV, для чтения и печати HTML-страница, для вставки на сайт markdown. Выгрузка чата в текст или таблицу, ритуал одинаковый: выбрал файл, выбрал формат, сохранил. Так вырос var6, конвертер с форматами.</p>
+<figure>
+  <img src="img/converter-json-03-web-browser.png" alt="Браузер с открытой веб-версией конвертера на archeonzero.ru: выбор файла, галочка расширенного режима, кнопка конвертации." loading="lazy">
+  <figcaption>Веб-версия на сайте: файл не уходит на сервер, всё считается в браузере.</figcaption>
+</figure>
+<p>CSV пришлось делать под русский Excel: разделитель «точка с запятой», кодировка UTF-8 с BOM, кавычки и переводы строк экранируются по правилам. Многострочное сообщение не разваливается на пять строк таблицы: остаётся цельной ячейкой. BOM добавляется только при сохранении, в предпросмотре его не видно и не должно быть видно. Так конвертировать json в excel можно двойным щелчком, а json в csv уходит напрямую, без танцев с кодировками.</p>
+<p>HTML, самодостаточная страница диалога со светлой печатной темой. Жму «Печать», сохраняю в PDF, и json в html превращается в аккуратный документ, который можно отправить или распечатать. Тег script внутри реплики документ не сломает: текст экранируется. Кто ищет json в html, получит его сразу.</p>
+<p>MD, самый скромный формат: метки жирным, заголовок, мета-строка. Когда нужен json в md, для сайта или вики, это тот же текст, готовый к вставке. Его удобно скармливать генераторам и системам, которые едят markdown.</p>
+<figure>
+  <img src="img/converter-json-04-export-formats.png" alt="Панель экспорта конвертера: выбор формата TXT, CSV, HTML или MD и кнопка скачивания." loading="lazy">
+  <figcaption>Экспорт: TXT, CSV, HTML или MD, колонки форматов на своих местах.</figcaption>
+</figure>
+<p>А DOCX я сознательно не делал, и PDF тоже. Это территория соседней утилиты: TXT в DOCX превращает DocConverter, а PDF получается печатью из браузера. Утилита без претензий на комбайн, и тем она предсказуемее.</p>
+<p>Тесты на этом этапе я гонял трижды: старые против новых форматов, пятнадцать из пятнадцати, новые тесты форматов, все тридцать один, веб-сборка, девять из девяти. Не потому что люблю цифры, а потому что конвертер должен работать одинаково в третий раз и через месяц.</p>
+<h2 id="sec-grabli-itog">Грабли и итог</h2>
+<p>Грабли были мелкие, но каждая стоила вечера. Батники в cp866: если написать в них русский текст в UTF-8, консоль показывает кракозябры, убрал. Стрелки и эмодзи в консольном выводе на старых кодировках превращаются в мусор, заменил маркерами.</p>
+<p>Отдельная история, блокировки. На одном диске антивирус и индексатор держали дамп ровно в тот момент, когда конвертер пытался его перезаписать. Пришлось добавлять повторы записи: подождал, попробовал ещё раз. Костыль? Костыль. Но он честно решает реальную проблему, которая воспроизводится не всегда.</p>
+<p>Ещё была потеря фрагментов в var7: выгрузка чата в текст шла без поисковых результатов и вложений, посчитал: семьдесят четыре фрагмента из тысячи семидесяти восьми. После правки сохраняются все. А var8, момент, когда веб-версия конвертера догнала настольную: одинаковые метки, счётчики и состав сообщений.</p>
+<p>Сейчас это выглядит так: код выложен на GitHub под MIT, рядом релиз, на сайте страница описания и конвертер прямо в браузере. Последняя редакция добавила расширенный режим: по галочке в экспорт попадают ссылки, которые читал агент, его размышления и отметки о частично прочитанных файлах. По умолчанию галочка снята, на выходе всё то же, что и раньше: расширение не ломает привычку, а даёт выбор.</p>
+<p>Главный урок я сформулировал для себя так: портативность это не фича, а отсутствие креплений. Второй про ножницы и молоток: у каждого скрипта своя работа, и она должна быть сделана до конца. Оба я теперь вспоминаю раньше, чем пишу первую строку кода, а не после того, как папка переехала и всё сломалось.</p>
+<h2 id="sec-tri-formy">Три формы конвертера</h2>
+<p>Суть простая: движок везде тот же, меняются только обличья под разные сценарии.</p>
+<p>Первая форма, страница конвертера JSON в текст на моём сайте. Открыть json онлайн можно прямо в браузере: файл остаётся на вашем диске, серверу ничего не уходит. Конвертер бесплатно и онлайн, без установки, подходит для разовых задач: есть выгрузка, превратил её в текст и пошёл дальше.</p>
+<p>Вторая форма, локальная программа из репозитория json2txt: там батники для запуска и код движка, который ни от чего не зависит. Скачал, перекинул на флешку и запускай хоть там, где интернета нет вообще.</p>
+<p>Третья форма, релиз v1.1.1: zip-архив с той самой веб-версией в едином HTML-файле, для машины, где даже сети нет. Собрал релиз для тех, кому нужен комплект под рукой: скачал, распаковал, работаешь.</p>
+<h2 id="sec-komu-podoydet">Кому подойдёт такой подход</h2>
+<p>Если вы:</p>
+<ul>
+<li>храните старые дампы диалогов, а читать их нужно обычными буквами, а не «платформой»;</li>
+<li>получили обрывок, который читается наполовину, и нужно вытащить хотя бы уцелевшее;</li>
+<li>пишете небольшой скрипт и хотите, чтобы он пережил переезд на другой диск или флешку.</li>
+</ul>
+<p>А вот не подойдёт, если вы:</p>
+<ul>
+<li>ищете менеджер диалогов с поиском, папками и синхронизацией, это другой класс программ;</li>
+<li>строите хранилище данных и вам нужен ETL, а не разовая конвертация файла;</li>
+<li>ждёте DOCX и PDF на выходе, здесь их нет, и это осознанное решение.</li>
+</ul>
+<h2 id="sec-faq">Частые вопросы</h2>
+<p class="faq-q"><strong>Как конвертировать JSON в текст бесплатно и забрать результат?</strong></p>
+<p>Конвертер JSON в текст бесплатно, это полноценная программа, а не урезанная демо с пробным периодом. Открываете страницу конвертера онлайн, выбираете дамп, жмёте кнопку, и программа отдаёт текст бесплатно и онлайн, причём ничего не уходит на сервер: всё считается прямо в браузере. Бесплатность тут не приманка, а принцип работы.</p>
+<p class="faq-q"><strong>Чем открыть JSON-файл, если он битый и не читается целиком?</strong></p>
+<p>Это штатная сцена для программы чтения json файлов: сначала парсер идёт строго по спецификации, потом движок отступает к последней валидной скобке, потом в дело идут регулярки. Отчёт о каждой попытке попадает в журнал: сразу ясно, сколько реплик спасено и где диалог обрывается.</p>
+<p class="faq-q"><strong>Получится ли разобрать дамп из DeepSeek или ChatGPT?</strong></p>
+<p>Да: экспорт из обеих систем, та же структура fragments, конвертер разбирает её без танцев. Подписи авторов ставятся сами, а найденные ссылки и вложения из экспорта тоже попадают в вывод.</p>
+<p class="faq-q"><strong>Как перевести JSON в Excel?</strong></p>
+<p>Через CSV, самый короткий путь: json в csv, а Excel подхватывает сам. Разделитель «точка с запятой» и BOM уже учтены, колонки встанут на места. Прямой записи в xlsx нет сознательно: для чтения диалога хватает csv.</p>
+<p class="faq-q"><strong>Почему нет прямой конвертации json в word?</strong></p>
+<p>Потому что задачи не смешиваем. Конвертер отдаёт TXT, CSV, HTML или MD, а DOCX делает DocConverter: конвертер из файла в текст, наша работа, а из текста в документ, соседняя утилита. Так каждый инструмент остаётся простым и понятным.</p>
+<p class="faq-q"><strong>Скачать конвертер или ограничиться json парсером в браузере?</strong></p>
+<p>Если задача разовая, хватит страницы конвертера: бесплатно и онлайн, без установки, парсер встроен в неё, и дамп никуда не уходит с машины. Для постоянной работы удобнее версия из репозитория или релиз: программа та же, работает без сети, конвертирует хоть тысячу файлов за ночь.</p>
+<p>Я собрал этот конвертер файла в txt за вечер, а переделывал месяцами. И знаете, что оказалось самым трудным? Ни парсер, ни переезды. Самым трудным было признать: следующий шаг снова начинается с чужого файла, который ведёт себя не так, как обещано. Но об этом, когда дойдут руки до следующей утилиты. А пока программа в моей папке превращает чужой дамп в читаемый текст, этого достаточно.</p>
+<p>Кто попробует конвертер, жду пожеланий и предложений: что поменять, что подкрутить, что поправить. Пишите в комментариях.</p>
+    <div class="article-tags">
+        <span>#КонвертерJSON</span>
+        <span>#JSON</span>
+        <span>#TXT</span>
+        <span>#Python</span>
+        <span>#Парсер</span>
+        <span>#Инструменты</span>
+        <span>#ИнструментыИСкрипты</span>
+    </div>
+    </nav></article>
+
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-poisk-konvertera">Поиск конвертера</a>
+<a href="#sec-zadacha">Задача</a>
+<a href="#sec-chetyre-redakcii">Четыре редакции</a>
+<a href="#sec-pycharm-python">PyCharm и Python</a>
+<a href="#sec-anatomiya-polomki">Анатомия поломки</a>
+<a href="#sec-portativnost">Портативность</a>
+<a href="#sec-skript-ili-prilozhenie">Скрипт или exe</a>
+<a href="#sec-dvizhok-tri-rezhima">Движок: три режима</a>
+<a href="#sec-interfeys">Интерфейс</a>
+<a href="#sec-veb-versiya-formaty">Веб-версия и форматы</a>
+<a href="#sec-grabli-itog">Грабли и итог</a>
+<a href="#sec-tri-formy">Три формы</a>
+<a href="#sec-komu-podoydet">Кому подойдёт</a>
+<a href="#sec-faq">Частые вопросы</a>
+</div>
+</aside>
+
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button><div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-poisk-konvertera">Поиск конвертера</a>
+<a href="#sec-zadacha">Задача</a>
+<a href="#sec-chetyre-redakcii">Четыре редакции</a>
+<a href="#sec-pycharm-python">PyCharm и Python</a>
+<a href="#sec-anatomiya-polomki">Анатомия поломки</a>
+<a href="#sec-portativnost">Портативность</a>
+<a href="#sec-skript-ili-prilozhenie">Скрипт или exe</a>
+<a href="#sec-dvizhok-tri-rezhima">Движок: три режима</a>
+<a href="#sec-interfeys">Интерфейс</a>
+<a href="#sec-veb-versiya-formaty">Веб-версия и форматы</a>
+<a href="#sec-grabli-itog">Грабли и итог</a>
+<a href="#sec-tri-formy">Три формы</a>
+<a href="#sec-komu-podoydet">Кому подойдёт</a>
+<a href="#sec-faq">Частые вопросы</a>
+</div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
