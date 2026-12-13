@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Почему Android не даёт установить APK-файл: три замка системы доверия, F-Droid, Termux, ADB, архив релизов и Split APK с minSdk.">
+    <title>Установка APK-файла на Android без Google Play: три замка, ADB и Split APK — Archeon Zero</title>
+    <meta name="keywords" content="установка apk, apk файл android, установка apk на android, adb install, termux android, split apk, minsdk, f-droid">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="Установка APK-файла на Android без Google Play: три замка, ADB и Split APK">
+    <meta property="og:description" content="Почему Android не даёт установить APK-файл: три замка системы доверия, F-Droid, Termux, ADB, архив релизов и Split APK с minSdk.">
+    <meta property="og:image" content="img/android-10-01-ustanovka-apk-android.jpg">
+    <meta property="article:published_time" content="2026-08-16T00:00:00+03:00">
+    <meta property="article:section" content="Android">
+    <meta property="article:tag" content="Android, APK, Установка приложений, ADB, Termux">
+    <link rel="canonical" href="https://archeonzero.ru/articles/ii-kak-katalizator/010-kak-ne-dat-svyazat-ruki.html">
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и цикл об Android">
+        <h3>Разделы сайта</h3>
+        <a href="../../index.html">Главная</a>
+        <a href="../../index.html#proekty">Проекты</a>
+        <a href="../../index.html#stati">Статьи</a>
+        <a href="../../index.html#ploshadki">Площадки</a>
+        <a href="../../index.html#kontakty">Контакты</a>
+        <h3>Цикл «Андроид и установка приложений»</h3>
+        <a href="https://teletype.in/@archeonzero/w3L0vOgLNsh" target="_blank">Андроид закрывается: как Google ограничивает установку APK</a>
+        <a class="sb-active" href="010-kak-ne-dat-svyazat-ruki.html">Как не дать Google связать руки: установка APK-файла на Android</a>
+</aside>
+        <article class="article">
+    <div class="article-topline">Android · цикл об установке приложений · № 010</div>
+    <h1 class="article-h1">Установка APK-файла программы на Android: что делать, когда Google связывает руки</h1>
+    <figure>
+        <img src="img/android-10-01-ustanovka-apk-android.jpg" alt="Экран смартфона с красным предупреждением об установке APK-файла.">
+        <figcaption>Первый замок: APK-файл скачан, а установка приложения на Android запрещена.</figcaption>
+    </figure>
+    <p class="article-lead">Google с 2027 года ужесточает правила установки APK-файлов. Разбираю на своём опыте, почему приложение на Android молчит при установке, чем помогают F-Droid, Termux и ADB, и что заготовить в архив релизов.</p>
+    <p>Если вдруг соберётесь делать свой стартап, ключевым моментом в котором станет приложение с APK-файлом для Android, с новыми правилами Google десять раз подумайте, потому что <strong>с 2027 года</strong> это будет ой как нелегко. Почему, сейчас расскажу.</p>
+    <p>Как только решением становится разработка Android-приложения по новым правилам, всё пойдёт по конвейерной ленте. Кроме кодинга в Android Studio (Kotlin) или в Visual Studio на фреймворке MAUI (C#), кроме архитектуры, дизайна, отладки, поиска багов днями и неделями, деплоя и сборки Gradle-пакета появляются ещё несколько шагов в бездну.</p>
+    <p>Всё, закончили? Запушили? Релиз готов? Погнали в Google! Разрешите установку APK-файла программы на устройство Android, в коде которой нет ни вирусов, ни бэкдоров: вот исходник в репозитории, вот отпечаток подписи, вот манифест как есть. Всё предъявлено, всё прозрачно — а вердикт всё равно пишут за кадром.</p>
+    <p>Собственное приложение, собранное своими руками за три месяца бессонных ночей, а человек стоит с протянутой рукой и ждёт вердикта: дадут ли написанному жить. Картина знакомая каждому, кто отправлял заявку на ревью и получал в ответ сухое «отклонено, причина в правилах» без адреса, по которому эти правила прочитать. Манифест, отпечаток сертификата, версию targetSdk — всё проверяют, всё перепроверяют, а ответ всё равно против автора.</p>
+    <p>В этот момент приходит понимание: установка APK-файла приложения на чужое устройство давно <strong>не дело автора</strong>. Щёлкают переключателем на другом конце провода, и месяцы работы висят на постороннем решении.</p>
+    <p>Я из тех, кто компилирует эти приложения, прогоняет юнит-тесты, ловит баги дебаггером и заливает собранный пакет на GitHub. Для меня поставить программу на устройство Android без маркета Google Play — вопрос не удобства, а того, останется ли продукт моим.</p>
+    <p>Теперь повернитесь на ту же проблему с другой стороны. Обычный пользователь ставит на смартфон приложение, которого нет в Google Play: посоветовал знакомый, нашлась старая версия игры, да хоть утилита из архива.</p>
+    <p>Он скачал APK, получил предупреждение об опасности, махнул рукой и жмякнул «всё равно установить» — и тишина. Файл скачался, установщик запустился, и на этом всё, ни ответа ни привета. Он лезет в диспетчер загрузок, ищет скачанный APK, пробует ещё раз, потом перезагружается, но результат тот же. Почему просто закинуть APK-файл приложения и установить его на смартфон не проходит?</p>
+    <p>Файл-то целый. Открываю блокнотом — внутри обычный zip-архив: <code>META-INF</code>, <code>classes.dex</code>, <code>resources.arsc</code>, папка <code>lib</code> с нативными библиотеками под каждую архитектуру. Архив как архив, ни битого байта. Беда не в файле — в том, кто его выпустил и откуда он взялся.</p>
+    <p><em>Обидно до зубного скрежета</em>: виноват не ты, не файл и даже не знакомый, а невидимый дядька на другом конце провода, не видавший тебя ни разу.</p>
+    <p>Дальше пройдём по цепочке: как пакет приложения доходит до системы Android, где по дороге всплывает аккаунт разработчика, чем можно помочь делу на каждом этапе и что стоит заготовить на будущее. Программа собрана — а решает всё равно кто-то другой. Все подобные ситуации — результат бездействия владельцев Android-устройств, которые молчаливым согласием дали Google возможность так поступить.</p>
+    <h2 class="article-h2" id="sec-pochemu-ne-ustanavlivaetsya-apk-fayl-prilozheniya-na-smartfon-android">Почему не устанавливается APK-файл приложения на смартфон Android</h2>
+    <p>Сломанного тут ничего нет. Это не поломка, а <strong>три разных замка</strong>, и снимаются они по-разному. Скажу честно: когда я впервые поймал этот молчаливый отказ, полвечера искал причину в своём коде — и не нашёл, потому что её там не было. Поэтому разбирать их будем по одному, в том порядке, в каком файл их встречает. Раньше всё было просто: я скачивал сборку, смартфон спрашивал разрешение на установку приложения, я соглашался, и иконка приложения всплывала среди остальных. Ты разрешил, я поставил приложение — живём дальше.</p>
+    <p>Перед вами три барьера подряд, и лишь первый похож на вопрос живому человеку. Первый — настройки самого Android, и он действительно принадлежит хозяину телефона. Установочное право <strong>не выдаётся всему смартфону скопом</strong>: оно полагается каждому браузеру отдельно, и APK-файл с чужого зеркала здесь ничем не отличается от собственной сборки, по сути каждому окну в доме свой ключик.</p>
+    <p>Сами видели: при установке стороннего APK-файла запросов обычно два: при скачивании APK-файла и при запуске через проводник. Переключатель живёт в разделе «Приложения», под спецдоступом, и выглядит как самый скучный пункт меню.</p>
+    <p>Идея здравая: чем короче перечень программ, которые могут запускать установку APK-файла, тем меньше шансов, что рядом с моим кодом подложат чужой исполняемый модуль. Это как не оставлять ключи в замке: двери на месте, но заходят уже другие.</p>
+    <p>Многие на этом и останавливаются: кажется, потребовали всё. Потом жмут «всё равно установить» и получают молчание — я проверял, сам так стоял. Первый замок снимается двумя касаниями, поэтому система на нём и не задержалась. Второй она прячет там, куда я уже заглядывал.</p>
+    <p>Второй не спрашивает ничего. После подтверждения вылезает предупреждение «защитить устройство», и в дело вступает <strong>система доверия</strong> со своим реестром тех, кому разрешено. Интерфейс лишь показывает результат чужого решения — <em>как табло в аэропорту</em>: рейс отменён не по его воле.</p>
+    <p>Собственная программа, подписанная моим релизным ключом, для этой системы <strong>такой же незнакомец</strong>, как случайный бинарник с форума. Подпись проверена, код мой — и всё равно отказ. На дверях наклеено «а вы тут кто?». Система смотрит просто: есть твоя учётка среди доверенных или ты человек с улицы. Список доверенных авторов пополняют не владельцы телефонов, а те, кто держит магазин и решает, кого туда пустить.</p>
+    <p>Отсюда и тишина: Android не скажет, что с загрузкой приложений что-то не так, — он скажет, что автор APK-файла ему незнаком. <strong>Кнопки против этого нет</strong>: систему не уговорить, не постучать в неё, гневный отзыв не оставить. Обошли и это — и прошивка перестаёт говорить «нельзя». Она просто делает вид, что ни программы, ни её автора на устройстве Android никогда не было. Третий замок самый тихий: он не отказывает, он молчит.</p>
+    <p>Третья баррикада объясняет, почему дальше трудности только жёстче и почему бьёт в первую очередь по тем, кто пишет код. Вся эта кухня — часть общей системы доверия, а чтобы автора считали своим, его нужно подтвердить.</p>
+    <p>Подтверждение привязано <strong>к аккаунту разработчика</strong>: регистрация, документы, ожидание вердикта. Для человека, который ставит себе утилиту, это формальность, как подпись у вахтёра. Для команды стартаперов — рабочий день: пока не придёт ответ, свежий APK-файл приложения лежит в <code>dist</code>, и смартфон его не получает. Цена тут не в деньгах, а в графике и в том, кто этот график задаёт.</p>
+    <p>Банковские приложения и госуслуги идут ещё дальше и смотрят уже не на автора, а на железо: изменили прошивку — они отказываются работать в принципе, и никакой допуск не спасёт. Отдельно проверяется целостность системы Android по SafetyNet, а в новых версиях — по особому сервису Play Integrity API: сервер разработчика запрашивает у Google вердикт о состоянии устройства, и поддельная прошивка этот запрос проваливает.</p>
+    <p>Вот почему дело давно не в самом приложении. Цифровая печать сверяет только то, что APK-файл по пути никто не подменил, разрешение — что хозяин не против. А пускать APK-файл на устройство Android или нет, решает система доверия со своим рубильником.</p>
+    <p>Рубильник не в устройстве, а в аккаунте, до которого человек не дотягивается. Это не баг, а устройство: так задумано, чтобы за каждым файлом стоял кто-то, за кого кто-то ответил.</p>
+    <h2 class="article-h2" id="sec-kak-ustanavlivat-apk-fayly-prilozheniy-na-ustroystvo-android">Как устанавливать APK-файлы приложений на устройство Android</h2>
+    <p>Раз это три отдельных замка, а не ошибка, я не стал искать волшебную кнопку. Шёл от того, что делается за десять секунд, к тому, ради чего пришлось тащить компьютер. И почти на каждом шаге сначала упирался.</p>
+    <p>Начал с самого простого — выдал допуск на установку из неизвестного источника. Промучился с этим неделю, пока не понял главного: это разрешение выдаётся не телефону целиком, а каждому приложению в отдельности. Я открыл настройки, пролистал до «Специального доступа», долго тыкал в серый переключатель и только с третьего раза догадался, что его надо искать не в общих настройках, а в карточке той самой качалки. Дать права качалке и просмотрщику каталогов я мог, остальным — отказал. Так я сам решаю, что запускать, и не ловлю сюрпризов.</p>
+    <p>Выдал — и снова тишина. Скачал файл, нажал установить, получил молчание в ответ. Полвечера искал ошибку в настройках, пока до меня не дошло: переключатель открыл свою дверь, но за ней не магазин приложений. Тогда я пошёл туда, где APK-файлы программ проверяют заранее, — в репозиторий F-Droid. Скачал APK-файл установщика с официального сайта, отключил в настройках небезопасные зеркала, чтобы каталог оставался чистым, и попробовал поставить оттуда пару программ на устройство. Они встали без единого вопроса: система знает автора, и кухне не за что цепляться.</p>
+    <p>Там же лежала и моя собственная сборка из исходника — с подписью и исходным кодом в комплекте. Поставилась так же спокойно. <em>Как в приличном доме, где консьерж помнит всех жильцов</em>.</p>
+    <figure>
+        <img src="img/android-10-02-ustanovka-apk-fdroid.jpg" alt="Каталог F-Droid на экране Android.">
+        <figcaption>Свой каталог, где APK-файлы приходят с подписью и исходником.</figcaption>
+    </figure>
+    <p>Но радовался я недолго. Работало это лишь для того, что уже лежало в открытом каталоге. Нужной утилиты в открытом коде не оказалось — типичное «в меню есть всё, кроме того, за чем я пришёл». И я вернулся к тому, с чего начинал: к своему файлу, который никак не хотел ставиться.</p>
+    <p>Дальше начинается то, о чём предпочитают молчать, — загрузчик. На части моделей его вообще не разблокировать: операторские версии, корпоративные аппараты, устройства с защитой от перепрошивки закрывают bootloader наглухо. Команда <code>fastboot oem unlock</code> на них отвечает отказом, потому что код разблокировки выдаёт производитель по своей отдельной процедуре, а некоторые вендоры её не дают вовсе. Если же разблокировка идёт, она стирает все данные подчистую — как первый день после покупки, только уже без гарантии. В первый раз я нажал подтверждение, не дочитав предупреждение, и потерял полторы тысячи фотографий. С тех пор кнопку разблокировки жму только после копии архива на диск. Официальный статус устройства при этом снимается, и вернуть его задним числом обычными настройками нельзя.</p>
+    <p>Разделы EFS и IMEI — отдельная история, и её лучше знать заранее. Там хранится идентификатор радиомодуля, по которому оператор узнаёт аппарат в сети. Одна неудачная прошивка может эти разделы стереть, и тогда телефон включается, интерфейс работает, а сети нет: «Нет SIM-карты» на телефоне с вставленной картой. Восстанавливают такое только из заранее снятого бэкапа раздела, и снять его нужно, пока аппарат ещё живой. Поэтому перед первым опытом с произвольной сборкой я копирую эти разделы к себе, а не полагаюсь на то, что обойдётся.</p>
+    <h2 class="article-h2" id="sec-termux-na-android-kak-ya-proveryayu-apk-fayl-do-ustanovki-prilozheniya">Termux на Android: как я проверяю APK-файл до установки приложения</h2>
+    <p>Когда и это не помогло, я пошёл вторым путём — грубее и полезнее. Поставил Termux: это терминал прямо на устройстве Android, внутри настоящий Linux с пакетным менеджером, живёт в том же F-Droid.</p>
+    <p>Держу его на старом аппарате из ящика. Однажды вечером включил это устройство после трёхлетней лежки, поставил Termux — и за полчаса железяка стала рабочей станцией. Проверки пакета, скрипты, отладка кода, всё в терминале, без «сейчас найду ноутбук». Не магия — просто удобно, когда под рукой ничего другого нет.</p>
+    <p>Сначала обновил индекс пакетов: без этого менеджер знает только устаревший каталог и подсовывает старые версии пакета. Однажды я полдня проверял релиз программы и только потом понял, что тянется древняя версия сборки. Дальше поставил питон, чтобы гонять скрипты и проверки, гит, чтобы забирать репозиторий с исходниками и отправлять правки обратно, и клиент SSH, чтобы перекидывать файлы без кабеля. Пять минут — и в кармане файловый менеджер с правами, работа с APK-файлами и связь с сервером.</p>
+    <p>Самое важное здесь было не установить, а проверить. Раньше я, как многие, ставил файл и гадал, откуда он и не подменили ли его по пути. Один раз поймал APK-файл с чужим сертификатом — скачал с зеркала вместо официального сайта. После этого перед установкой приложения <strong>смотрю сертификат</strong>: <code>apksigner</code> печатает издателя, срок годности и отпечаток, и сразу видно, моим ли keystore собран код или это чужая перепаковка. Подпись — шифрование хеша закрытым ключом, по отпечатку понятно, чей это ключ. Отдельно сверяю контрольную сумму APK-файла с той, что автор выложил рядом с релизом программы.</p>
+    <p>Та же дисциплина, что в конвейере сборки, только на телефоне. Для того, кто боится ставить чужое, ровно того и не хватает: увидеть сертификат своими глазами, а не верить на слово. Терминал даёт контроль над тем, что я делаю, но барьер не снимает. Если система закрыла само окно установки, никакой пакетный менеджер не поможет: нужен прямой канал к устройству.</p>
+    <figure>
+        <img src="img/android-10-03-termux-apk-android.jpg" alt="Терминал Termux на экране смартфона.">
+        <figcaption>Termux в кармане: проверка подписи APK-файла до установки.</figcaption>
+    </figure>
+    <h2 class="article-h2" id="sec-adb-kak-ustanovit-apk-fayl-na-ustroystvo-android-cherez-otladku">ADB: как установить APK-файл на устройство Android через отладку</h2>
+    <p>Команд с телефона мне не хватило — значит, нужен тот, кто стоит ближе к системе. Тянусь за компьютером и ADB, отладочным мостом android.</p>
+    <p><strong>Семь раз жму</strong> по «Номеру версии» Android — открывается режим разработчика для отладки приложения. Устройство весело сообщает, что я стал разработчиком, хотя ничего не написал и куда лезть не знаю. Ощущение как после экзамена на права: права есть, а ездить страшно.</p>
+    <p>В «Настройках разработчика» включаю отладку по USB, втыкаю кабель, получаю подтверждение и ставлю галочку «Всегда разрешать с этого компьютера». Вбиваю <code>adb devices</code>: если в перечне появился гаджет с надписью <code>device</code>, мост поднят — система наконец слышит меня.</p>
+    <p>Дальше заливаю APK-файл приложения с флагом переустановки, чтобы приложение легло поверх старой версии и не потеряло данные. Один раз без этого флага наткнулся на <code>INSTALL_FAILED_ALREADY_EXISTS</code> и честно полчаса не понимал, чего оно злится.</p>
+    <p>Была и другая история: подписи APK-файла не совпали, и заливка упала с ошибкой про сертификаты программы. Тут помогает только полное удаление прежней программы: APK-файл с другой подписью поверх не ляжет.</p>
+    <p>Ещё я долго воевал с ошибкой про несовпадение ABI, когда APK-файл собран под чужую архитектуру устройства, пока до меня не дошло: пакет приложения собран под другую архитектуру. Лечу это повторной компиляцией кода под нужный target, а не очередной попыткой: сколько ни жми, а гвоздю не стать шурупом. Если билд тестовый, он ложится с пометкой, что это тест. Когда всё пошло, дистрибутив встаёт за пару секунд без предупреждений, и я выдыхаю.</p>
+    <p>А если что-то не так — хватаю лог и дебаггер, они дают стектрейс вместо гаданий. Вот типичный вечер отладки, чтобы было видно, зачем всё это. Клиент жалуется, что после выпуска релиза программа падает при старте на его устройстве Android. На его устройстве — да, а у меня приложение работает, и первые полчаса хочется верить, что дело в его смартфоне.</p>
+    <figure>
+        <img src="img/android-10-04-adb-ustanovka-apk.jpg" alt="Отладочный мост ADB и кабель, подключённый к смартфону.">
+        <figcaption>Экран Android отказал, а ADB ставит APK-файл командой.</figcaption>
+    </figure>
+    <p>Подключаю кабель, поднимаю мост, тяну лог и вижу <code>ClassNotFoundException</code> в моём же коде. Класс добавили, а в релизный APK-файл он не попал. Причина в конфиге Gradle: модуль подключён как <code>debugImplementation</code>, в релизную сборку он не попадает, и в APK-файле класса нет.</p>
+    <p>Правлю <code>build.gradle</code>, пересобираю APK, гоняю тесты — и ловлю второй баг уже в логике: <code>NullPointerException</code>, когда сервер в интеграции вернул пустой ответ. Прохожу дебаггером по стеку до функции, что получила пустое значение, добавляю проверку и повторяю тестирование.</p>
+    <p><strong>Архитектура важнее скорости</strong>: лежи разбор ответа сервера в отдельной функции с юнит-тестами — обе ошибки вылезли бы до релиза, а не после. Сцена занимает вечер, но из неё складывается привычка, которая потом спасает: сначала лог и стектрейс, потом догадки.</p>
+    <h2 class="article-h2" id="sec-arhiv-relizov-programm-kak-sohranit-apk-fayly-i-versii">Архив релизов программ: как сохранить APK-файлы и версии</h2>
+    <p>И ADB упирается в то, что нужной версии программы в текущей сборке для устройства просто нет. Последний ход — свой архив APK-файлов приложений для установки на системе Android: внешний старый диск, флешка из ящика, папка, куда легли F-Droid, Termux, сервисы и мои подписанные релизы, каждый с датой в имени.</p>
+    <p>Номер версии в названии — <code>myapp-1.4.2-release.apk</code>, <code>myapp-1.4.3-rc.apk</code> — не прихоть, а <strong>навигация по релизам программы</strong>. Через полгода я по имени пойму, что откатывать, а не буду перебирать десяток файлов наугад.</p>
+    <p><strong>Релизный ключ</strong> кладу отдельно, и не как бэкап, а как отдельную историю: ключ, которым подписан код, терять нельзя, иначе новые версии поверх старых не встанут. Отдельный keystore и отдельная подпись для каждого канала — тоже правило, а не паранойя.</p>
+    <p>По такой папке видно, что моё, а что взято во временное пользование. Порядок в ней — это и есть страховка: когда магазин сбоит, открываю знакомый диск и ставлю то, что уже проверено руками. И если магазин отзовёт программу или заблокирует учётную запись, а новая версия так и не выйдет, установка приложения вернётся с диска, а не из поиска зеркал.</p>
+    <figure>
+        <img src="img/android-10-05-arhiv-apk-versii.jpg" alt="Флешка и жёсткий диск с архивом APK-файлов.">
+        <figcaption>Архив APK-файлов и версий: работает, когда магазин молчит.</figcaption>
+    </figure>
+    <h2 class="article-h2" id="sec-rezervnaya-fleshka-proshivka-i-vosstanovlenie-ustroystva-android">Резервная флешка: прошивка и восстановление устройства Android</h2>
+    <p>До первого окирпичивания об этом не думают. У меня на отдельной флешке в ящике лежит то, чем поднимают телефон, когда он уже не включается, — и это совсем не то, что я держу в папке с релизами. Там прошиватор под мой чип: Odin для самсунгов, SP Flash Tool для MediaTek. От прошиватора зависит, увидит ли компьютер телефон в аварийном режиме — и увидит ли вообще.</p>
+    <p>Там же recovery вроде TWRP и платформа fastboot. Через них я и попадаю в систему, когда обычная загрузка уже не отвечает.</p>
+    <p>И главное — драйверы. Полвечера однажды не мог понять, почему прошиватор не видит телефон: кабель исправен, порт исправен, а в диспетчере устройств висит неизвестное устройство. Поставил драйвер своей ревизии чипа — и всё нашлось. <strong>Драйвер не про удобство</strong>, а про то, увидит ли машина вообще этот аппарат.</p>
+    <h2 class="article-h2" id="sec-split-apk-i-minsdk-pochemu-paket-prilozheniya-ne-vstaet">Split APK и minSdk: почему пакет приложения не встаёт</h2>
+    <p>Есть ещё причина, по которой установка падает уже после всех разрешений, — сам пакет APK. Я наткнулся на неё случайно: скачал релиз, нажал «установить», получил ошибку и минут двадцать искал вирус, которого не было. Оказалось, современный релиз часто собран <strong>не единым APK-файлом, а набором</strong>: базовый APK плюс отдельные части под плотность экрана, под язык интерфейса, под архитектуру процессора. Такой комплект называют Split APK, при сборке его генерирует bundletool из Android App Bundle, а на выходе получается либо набор <code>.apk</code>, либо единый <code>.apks</code>. Я скормил установщику только базовую часть, и система честно ответила, что ей не хватает зависимых модулей. Первое время я ставил такие наборы по частям и злился на телефон — пока не понял, что ругаю инструмент за собственную ошибку. Выручил тот же ADB: <code>adb install-multiple</code> заливает все части разом и собирает их в единое приложение Android на устройстве.</p>
+    <p>Второй капкан явился на старом телефоне из ящика. В манифесте прописаны два числа: минимальная версия системы, на которой приложение согласится запускаться (minSdk), и целевая версия, под которую оно собрано (targetSdk). Мой смартфон оказался старее minSdk, и установщик просто отказался ставить пакет. Сначала я полез в настройки, потом в реестр доверенных авторов, потом ещё куда-то — и только потом догадался открыть манифест. А там всё написано: код рассчитан на API, которого в системе нет. Скажем, сборка под Android 14 с minSdk 34 на аппарате с Android 11 не запустится вообще — не «криво», а никак. С targetSdk история тише, но не менее кусачая: с каждым релизом Android правила доступа к файлам, к фоновой работе и к разрешениям ужесточаются, и приложение, собранное под старую цель, может работать криво или молча терять права. Поэтому теперь при падении установки я сначала смотрю <code>minSdkVersion</code> в манифесте, а уж потом лезу куда-то ещё. Поддержка старых версий Android — это отдельная сборка приложения со своим конфигом, а не тот же APK-файл на всё.</p>
+    <h2 class="article-h2" id="sec-chastye-voprosy-ustanovka-apk-faylov-na-android">Частые вопросы: установка APK-файлов на Android</h2>
+    <p>Всё выше — цепочка: что я увидел, что это на самом деле, откуда оно взялось и чем открывается. Теперь коротко и по кругу.</p>
+    <p class="faq-q"><strong>Почему Android не даёт установить APK, хотя он нормальный?</strong></p>
+    <p>Смотрят не на сам файл, а на его происхождение. Для системы автор посторонний, пока его нет в реестре доверенных. Окно молчит не из-за ошибки в коде: решение принимает не смартфон.</p>
+    <p class="faq-q"><strong>Достаточно ли включить установку программ из неизвестных источников?</strong></p>
+    <p>Часто да, но не всегда. Это первый шаг, и он закрывает половину случаев. Если ничего не изменилось — значит, упёрлись во второй барьер.</p>
+    <p class="faq-q"><strong>Это вообще законно устанавливать свои APK на Андроид?</strong></p>
+    <p>На свой телефон свои релизы и файлы, выбранные своими руками, ставить — обычное дело. Инструменты разработки вроде отладки по USB для этого и сделаны. Разговор не про обход запретов, а про то, где кончаются права владельца.</p>
+    <p class="faq-q"><strong>Как устанавливать пакеты без аккаунта разработчика?</strong></p>
+    <p>Открытые репозитории вроде F-Droid, свой комплект файлов и отладка по кабелю работают и без него. Для собственного телефона этого хватает с головой.</p>
+    <p class="faq-q"><strong>А магазины и банковские приложения?</strong></p>
+    <p>Им важно не авторство кода, а состояние прошивки. На модифицированном Android они упираются до конца, и с этим лучше смириться, чем воевать.</p>
+    <p class="faq-q"><strong>Что делать, если обновление снова всё сломало?</strong></p>
+    <p>Возвращаться к тому, что работает: архив с прошлым релизом, репозиторий, мост. Надстройки производителя иногда сбрасывают отладку — это чинится за минуту.</p>
+    <p class="faq-q"><strong>С чего начать прямо сейчас?</strong></p>
+    <p>С разрешения на установку для качалки и папки с релизами на флешке. Час работы, после которых любой APK-файл приложения снова ставится на смартфон.</p>
+    <p>Схема моего вечера: исходники уходят в компиляцию, на выходе получается APK-файл, он по мосту уезжает на устройство — и установка наконец проходит без окриков. Мнение у меня простое: пока установка собственного файла зависит от чужого вердикта, держите под рукой архив, мост и трезвую голову. Обратный путь тоже рабочий: готовое приложение отдаёт свой же пакет с изменённым кодом, и для тестов это нормальная практика.</p>
+    <p>А ещё как-то раз я затащил на Android локальную модель прямо в Termux, без облака и без аккаунта. Что из этого вышло и где оно ломается — тема отдельного разговора.</p>
+    <hr class="article-hr">
+    <div class="article-tags"><span>#Android</span><span>#APK</span><span>#УстановкаПриложений</span><span>#ADB</span><span>#Termux</span><span>#Прошивка</span><span>#Разработка</span></div>
+</article>
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-pochemu-ne-ustanavlivaetsya-apk-fayl-prilozheniya-na-smartfon-android">Почему не устанавливается APK-файл приложения на смартфон Android</a>
+<a href="#sec-kak-ustanavlivat-apk-fayly-prilozheniy-na-ustroystvo-android">Как устанавливать APK-файлы приложений на устройство Android</a>
+<a href="#sec-termux-na-android-kak-ya-proveryayu-apk-fayl-do-ustanovki-prilozheniya">Termux на Android: как я проверяю APK-файл до установки приложения</a>
+<a href="#sec-adb-kak-ustanovit-apk-fayl-na-ustroystvo-android-cherez-otladku">ADB: как установить APK-файл на устройство Android через отладку</a>
+<a href="#sec-arhiv-relizov-programm-kak-sohranit-apk-fayly-i-versii">Архив релизов программ: как сохранить APK-файлы и версии</a>
+<a href="#sec-rezervnaya-fleshka-proshivka-i-vosstanovlenie-ustroystva-android">Резервная флешка: прошивка и восстановление устройства Android</a>
+<a href="#sec-split-apk-i-minsdk-pochemu-paket-prilozheniya-ne-vstaet">Split APK и minSdk: почему пакет приложения не встаёт</a>
+<a href="#sec-chastye-voprosy-ustanovka-apk-faylov-na-android">Частые вопросы: установка APK-файлов на Android</a>
+</div>
+</aside>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button><div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-pochemu-ne-ustanavlivaetsya-apk-fayl-prilozheniya-na-smartfon-android">Почему не устанавливается APK-файл приложения на смартфон Android</a>
+<a href="#sec-kak-ustanavlivat-apk-fayly-prilozheniy-na-ustroystvo-android">Как устанавливать APK-файлы приложений на устройство Android</a>
+<a href="#sec-termux-na-android-kak-ya-proveryayu-apk-fayl-do-ustanovki-prilozheniya">Termux на Android: как я проверяю APK-файл до установки приложения</a>
+<a href="#sec-adb-kak-ustanovit-apk-fayl-na-ustroystvo-android-cherez-otladku">ADB: как установить APK-файл на устройство Android через отладку</a>
+<a href="#sec-arhiv-relizov-programm-kak-sohranit-apk-fayly-i-versii">Архив релизов программ: как сохранить APK-файлы и версии</a>
+<a href="#sec-rezervnaya-fleshka-proshivka-i-vosstanovlenie-ustroystva-android">Резервная флешка: прошивка и восстановление устройства Android</a>
+<a href="#sec-split-apk-i-minsdk-pochemu-paket-prilozheniya-ne-vstaet">Split APK и minSdk: почему пакет приложения не встаёт</a>
+<a href="#sec-chastye-voprosy-ustanovka-apk-faylov-na-android">Частые вопросы: установка APK-файлов на Android</a>
+</div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>

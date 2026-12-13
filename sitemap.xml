@@ -26,7 +26,7 @@
   </url>
   <url>
     <loc>https://archeonzero.ru/articles/devcrm/devcrm-03-korzina-myagkoe-udalenie-crm.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -39,6 +39,30 @@
   <url>
     <loc>https://archeonzero.ru/articles/devcrm/devcrm-05-kandovenko.html</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://archeonzero.ru/articles/devcrm/devcrm-06-verhnyaya-panel.html</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://archeonzero.ru/articles/devcrm/devcrm-11-import-iz-excel-v-crm.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://archeonzero.ru/articles/breaktech/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://archeonzero.ru/articles/breaktech/quantum/24-mit-quantum-decoding.html</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -233,4 +257,11 @@
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url></urlset>
+  </url>
+  <url>
+    <loc>https://archeonzero.ru/articles/ii-kak-katalizator/010-kak-ne-dat-svyazat-ruki.html</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

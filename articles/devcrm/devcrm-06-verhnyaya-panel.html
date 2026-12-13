@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Верхняя панель WPF съедала четверть MainWindow XAML. Выношу её в UserControl: XAML, код-бэхинд, DataContext, фокус и одна строка подключения.">
+    <title>DevCrm 06 - Верхняя панель ушла к себе: выносим в UserControl и разгружаем MainWindow WPF — Archeon Zero</title>
+    <meta name="keywords" content="стилизация wpf, стиль интерфейса приложения, стили кнопок crm, resourcedictionary, xaml, crm на wpf, devcrm">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="DevCrm 06 - Верхняя панель ушла к себе: выносим в UserControl и разгружаем MainWindow WPF">
+    <meta property="og:description" content="Верхняя панель WPF съедала четверть MainWindow XAML. Выношу её в UserControl: XAML, код-бэхинд, DataContext, фокус и одна строка подключения.">
+    <meta property="og:image" content="img/devcrm-06-01-top-panel-crm-cover.png">
+    <meta property="article:published_time" content="2026-08-16T00:00:00+03:00">
+    <meta property="article:section" content="Разработка">
+    <meta property="article:tag" content="WPF, C#, MVVM, CRM, SQLite, DevCrm">
+    <link rel="canonical" href="https://archeonzero.ru/articles/devcrm/devcrm-06-verhnyaya-panel.html">
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и цикл DevCrm">
+        <h3>Разделы сайта</h3>
+        <a href="../../index.html">Главная</a>
+        <a href="../../index.html#proekty">Проекты</a>
+        <a href="../../index.html#stati">Статьи</a>
+        <a href="../../index.html#ploshadki">Площадки</a>
+        <a href="../../index.html#kontakty">Контакты</a>
+        <h3>Цикл DevCrm</h3>
+        <a href="devcrm-00-razrabotka-crm-na-wpf.html"><strong>00</strong> Как делали CRM на WPF: от идеи до прототипа</a>
+        <a href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html"><strong>01</strong> Почему не редактируются контакты?</a>
+        <a href="devcrm-02-arhitektura-sloev-crm-na-wpf.html"><strong>02</strong> Архитектура, слои и первые модели</a>
+        <a href="devcrm-03-korzina-myagkoe-udalenie-crm.html"><strong>03</strong> Корзина и мягкое удаление</a>
+        <a href="devcrm-04-polzovateli-i-roli.html"><strong>04</strong> Пользователи и роли</a>
+        <a href="devcrm-05-kandovenko.html"><strong>05</strong> Кандовенько выглядит: стилизация WPF</a>
+        <a class="sb-active" href="devcrm-06-verhnyaya-panel.html"><strong>06</strong> Верхняя панель ушла к себе</a>
+        <a href="https://teletype.in/@archeonzero/HAHIemNcfxP" target="_blank"><strong>07</strong> Чат в CRM: нужен ли он</a>
+        <a href="https://teletype.in/@archeonzero/J7P7gLMcQQA" target="_blank"><strong>08</strong> MainViewModel 1300+ строк</a>
+        <a href="https://teletype.in/@archeonzero/2279Vq-rrWZ" target="_blank"><strong>09</strong> Единая система стилей WPF</a>
+        <a href="https://teletype.in/@archeonzero/2fcmL1RhnBR" target="_blank"><strong>10</strong> Как поставить точку</a>
+</aside>
+        <article class="article">
+    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 06</div>
+    <h1 class="article-h1">DevCrm 06 - Верхняя панель XAML из файла ушла отдельно к себе: выносим её в UserControl и разгружаем MainWindow WPF</h1>
+    <figure>
+        <img src="img/devcrm-06-01-top-panel-crm-cover.png" alt="Верхняя панель CRM на WPF: логотип, поиск, кнопки и вход-выход в одной шапке">
+        <figcaption>Та самая шапка интерфейса CRM: четверть окна и четверть файла MainWindow.</figcaption>
+    </figure>
+    <p>Есть такое правило: главное окно приложения — <em>как прихожая в доме</em>. По ней судят обо всём остальном. Моя «прихожая» выглядела так, будто в неё выгрузили весь склад: логотип, поиск, фильтр, пять кнопок, а под ними ещё россыпь плоских — Дашборд, Excel, ДР, Email, Telegram, PDF, Backup, и справа вход-выход. Верхняя панель приложения CRM на WPF занимала четверть экрана и, что хуже, <strong>четверть файла целиком</strong>.</p>
+    <p>Поначалу, честно говоря, всё было скромно: логотип, поиск и пара значков — больше и не требовалось. Но CRM-ка росла вместе с базой контактов: сегодня понадобился бэкап, завтра — утилита выгрузки в Excel, послезавтра — интеграция с Telegram, чтобы бот присылал напоминания по дням рождения. Каждая новая версия добавляла в прихожую нового жильца, и вся эта компания постепенно съезжалась наверх, под логотип. Незаметно программа обзавелась шапкой размером с витрину магазина.</p>
+    <p>И вы, если занимались программированием под Windows на WPF и писали что-то больше ста строк, наверняка знаете, о чём я: рано или поздно наступает момент, когда открываешь файл MainWindow.xaml и не можешь найти, где начинается форма контактов, потому что до неё надо прокрутить простыню из ста пятидесяти строк XAML. Всё это — в одном контейнере Border внутри StackPanel, прямо в MainWindow. Панель навигации, которой тут фактически стала шапка, разрослась до неприличия.</p>
+    <p>А ведь наружу всё выглядело прилично: дизайн WPF-интерфейса приложения продуман, логотип на месте, кнопки аккуратные. Под этой обложкой жил код, который я сам же пугался открывать. Когда доходит до оптимизации интерфейса, легко соблазниться внешней картинкой и забыть: главный ресурс — не то, что видит глаз, а то, как устроена разметка. Так я и поймал себя на том, что в моей срм-ке верхняя панель стала классическим <strong>God Object</strong> — только в XAML.</p>
+    <h2 class="article-h2" id="sec-problema-verhnyaya-panel-xaml-stala-god-object-v-mainwindow">Проблема: верхняя панель XAML стала God Object в MainWindow</h2>
+    <p>Знаете чувство, когда в кладовке всё свалено в кучу? Вещи-то все нужные, но найти что-то конкретное — целое приключение. Вот с шапкой было так же. Вроде бы «просто верх окна», а по факту это целый мир со своей логикой. Каждая кнопка тянула за собой обработчик события, каждое поле — привязку, и всё это стянулось в узел. Управлять панелью приложения CRM в таком виде было невозможно.</p>
+    <figure>
+        <img src="img/devcrm-06-02-top-panel-crm-god-object.png" alt="Разросшаяся верхняя панель приложения CRM на WPF: два ряда кнопок под логотипом">
+        <figcaption>Панель навигации разрослась до витрины: бэкап, Excel, Telegram — всё наверху.</figcaption>
+    </figure>
+    <p>Типичное CRM приложение на WPF для личного использования, только с разметкой, которая выглядит как сборная солянка из трёх разных CRM-проектов. Знакомо? Верхняя панель разрастается незаметно: сначала добавил кнопку, следом вторую, а через месяц открываешь — и уже не помнишь, что где лежит. Сверху при этом напрашивалась панель меню, как в классических программах: разложил бы команды по группам — и порядок. Но мне нравились плоские кнопки, и я упорно лепил их подряд, пока весь этот парад не дорос до витрины. Любая правка в коде XAML панели UserControl CRM приложения требовала открыть главное окно.</p>
+    <p>Я долго терпел, но однажды понял: так дальше нельзя. Пора навести порядок. И тогда я вспомнил, <em>как в детстве складывал конструктор</em>: детали россыпью, а потом — по коробочкам. Панель — первая коробочка. Так родился TopPanelView.</p>
+    <h2 class="article-h2" id="sec-reshenie-vynosim-verhnyuyu-panel-v-usercontrol-wpf">Решение: выносим верхнюю панель в UserControl WPF</h2>
+    <p>Идея простая и гениальная: <strong>выносим верхнюю панель UserControl приложения</strong>. Заводим папку Views/Controls, а в ней два файла — TopPanelView.xaml и TopPanelView.xaml.cs. Это классический приём декомпозиции XAML в MVVM: сложный экран разбивается на самостоятельные компоненты. Проверил по коду XAML панели: лишнего не осталось.</p>
+    <p>Делал я это на едином дыхании, но по шагам. Сначала выделил в файле интерфейса MainWindow.xaml весь блок с логотипом, поиском и кнопками и вырезал его — руки чесались оставить что-нибудь на месте, но я устоял. Потом создал новый XAML-файл, вставил туда вырезанное и подключил его к проекту. Содержимое файла меню сократилось вдвое, и читать его теперь можно подряд, без прыжков между окнами. По файлу XAML панели CRM сразу видно, где что лежит и куда смотреть при следующей правке.</p>
+    <p>И, наконец, собрал проект CRM и запустил приложение: компиляция прошла с первого раза, что было маленьким праздником. А когда CRM приложение открылось и панель WPF (шапка) встала на своё место, будто она всегда там жила, я поймал себя на том, что улыбаюсь экрану, как дурак.</p>
+    <p>В файл TopPanelView.xaml переезжает всё хозяйство панели:</p>
+    <pre>&lt;UserControl x:Class="CrmArkheonzero.Views.Controls.TopPanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"&gt;
+    &lt;Border Background="{StaticResource CardBackground}" Padding="10" CornerRadius="8"
+            BorderBrush="{StaticResource BorderLight}" BorderThickness="1"&gt;
+        &lt;Grid&gt;
+            &lt;!-- логотип, поиск, фильтр, кнопки, вход/выход --&gt;
+        &lt;/Grid&gt;
+    &lt;/Border&gt;
+&lt;/UserControl&gt;</pre>
+    <figure>
+        <img src="img/devcrm-06-03-top-panel-crm-usercontrol.png" alt="Перенос верхней панели XAML в UserControl: папка Views/Controls и файл TopPanelView.xaml">
+        <figcaption>Шапка переехала в UserControl: отдельный XAML, отдельный код-бэхинд.</figcaption>
+    </figure>
+    <p>А код-бэхинд — проще некуда:</p>
+    <pre>public partial class TopPanelView : UserControl
+{
+    public TopPanelView()
+    {
+        InitializeComponent();
+    }
+}</pre>
+    <p>И вот главный фокус: в MainWindow вся простыня сжимается <strong>до единственной строки</strong>:</p>
+    <p>&lt;views:TopPanelView Grid.Row="0"/&gt;</p>
+    <p><strong>Одна строка</strong> в CRM приложении вместо, по-хорошему, полутора сотен. Плюс надо было не забыть подключить пространство имён:</p>
+    <p>xmlns:views="clr-namespace:CrmArkheonzero.Views.Controls"</p>
+    <p>Перенёс код UserControl WPF CRM приложения из файла в файл — что тут такого? А эффект — как будто рассортировал ящик с проводами: видно, какой куда. MainWindow.xaml снова читается: верхняя панель, вкладки, формы — структура интерфейса на виду. Код Usercontrol CRM живёт в отдельном файле, а шапка панели приложения меняется, не трогая остальное. Работать с интерфейсом CRM стало приятнее. <strong>Базовый приём рефакторинга WPF приложения</strong> экономит нервы каждый день.</p>
+    <p>Здесь сработал тот же принцип, что и в прошлых статьях цикла, только на уровне вёрстки. Когда я выносил бизнес-логику в сервисы интерфейса CRM системы, я сжимал MainViewModel до читаемого размера. Здесь та же история, но уже с файлом XAML: меню WPF программы больше не тянет за собой главный интерфейс. К приложению CRM теперь цепляется собственный компонент. Вся оптимизация интерфейса сводится к тому, чтобы каждый объект занимал своё место и не лез в чужие дела. И панель навигации, из которой выросла вся эта надстройка, наконец получила собственный угол.</p>
+    <p>Если честно, я мог бы оставить всё как было и жить спокойно. Но эта простая декомпозиция XAML в MVVM убрала главный барьер в CRM программе на пути к развитию: раньше любая правка шапки интерфейса требовала открыть полный MainWindow.xaml и аккуратно пройтись по простыне. Теперь панель приложения живёт в собственном интерфейсе UserControl CRM: код XAML отдельно, разметка отдельно, и всё под рукой. Практическая выгода от выноса панели оказалась больше, чем я ожидал, — и это лучший аргумент в пользу того, чтобы не откладывать такой рефакторинг WPF на потом. Кодом XAML теперь можно заниматься отдельно от логики.</p>
+    <h2 class="article-h2" id="sec-tri-podvodnyh-kamnya-usercontrol-datacontext-fokus-pereispolzovanie">Три подводных камня UserControl: DataContext, фокус, переиспользование</h2>
+    <p>Правда, нюансы вылезли сразу. Ожидаемые и не очень.</p>
+    <p>Первый — <strong>DataContext</strong>. UserControl по умолчанию наследует контекст от родителя, так что все привязки к данным (SearchText, StatusFilter, команды) работают как раньше. Но стоило где-то случайно влепить свой DataContext — и привязки «отваливались». Пришлось следить, чтобы панель жила на общем контексте. Если вы только начинаете работать с UserControl WPF, запомните: наследование контекста это одновременно и удобство, и скрытая ловушка. В файлах XAML панели не осталось дублей разметки: каждый блок лежит там, где его ждёшь, и искать ничего не нужно.</p>
+    <p>Тестировал я это по-новому для себя: если привязка тихо молчит и в логе вывода ни строчки ошибки, первое, что я смотрю, — не «украл» ли кто-то контекст по дороге. Открываю карточку клиента, меняю данные и наблюдаю за экраном: поля оживают — контекст живой; поля стоят как вкопанные — где-то дырка.</p>
+    <p>Занятная штука: механика-то бесплатная, работает сама, ровно до тех пор, пока вы её не переопределите случайно. И пусть в моём случае виновата была рука, а не архитектура проекта, привычка проверять это в первую очередь сэкономила мне не один час отладки.</p>
+    <p>Второй, самый подлый — <strong>фокус</strong>. У UserControl своя логика фокусировки, и клавиша Enter в строке поиска в какой-то момент перестала «проглатываться», нажатие уходило куда-то не туда. Разбирался, пока не понял, что дело в очередности, в которой контрол ловит клавиши. Это частая проблема при оптимизации панели CRM интерфейса приложения WPF, когда начинаешь переносить элементы в самостоятельные контролы. Панелью CRM заведует собственный компонент.</p>
+    <p>Лечится это строчкой в обработчике PreviewKeyDown, но на поиски ушёл вечер. Я как раз готовил релиз приложения с новой фичей — фильтром клиентов по датам, — и тут же тихий баг вылез в неподходящий момент. С тех пор, вынося панель CRM программы — или любой другой кусок — в отдельный контрол, я сразу проверяю поддержку клавиатуры: находит ли поиск контакт по Enter, прыгает ли курсор, не залипает ли Tab. Три проверки — десять минут, а нервов экономят вагон.</p>
+    <figure>
+        <img src="img/devcrm-06-04-top-panel-crm-datacontext.png" alt="Привязки DataContext и фокус клавиатуры в UserControl WPF: поиск и Enter">
+        <figcaption>DataContext наследуется, а фокус нет: Enter в поиске перестаёт работать.</figcaption>
+    </figure>
+    <p>Третий — <strong>переиспользование</strong>. Когда шапка окна UserControl приложения стала самостоятельным контролом, возник соблазн использовать её в других частях программы. Но она была жёстко завязана на MainViewModel, на данные конкретного окна. Пришлось сразу думать о том, чтобы зависимости передавались через свойства, а не хардкодились. Это как с электрикой: один щиток, один ввод, а дальше — по комнатам.</p>
+    <p>Вышел из положения проверенным способом: шапка теперь берёт данные и команды снаружи, через DependencyProperty, как и задумывал приличный разработчик. Захочу прикрутить контрол к другому окну CRM — передам ему другой источник данных, и всё заведётся без переделок. Внутри контрола при этом чисто: никакого кода с логикой, только разметка да точки подключения. Правило простое: <strong>контрол знает, как показывать, но не решает сам, что показывать</strong>.</p>
+    <p>Но в целом — оно того стоило. <strong>Верхняя панель ушла к себе</strong>, и впервые за долгое время MainWindow стал похож на файл, который можно открыть без страха. Чистый, понятный, предсказуемый. И это лучшая из инвестиций времени за последнее время: <strong>разгрузил главное окно, упростил себе жизнь на годы вперёд</strong>. К интерфейсу UserControl привыкаешь за вечер.</p>
+    <p>Помните, в начале я жаловался, что шапка съедает четверть файла? Так вот: <strong>эту четверть MainWindow и похудел</strong>.</p>
+    <p>Правки в панели интерфейса кода WPF — добавить кнопку бэкапа, поменять местами поиск и фильтр, спрятать лишнее — теперь занимают минуты, а не вечер. Я как раз собирал новую версию приложения и увидел это в деле: карточка контакта обновляется, запросы к базе летают быстро, данные не теряются, аналитика на дашборде свежая, а каждая кнопка и функция просто стоят на своих местах. Приложением WPF теперь управлять легче. По коду верхнего меню интерфейса CRM видно, что разметка разложена по файлам.</p>
+    <p>К релизу ушла версия без единой правки кода MainWindow — потому что его больше не нужно трогать. И пользоваться CRM-системой стало заметно приятнее: база контактов надёжно хранится на диске, без всяких серверов и облаков, и всё нужное — на виду.</p>
+    <p>И тут я вдруг заметил, что эта идеальная чистота меня даже пугает. Слишком уж всё правильно. <em>Слишком гладко.</em> Слишком всё по полочкам. А ведь в разработке, как и в жизни, настоящий порядок часто начинается с небольшого, но очень нужного хаоса. И этот хаос ждал меня прямо за углом, в самой неожиданной части CRM интерфейса. Но об этом — уже в следующей статье.</p>
+    <p>Напоследок отмечу, что такая оптимизация приложения хорошо ложится на чистый код приложения и общую структуру кода проекта. Когда каждая часть интерфейса на своей полке, а разметка не свалена в один файл, проще поддерживать и развивать программу. Чистый код — это не про красоту строк, а про то, чтобы через полгода было легко вспомнить, что где лежит. Это не магия, а <strong>обычная инженерная дисциплина</strong>: разложил всё по местам — и свободно дышится при любой будущей правке. XAML панели UserControl читается как обычная разметка, и новичку не приходится разбираться в чужой архитектуре. Управлять такой панелью интерфейса приложения стало заметно проще, потому что всё собрано в одном месте.</p>
+    <h2 class="article-h2" id="sec-komu-podoydet-dekompoziciya-xaml-v-crm-na-wpf">Кому подойдёт декомпозиция XAML в CRM на WPF</h2>
+    <p>– пишете приложение на WPF, и код XAML файла главного окна превратился в нечитаемую простыню;</p>
+    <p>– хотите упаковать фрагмент кода XAML в UserControl;</p>
+    <p>– столкнулись с тем, что верхняя панель в XAML или сайдбар занимают слишком много места;</p>
+    <p>– ищете, как разнести интерфейс приложения WPF на самостоятельные модули в духе MVVM.</p>
+    <h2 class="article-h2" id="sec-a-vot-ne-podoydet-esli-vy">А вот не подойдёт, если вы:</h2>
+    <p>– уже работаете с UserControl и знаете про наследование DataContext — скорее всего, ничего нового не найдёте;</p>
+    <p>– используете Prism или Caliburn.Micro — у них свои механизмы модульности и регионов.</p>
+    <figure>
+        <img src="img/devcrm-06-05-top-panel-crm-mainwindow.png" alt="MainWindow приложения CRM на WPF после выноса панели: одна строка вместо простыни">
+        <figcaption>MainWindow похудел на четверть: вместо ста пятидесяти строк — одна.</figcaption>
+    </figure>
+    <h2 class="article-h2" id="sec-chastye-voprosy-usercontrol-i-verhnyaya-panel-v-xaml">Частые вопросы: UserControl и верхняя панель в XAML</h2>
+    <p class="faq-q"><strong>Что такое UserControl?</strong></p>
+    <p>Это пользовательский элемент управления, который объединяет XAML-разметку и код-бэхинд в один переиспользуемый компонент. Вся функциональность — от поиска до бэкапа — уезжает в него целиком. Удобный способ сделать декомпозицию XAML в MVVM, не переписывая всё с нуля.</p>
+    <p class="faq-q"><strong>Передаётся ли DataContext внутрь UserControl автоматически?</strong></p>
+    <p>Да. Пока вы явно не задаёте DataContext вручную, программа работает через механизм наследования — привязки к ViewModel подтягивают данные без настроек, и это маленькая защита от ошибок. Проблемы начинаются, если вы случайно перезапишете его.</p>
+    <p class="faq-q"><strong>Почему после выноса в UserControl перестали работать горячие клавиши?</strong></p>
+    <p>Всё дело в области фокуса: у контрола в WPF она своя. Клавиатурные события могут не доходить до нужных элементов, если фокус установлен неправильно. Проверьте Focusable, IsTabStop и порядок обработки событий (PreviewKeyDown vs KeyDown).</p>
+    <p class="faq-q"><strong>Как сделать UserControl переиспользуемым?</strong></p>
+    <p>Не пришивайте контрол намертво к конкретной ViewModel — к данным одного пользователя. Вместо этого создавайте DependencyProperty под те сведения и команды, которые нужны контролу. Так вы сможете использовать его с разными источниками.</p>
+    <p class="faq-q"><strong>Чем UserControl отличается от CustomControl?</strong></p>
+    <p>UserControl собирается из готовых элементов: пишете разметку в XAML, добавляете логику в код-бэхинд — и получаете блок, который вставляется в любой проект. CustomControl — вещь другого порядка: вы делаете свой элемент с нуля, описываете его шаблон и поведение, и такой компонент уже кладётся в библиотеку для переиспользования. Для фрагментов интерфейса почти всегда достаточно UserControl: быстрее, понятнее, и весь стек WPF берёт механику на себя.</p>
+    <p class="faq-q"><strong>Сколько времени занимает такой перенос?</strong></p>
+    <p>В моём случае — спокойный вечер с чаем: основное время съело вырезание и перенос блока XAML в файл TopPanelView.xaml, остальное — мелочи вроде проверки привязок и вылова пары багов. Если MainWindow у вас разросся так же, как мой, закладывайте вечер-полтора. Но это разовая инвестиция. В этом смысле рефакторинг WPF — редкий вид правок: сделал один раз — и всё. А каждая следующая правка будет отнимать минуты, а не вечера, и собирать программу можно без сюрпризов.</p>
+    <p class="faq-q"><strong>Зачем вообще переносить верхнюю панель CRM в собственный контрол?</strong></p>
+    <p>Чтобы MainWindow WPF оставался обозримым, а меню можно было управлять отдельно. Это снижает риск случайно сломать само приложение и ускоряет изменения: правки задевают только панель, а файл MainWindow не трогается вовсе — diff в репозитории выйдет на пару строк, и git не даст ничего потерять.</p>
+    <hr class="article-hr">
+    <div class="article-tags"><span>#XAML</span><span>#UserControl</span><span>#MainWindow</span><span>#WPF</span><span>#CSharp</span><span>#CRM</span><span>#DevCrm</span></div>
+
+    <nav class="article-nav" aria-label="Навигация по циклу">
+        <a class="article-nav-link article-nav-prev" href="devcrm-05-kandovenko.html">
+            <span class="article-nav-arrow">←</span>
+            <span class="article-nav-label"><span class="article-nav-title">05 · Кандовенько выглядит: стилизация WPF</span></span>
+        </a>
+        <a class="article-nav-link article-nav-next" href="https://teletype.in/@archeonzero/HAHIemNcfxP" target="_blank" rel="noopener">
+            <span class="article-nav-label"><span class="article-nav-title">07 · Чат в CRM: нужен ли он вообще</span></span>
+            <span class="article-nav-arrow">→</span>
+        </a>
+    </nav>
+</article>
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-problema-verhnyaya-panel-xaml-stala-god-object-v-mainwindow">Проблема: верхняя панель XAML стала God Object в MainWindow</a>
+<a href="#sec-reshenie-vynosim-verhnyuyu-panel-v-usercontrol-wpf">Решение: выносим верхнюю панель в UserControl WPF</a>
+<a href="#sec-tri-podvodnyh-kamnya-usercontrol-datacontext-fokus-pereispolzovanie">Три подводных камня UserControl: DataContext, фокус, переиспользование</a>
+<a href="#sec-komu-podoydet-dekompoziciya-xaml-v-crm-na-wpf">Кому подойдёт декомпозиция XAML в CRM на WPF</a>
+<a href="#sec-a-vot-ne-podoydet-esli-vy">А вот не подойдёт, если вы:</a>
+<a href="#sec-chastye-voprosy-usercontrol-i-verhnyaya-panel-v-xaml">Частые вопросы: UserControl и верхняя панель в XAML</a>
+</div>
+</aside>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button><div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-problema-verhnyaya-panel-xaml-stala-god-object-v-mainwindow">Проблема: верхняя панель XAML стала God Object в MainWindow</a>
+<a href="#sec-reshenie-vynosim-verhnyuyu-panel-v-usercontrol-wpf">Решение: выносим верхнюю панель в UserControl WPF</a>
+<a href="#sec-tri-podvodnyh-kamnya-usercontrol-datacontext-fokus-pereispolzovanie">Три подводных камня UserControl: DataContext, фокус, переиспользование</a>
+<a href="#sec-komu-podoydet-dekompoziciya-xaml-v-crm-na-wpf">Кому подойдёт декомпозиция XAML в CRM на WPF</a>
+<a href="#sec-a-vot-ne-podoydet-esli-vy">А вот не подойдёт, если вы:</a>
+<a href="#sec-chastye-voprosy-usercontrol-i-verhnyaya-panel-v-xaml">Частые вопросы: UserControl и верхняя панель в XAML</a>
+</div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>

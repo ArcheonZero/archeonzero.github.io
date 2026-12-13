@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="«Мягкие» подсказки вместо жёстких ответов: как декодер SOGRAND из мобильной связи сокращает квантовые ошибки более чем в сто раз и экономит кубиты.">
+    <title>Квантовые ошибки и декодер SOGRAND: коррекция ошибок ускорилась на два порядка — Archeon Zero</title>
+    <meta name="keywords" content="квантовые вычисления, квантовые ошибки, коррекция ошибок, декодер ошибок, кубит, SOGRAND">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="«Мягкие» подсказки вместо жёстких ответов: почему квантовым компьютерам легче справляться с ошибками — Archeon Zero">
+    <meta property="og:description" content="Декодер SOGRAND из мобильной связи сокращает число неисправимых квантовых ошибок более чем в сто раз. Разбираем, как это работает и что это значит для квантовых вычислений.">
+    <meta property="og:image" content="img/24-kvantovaya-oshibka-01-sfera-bloha.jpg">
+    <meta property="article:published_time" content="2026-12-10T00:00:00+03:00">
+    <meta property="article:section" content="Технологии">
+    <meta property="article:tag" content="Квантовые вычисления, Квантовые ошибки, Коррекция ошибок, Декодер, Кубиты, SOGRAND, Наука">
+    <link rel="canonical" href="https://archeonzero.ru/articles/breaktech/quantum/24-mit-quantum-decoding.html">
+    <link rel="stylesheet" href="../../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="../../../index.html">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../../index.html">Главная</a>
+            <a class="nav-link" href="../../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и раздел Breaktech">
+        <h3>Разделы сайта</h3>
+        <a href="../../../index.html">Главная</a>
+        <a href="../../../index.html#proekty">Проекты</a>
+        <a href="../../../index.html#stati">Статьи</a>
+        <a href="../../../index.html#ploshadki">Площадки</a>
+        <a href="../../../index.html#kontakty">Контакты</a>
+        <h3>Раздел Breaktech</h3>
+        <a class="sb-active" href="24-mit-quantum-decoding.html">«Мягкие» подсказки вместо жёстких ответов: квантовые ошибки</a>
+</aside>
+        <article class="article">
+    <div class="article-topline">Breaktech · техно-новости и разборы</div>
+<h1 class="article-h1">«Мягкие» подсказки вместо жёстких ответов: почему квантовым компьютерам всё труднее «запутаться в собственных ошибках»</h1>
+<figure>
+  <img src="img/24-kvantovaya-oshibka-01-sfera-bloha.jpg" alt="Сфера Блоха и квантовая ошибка: иллюстрация MIT News о состоянии кубита." loading="lazy">
+  <figcaption>Сфера Блоха показывает состояние кубита двумя углами — и напоминает, насколько оно хрупкое. Атрибуция: MIT News.</figcaption>
+</figure>
+<p><strong>Направление:</strong> Квант и криптография</p>
+<p>Кубит квантового компьютера настолько хрупок, что почтение к нему у физиков граничит с суеверием: тепло, вибрация и даже космические лучи способны молча превратить «0» в «1». Ошибаться кубиты успевают быстрее, чем машина успевает посчитать. Поэтому весь практический смысл квантовых вычислений держится не на самих кубитах, а на подсистеме, которая их защищает — на коррекции ошибок. И вот в этой, казалось бы, «хорошо изученной» области группа исследователей MIT и Северо-Восточного университета в конце ноября 2026 года сделала шаг, который привлёк внимание всей индустрии: они притащили в квантовый компьютер математику из сотового телефона.</p>
+<p>1 декабря MIT официально рассказал о новом декодере квантовых ошибок — алгоритме SOGRAND (Soft-Output Guessing Random Additive Noise Decoding, «угадывание случайного аддитивного шума с мягким выходом»). В симуляциях она сократила число неисправимых ошибок <strong>более чем на два порядка</strong> — то есть минимум в сто раз — по сравнению со стандартным базовым методом, и одновременно ускорила сам процесс исправления. Работа опубликована в журнале Physical Review A.</p>
+<p>Если отбросить сложные термины, квантовый компьютер считает не в тишине, а в постоянном шуме: каждый кубит ошибается сам по себе, и чем дольше идёт расчёт, тем больше накапливается ошибок. Поэтому параллельно с квантовым чипом работает обычный классический декодер, который по косвенным измерениям с регистра определяет, где именно произошёл дефект. Американские физики переделали именно этот алгоритм и в симуляциях получили ошибок примерно в сто раз меньше, без нового железа.</p>
+<h2 id="sec-novost">Новость: квантовых ошибок меньше в сто раз, а этап «доочистки» исчез</h2>
+<p>Кубиты квантового компьютера настолько чувствительны к шуму, что ошибки накапливаются в них быстрее, чем где-либо ещё в электронике. Без непрерывной коррекции длинный расчёт просто разваливается. Группа уже научилась защищать данные, кодируя информацию избыточно по множеству кубитов, но декодирование, классическая часть конвейера, которая по косвенным измерениям угадывает, где произошёл сбой, стало узким местом всей индустрии. О том же говорят свежие результаты NVIDIA: декодирование приходится ускорять отдельным оборудованием, и компания заявила о почти четырнадцатикратном ускорении этой операции на системах Groq 3 LPX (NVIDIA Blog, 1 декабря 2026).</p>
+<p>Их работа предлагает решить проблему на уровне математики. SOGRAND декодирует сразу более крупные блоки закодированных кубитов — так называемые компонентные коды — и в симуляциях уменьшил число неисправимых ошибок более чем в сто раз против стандартного базового подхода. Но главная деталь не в этом: метод <strong>избавил конвейер от дорогого «доочисточного» этапа</strong> — ordered statistics decoding (OSD), который обычно «догоняет» редкие сложные сбои и тормозит всю систему. Когда исследователи соединили SOGRAND с OSD, <strong>частота логических ошибок падала ещё на порядок</strong> (MIT News, 1 декабря 2026).</p>
+<p>«Эта задача десятилетиями считалась хорошо изученной. Но свежий взгляд стоил того: мы попробовали новое и получили улучшения на порядки в частоте ошибок и сходимости — это очень воодушевляет», — говорит Мюриэль Медар, профессор NEC в области программных наук и инженерии, профессор на факультете электротехники и компьютерных наук (EECS) MIT и соавтор работы (MIT News).</p>
+<p>Чтобы было совсем наглядно, декодер работает как сапёр: чем быстрее разминирует, тем целее расчёт. Раньше после основной работы ему приходился второй, тяжёлый проход, «доочистка» тех дефектов, которые он не разглядел с первого раза. SOGRAND обходится без этого прохода или сокращает его, поэтому квантовая ошибка ловится раньше и дешевле.</p>
+<figure>
+  <img src="img/24-kvantovye-kubity-03-sboj.jpg" alt="Квантовые кубиты процессора сбоят постоянно, декодер обязан успевать их исправлять." loading="lazy">
+  <figcaption>Квантовые кубиты ошибаются постоянно — декодер ошибок должен успевать за ними в реальном времени.</figcaption>
+</figure>
+<h2 id="sec-otkuda-metod">Откуда метод: между 5G и квантовым компьютером</h2>
+<p>SOGRAND вырос из алгоритма GRAND (Guessing Random Additive Noise Decoding), который Кен Даффи, Цзянгэ Ли и Мюриэль Медар представили в 2018–2019 годах (IEEE Transactions on Information Theory, 2019; arXiv:1802.07010). Идея GRAND принципиально иная, чем у классических декодеров: вместо сложной работы под структуру конкретного кода приёмник просто перебирает шумовые последовательности — от наиболее к наименее вероятным — и вычитает их из принятого пакета. Первая последовательность, после вычитания которой получается валидное слово из кодовой книги, и есть максимально правдоподобная догадка. Такой подход универсален: он работает с любым кодом, не зная его внутреннего устройства (arXiv:1802.07010; официальный проект MIT granddecoder.mit.edu).</p>
+<p>«Мягкий» вариант SOGRAND для беспроводной связи ввели позже — вместе с оценкой вероятности того, что декодирование выполнено верно (arXiv:2310.10737; опубликована в IEEE Transactions on Wireless Communications, 2025). Именно его перенесли в квантовую область, напрямую связав новую работу с беспроводным прошлым SOGRAND (MIT News). Ирония, которую подчёркивают и сами авторы: квантовому компьютеру помогает классическая математика из сотового телефона — методы, годами экономившие ресурс в радиоканалах 5G и Wi-Fi, где эфир столь же «зашумлён».</p>
+<p>Тут удобно вспомнить мобильную связь: пакет приходит искажённым, и приёмник угадывает, что именно к нему «прилипло» по дороге, чтобы восстановить исходное сообщение. У кубита та же беда: к его состоянию постоянно липнет шум, и сбои копятся так же, как помехи в эфире. Один и тот же приём подошёл обеим областям, сначала он спасал звонки в 5G, теперь спасает квантовый регистр.</p>
+<h2 id="sec-kak-rabotaet">Как работает коррекция ошибок — и почему декодер это нерв космического корабля</h2>
+<p>Кубиты хрупки, поэтому квантовые данные хранят распределённо: один логический кубит квантового кода собирают из многих физических, размещённых на сетке переплетённых кубитов. Один из популярных способов такой защиты — коды Таннера (quantum Tanner codes), которые добавляют избыточность, размазывая информацию по запутанным кубитам (MIT News; arXiv:2202.13641). Схема кода описывается графом Таннера: переменные узлы соответствуют кубитам, проверочные — ограничениям, которые эти кубиты обязаны выполнять. <strong>Каждый кубит квантового кода принадлежит сразу нескольким проверкам</strong>, и именно на этом держится весь механизм.</p>
+<p>Напрямую проверять физические кубиты нельзя: измерение уничтожит их состояние. Вместо этого система считывает <em>синдромы</em> — набор косвенных показаний, по которым видно, что где-то произошёл отказ. И вот здесь вступает декодер квантового кода: по синдромам он должен угадать, какие именно кубиты сбоят, и предложить исправление. Он обязан делать это быстрее, чем ошибки квантовых кубитов накапливаются: не успел — расчёт развалился.</p>
+<p>Обычный декодер квантового кода идёт по сетке последовательно и по каждому кубиту выносит жёсткий приговор «битый или целый». Это как врач, ставящий диагноз на глаз: ошибся — и «лечение» пошло не туда. Хуже того, из-за сложной взаимосвязи кубитов такой декодер может застрять в так называемых <em>«ловушках»</em> (trapping sets) — замкнутых математических циклах, где он ходит по кругу и не сходится к правильному ответу (MIT News; arXiv:2012.15297).</p>
+<p>Суть проста: один надёжный логический кубит — это не одна физическая ячейка, а целая бригада ячеек, которые страхуют друг друга. Проверить физический кубит напрямую нельзя, поэтому система снимает телеметрию, как с датчиков, и по ней вычисляет, кто сбоит. Декодер здесь играет роль диспетчера: по этим показаниям он раздаёт команды на исправление, а если опаздывает, расчёт разваливается целиком.</p>
+<p><strong>Это тот же конвейер, что в обычной разработке.</strong> Схема знакома каждому, кто работал с кодами с исправлением ошибок (ECC) в памяти или в сетевых протоколах: железо снимает метрики, слой логирования складывает их в понятный формат, алгоритм декодирования кодов вычисляет место сбоя, а система выдаёт исправление. Разница в цене просчёта: в обычном коде баг в декодере портит пакет и его пересылают повторно, а в квантовом конвейере опоздание декодера квантовых ошибок рушит весь расчёт. Поэтому такой декодер проектируют как отдельную подсистему — с бенчмарками, профилированием задержек и аппаратным ускорением, — а не как функцию внутри основного кода.</p>
+<h2 id="sec-veroyatnosti">Как декодер квантовых ошибок работает: вероятности вместо «да или нет»</h2>
+<p>SOGRAND работает иначе — <strong>как опытный диагност со списком версий</strong>. Он не выносит окончательный приговор, а ранжирует правдоподобные паттерны квантовых ошибок от вероятного к маловероятному и передаёт эти вероятности, «мягкую информацию», между компонентными кодами. Оценки пересчитываются по кругу: каждая итерация уточняет картину, поэтому правильный ответ приходит за меньшее число проходов и реже срывается в «ловушки».</p>
+<p>«Чем больше вы знаете о том, какие кубиты, вероятно, ошибаются, тем быстрее придёте к правильному ответу и тем вероятнее он окажется верным. Эта <em>мягкая информация</em> — как подсказка, обновляющая наши представления», — объясняет Медар (MIT News). Дополнительное преимущество: <strong>мягкий выход декодера позволяет оценивать вероятность</strong> того, что «правильный ответ ещё не найден», — и тем самым ловить квантовые ошибки кубита, которые другие методы просто пропускают (MIT News).</p>
+<p>Разница заметнее на примере: старый декодер отвечал на вопрос «этот кубит испорчен или нет» коротко, только «да» или «нет», и часто ошибался. Новый вместо приговора держит список версий с оценками: «скорее всего, дефект здесь, но возможно и там». Такой список можно уточнять, пока картина не сойдётся, и тогда ошибка находится быстрее, а сам декодер реже застревает в тупике.</p>
+<h2 id="sec-publication">Что публикация в Physical Review A подтвердила про квантовые ошибки</h2>
+<p>Итоговая статья исследователей — «Efficient soft-output guessing for enhanced quantum Tanner code decoding» — опубликована в Physical Review A, том 114, статья 052441, 23 ноября 2026 года (рукопись принята к печати 2 ноября 2026 года; Physical Review A, American Physical Society). Авторы: Лукас Рапп (аспирант EECS MIT, ведущий автор), Мюриэль Медар (MIT), а также Юджин Танг и Кен Р. Даффи (Northeastern University).</p>
+<p>Ключевые цифры из аннотации: автономный SOGRAND превосходит стандартный базовый уровень BP+OSD по частоте логических ошибок более чем на два порядка; в сочетании с принципом Relay — превосходит RelayBP более чем на порядок. Метод совместим с улучшениями классического belief propagation (включая OSD-постобработку, quaternary BP и RelayBP), потому что сохраняет структуру обмена сообщениями стандартного BP (Physical Review A).</p>
+<p>Напомню важное: здесь речь не о пресс-релизе, а о рецензируемой научной работе, метод описан так, что его можно повторить, а результаты сравнены с принятой эталонной методикой. Для читателя это значит, что заявка проверяема, но пока только в симуляциях, а не на работающем квантовом компьютере.</p>
+<h2 id="sec-dekoderov-mnogo">Декодеров много: что происходило в этой области до SOGRAND</h2>
+<p>Чтобы понять, насколько велика заявка SOGRAND, стоит взглянуть на эволюцию декодеров — она шла ровно туда, куда указывает новая работа.</p>
+<p>Классический подход к исправлению ошибок в квантовых кодах долго строился на минимальном весе паросочетания (minimum-weight perfect matching, MWPM) — эталонном методе для поверхностных кодов. Параллельная ветка — belief propagation (BP), «распространение убеждений»: алгоритм, который итеративно пересчитывает вероятности ошибок по графу кода. Но у стандартного BP на квантовых кодах есть слабое место: он застревает в тех самых «ловушках» и циклах.</p>
+<p>В 2019 году Павел Пантелеев и Глеб Калачёв показали, что если добавить к BP постобработку в стиле ordered statistics decoding, его производительность на многих квантовых LDPC-кодах улучшается на несколько порядков (arXiv:1904.02703; опубликовано в Quantum 5, 585, 2021). Так появился эталонный BP+OSD — именно его теперь, в 2026 году, SOGRAND и обходит более чем на два порядка. Дальше пошли вариации: quaternary BP (в GF(4)) с guided decimation (arXiv:2312.10950), нейронный BP (arXiv:2308.08208) и, наконец, Relay-BP от IBM — лёгкий параллельный декодер, который авторы позиционируют как пригодный для аппаратной FPGA/ASIC-реализации в реальном времени (arXiv:2506.01779).</p>
+<p>Общая линия этих лет: декодеры квантовых кодов становились умнее и параллельнее, а целевая метрика смещалась от «просто исправить» к «исправить достаточно быстро, чтобы успеть в реальном времени». SOGRAND встаёт в этот ряд: он остаётся совместимым с улучшениями BP (что редкость), но принципиально меняет способ принятия решения.</p>
+<p>Если коротко, последние годы инженеры спорили не о том, как исправлять сбои вообще, а о том, как делать это достаточно быстро: медленный декодер обесценивает даже хороший код. Каждый новый такой декодер — это попытка уложиться в реальное время; SOGRAND предлагает иной принцип решения, а не просто более быструю версию прежнего.</p>
+<figure>
+  <img src="img/24-dekoder-kvantovyh-oshibok-02-nvidia-lpx.jpg" alt="NVIDIA ускоряет декодер квантовых ошибок на системах Groq 3 LPX, заявление компании." loading="lazy">
+  <figcaption>NVIDIA считает декодирование отдельной задачей: заявлено до 5× точности и почти 14× скорости (заявление компании).</figcaption>
+</figure>
+<h2 id="sec-zhelezo">От алгоритма к железу: декодер квантовых ошибок уходит в чипы</h2>
+<p>Пока одни группы улучшали математику, другие поняли, что одного прогресса алгоритмов мало: <strong>декодер должен физически успевать в реальном времени</strong>. Это признание вывело день QEC на аппаратный трек.</p>
+<p>2 декабря 2026 года Quantinuum объявила о первой универсальной отказоустойчивой логической операции, управляемой декодированием в реальном времени на GPU, на компьютере Helios (Quantinuum + NVIDIA Grace Hopper; 8 логических кубитов из 30 физических). По сообщению Computerra (3 декабря 2026), эффективная частота логических ошибок снизилась с 10,79% до 0,719% на слой операций — это заявка самой Quantinuum.</p>
+<p>NVIDIA тем временем отчиталась о нескольких инструментах: в CUDA-Q QEC декодер TCBP-JOBS ускоряет затратные части декодирования до 13 000× (NVIDIA News, 16 ноября 2026; arXiv:2611.21321 — результат моделирования), а GPU-ускоренные декодеры Relay-BP, по заявлению компании, дают 15× ускорение (NVIDIA Blog, 1 декабря 2026). На системах Groq 3 LPX, изначально созданных для инференса, NVIDIA заявляет до 5× точности и почти 14× скорости на алгоритмах QEC-декодирования (NVIDIA Blog, 1 декабря 2026).</p>
+<p>Подчеркнём важное: все цифры производительности NVIDIA и Quantinuum — <strong>заявления самих компаний</strong> и результаты моделирования или собственных тестов, а не независимые замеры на действующих отказоустойчивых компьютерах. Таких машин ещё нет.</p>
+<p>Если говорить просто, хороший алгоритм бесполезен, когда думает дольше, чем длится сам расчёт. Поэтому декодер начали выносить в отдельные чипы и видеокарты, так же как когда-то вынесли графику из процессора. Пока это демонстрации и заявления производителей, но направление именно такое.</p>
+<figure>
+  <img src="img/24-dekoder-kvantovyh-oshibok-04-soft-vyhod.jpg" alt="Декодер квантовых ошибок с мягким выходом ранжирует варианты сбоя по вероятности." loading="lazy">
+  <figcaption>Мягкий выход декодера квантовых ошибок ранжирует варианты сбоя и уточняет оценки по кругу.</figcaption>
+</figure>
+<h2 id="sec-izderzhki">Издержки: почему «чуть умнее декодер» — это миллионы сэкономленных кубитов</h2>
+<p>Исправление ошибок квантовых кубитов обходится дорого, и цена считается в кубитах. NVIDIA прямо называет диапазон: отказоустойчивым квантовым компьютерам понадобятся «<strong>от десятков тысяч до миллионов</strong>» шумных физических кубитов (NVIDIA Blog, 1 декабря 2026). По учебной оценке, поверхностный код требует порядка 2d² физических кубитов на один логический; для задач, где нужно расстояние кода в несколько десятков, это легко превышает тысячу физических кубитов на один надёжный логический (quantumcomputingcourses.com; Nature Communications о yoked surface codes).</p>
+<p>Отсюда прямой смысл более умного декодера: чем лучше алгоритм, тем меньше физических кубитов нужно на один логический. NVIDIA заявляет, что использование их подхода к декодированию сокращает потребность в физических кубитах <strong>более чем на 20%</strong> (NVIDIA Blog, 1 декабря 2026). Более того, в моделировании Iceberg Quantum и Diraq через CUDA-Q Logical фигурирует цифра <strong>1000 логических кубитов на 150 000 физических</strong> — «в десять раз меньше», чем в предыдущем подходе (NVIDIA Blog, 3 декабря 2026; The Quantum Insider, 15 сентября 2026).</p>
+<p>Если смотреть в железе, здесь всегда две величины. Первая — это сырьё: отдельные ячейки на кристалле, каждая со своим шумом и погрешностью управления. Вторая — это результат: защищённые копии, из которых складывается вычисление. Соотношение между ними и есть бюджет коррекции: на простых схемах на одну копию уходят сотни, на хороших кодах тысячи. Поэтому выигрыш декодера переводят не в проценты скорости, а в освобождённое железо: снятая с баланса ячейка — это минус охлаждение, минус площадь, минус деньги.</p>
+<p>Внимание: это оценки из моделей архитектур и презентаций производителей, а не замеры с работающих машин. И сравнивать их между собой нельзя — они относятся к разным схемам кодирования, поверхностным кодам и кодам Таннера. SOGRAND работает именно со вторым классом — тем, который и обещает сокращение издержек.</p>
+<p>По сути, квантовый компьютер нельзя построить «из хороших кубитов»: их приходится брать много и мириться с тем, что часть постоянно сбоит. Чем умнее декодер, тем меньше кубитов уходит в защиту и тем больше остаётся на саму работу. На масштабе тысяч и миллионов физических кубитов это разница между «машина существует» и «машина слишком дорогая».</p>
+<h2 id="sec-chto-znachit">Что это значит для квантового компьютера и что дальше</h2>
+<p>Улучшение алгоритма — не то же самое, что новое железо, но эффект тот же: тот же объём вычислений при меньшем числе физических кубитов или та же точность при большей скорости. На масштабах, где всё считается в тысячах и миллионах шумных кубитов, это не «косметика», а вопрос практической достижимости полезных задач — вроде моделирования материалов или финансовых расчётов. Для инженера это ещё и смена дисциплины: борьба с ошибками квантового компьютера перестаёт быть прикладной математикой и становится подсистемой с бюджетом задержек, метриками и профилированием — как любой другой компонент в продакшене.</p>
+<p>Что дальше. Первое: группа MIT планирует перенести SOGRAND в аппаратуру — собрать специализированный чип декодера для квантовой коррекции ошибок, — и проверить метод на других типах квантовых кодов (MIT News). Второе: как «мягкие» методы впишутся в аппаратные декодеры квантовых кодов, о которых заявляют NVIDIA и Quantinuum, — ускорение здесь должно идти сразу с двух сторон, от более умной математики и от более быстрой электроники. Третье: проверить, подтвердится ли эффективность SOGRAND на реальном железе или останется симуляционным результатом — это будет видно по следующим работам группы.</p>
+<p>Пока же итог простой и важный: область, которую «<strong>десятилетиями считали хорошо изученной</strong>», по-прежнему умеет удивлять. И удивляет её не новый кубит и не новая машина, а математика из сотового телефона, которой нашлось место в самом сердце квантового компьютера.</p>
+<p>Если подытожить, никакой новой квантовой машины не появилось: улучшили способ борьбы с ошибками, а значит, тот же результат можно получить меньшими силами. Для отрасли это шаг к моменту, когда квантовые вычисления перестанут быть лабораторной демонстрацией и начнут решать задачи, недоступные обычным компьютерам.</p>
+<h3>А мне-то что: квантовые ошибки и шифрование</h3>
+<p>Сегодня — ничего не меняется: квантовый компьютер в кармане не появится ни в этом году, ни в следующем, а все громкие проценты ускорения пока живут в презентациях. Но у этой темы есть личная сторона. Машина, которая научится считать полезные задачи, ударит прежде всего по шифрованию: часть криптографии, на которой держатся банковские приложения, мессенджеры и сайты, окажется под угрозой. И потому рядом с коррекцией ошибок развивают постквантовую криптографию (PQC) — заранее, за годы до того, как такой компьютер появится. Улучшение декодера — это маленький, но честный шаг к тому дню; и знать о нём стоит хотя бы для того, чтобы понимать, насколько близко этот день на самом деле.</p>
+<h3>Для тех, кто пишет код: декодер ошибок как обработчик</h3>
+<p>Если вы работали с ECC в оперативной памяти или с сетевой избыточностью, весь этот сюжет покажется знакомым: синдром это метрика, декодер это обработчик, исправление это запись в состояние. Квантовая специфика добавляет три ограничения. Состояние нельзя прочитать напрямую, поэтому обратная связь идёт только через косвенные измерения. Декодер обязан укладываться в задержку измерения, иначе исправление приходит к уже разрушенному состоянию. И сама схема кодирования сложнее: код Таннера — это разреженный граф, а не линейный массив, поэтому привычные структуры данных и обходы графа здесь работают иначе. Именно на стыке этих трёх ограничений и появляются задачи, за которые берутся и MIT, и NVIDIA, и IBM.</p>
+<h2 id="sec-slovar">Словарь: кубит, декодер и квантовые ошибки простыми словами</h2>
+<p><strong>Кубит</strong> — квантовая ячейка информации. В отличие от бита, который равен 0 или 1, кубит находится в смеси состояний и потому так легко ошибается.</p>
+<p><strong>Квантовая ошибка</strong> — любой сбой состояния кубита из-за тепла, вибрации, излучения или несовершенства управления. Такие сбои копятся, и расчёт теряет смысл, если их не исправлять.</p>
+<p><strong>Декодер</strong> — классический алгоритм, который по косвенным измерениям с чипа определяет, где произошла ошибка, и предлагает исправление. Работает рядом с квантовой частью, на обычном железе.</p>
+<p><strong>Синдром</strong> — результат косвенного измерения, признак отказа, а не сама ошибка. Прямо заглянуть в кубит нельзя, поэтому систему опрашивают «по касательной» и по набору синдромов восстанавливают картину.</p>
+<p><strong>Кубит на кристалле и его защищённая копия</strong> — на чипе живут одиночные ячейки, каждая со своим шумом и погрешностью управления. Из группы таких ячеек собирают одну надёжную, и она считается уже единицей вычисления. Чем хуже ведёт себя железо, тем больше сырья уходит на одну копию.</p>
+<p><strong>Коды Таннера</strong> — способ разложить одну защищённую копию информации по множеству запутанных кубитов так, чтобы потеря части из них не уничтожила данные. С этим классом кодов и работает SOGRAND.</p>
+<p><strong>«Ловушка» (trapping set)</strong> — устойчивый тупик в графе кода: сколько итераций ни делай, оценка не сходится, и исправление не выдаётся.</p>
+<p><strong>«Мягкий» выход</strong> — не приговор «да или нет», а оценка правдоподобия. Декодер сообщает не только решение, но и насколько он в нём уверен; с этим и связано название SOGRAND.</p>
+<p><strong>Расстояние кода</strong> — мера «запаса прочности» кода: сколько ошибок он гарантированно выдерживает. Чем больше расстояние, тем надёжнее защищённая копия — и тем больше физических ячеек уходит на каждую.</p>
+<p><strong>Порог ошибок</strong> — уровень шума, ниже которого добавление кубитов делает систему только надёжнее, а выше — только хуже. Вся индустрия живёт вокруг того, чтобы держаться ниже этого порога.</p>
+<p><strong>Латентность</strong> — задержка между измерением синдрома и выданным исправлением. Если она больше времени жизни состояния кубита, расчёт разваливается, каким бы умным алгоритм ни был.</p>
+<p><strong>Обмен сообщениями (message passing)</strong> — способ, которым классические декодеры передают друг другу вероятности по графу кода. SOGRAND сохраняет эту структуру, поэтому его можно встраивать в существующие схемы декодирования.</p>
+<h2 id="sec-faq">Частые вопросы: квантовые ошибки и декодер</h2>
+<p class="faq-q"><strong>Почему квантовые компьютеры ошибаются чаще обычных?</strong></p>
+<p>Кубит теряет состояние от тепла, вибрации и излучения, поэтому квантовая ошибка возникает постоянно. Обычный бит в памяти так не «плывёт»: его состояние дискретно и устойчивее.</p>
+<p class="faq-q"><strong>Что такое SOGRAND и чем он отличается от прежних декодеров?</strong></p>
+<p>Это декодер квантовых ошибок, который вместо жёсткого приговора ранжирует варианты сбоя по вероятности. Прежние методы выносили решение «битый или целый» и застревали в «ловушках».</p>
+<p class="faq-q"><strong>Результат проверен на реальном железе?</strong></p>
+<p>Нет. Цифры получены в симуляциях, работающего отказоустойчивого квантового компьютера пока не существует. Заявления NVIDIA и Quantinuum — тоже моделирование и собственные тесты.</p>
+<p class="faq-q"><strong>Зачем декодер ошибок выносят на отдельные чипы?</strong></p>
+<p>Потому что он должен успевать быстрее, чем накапливаются квантовые ошибки. Опоздание декодера рушит расчёт, поэтому его проектируют как подсистему с бюджетом задержек.</p>
+<p class="faq-q"><strong>Сколько физических кубитов нужно на один логический?</strong></p>
+<p>На простых кодах сотни, на хороших кодах Таннера тысячи. Чем умнее декодер квантовых ошибок, тем меньше физических кубитов уходит в защиту.</p>
+<h2 id="sec-istochniki">Источники</h2>
+<ul>
+<li><a href="https://news.mit.edu/2026/new-study-improves-error-correction-in-quantum-systems-1201">MIT News: New study improves error correction in quantum systems</a> — релиз от 1 декабря 2026, с которого началась история.</li>
+<li><a href="https://journals.aps.org/pra/abstract/10.1103/hnds-fvry">Physical Review A 114, 052441: Efficient soft-output guessing for enhanced quantum Tanner code decoding</a> — сама работа: цифры и сравнение с BP+OSD.</li>
+<li><a href="https://arxiv.org/abs/1802.07010">arXiv:1802.07010: Capacity-achieving Guessing Random Additive Noise Decoding (GRAND)</a> — родословная метода, из которого вырос SOGRAND.</li>
+<li><a href="https://blogs.nvidia.com/blog/us-quantum-groq-3-lpx-error-correction">NVIDIA Blog: Groq 3 LPX и ускорение квантовой коррекции ошибок</a> — заявления компании о декодировании в реальном времени.</li>
+<li><a href="https://www.quantinuum.com/press-releases/quantinuum-demonstrates-first-fault-tolerant-quantum-computation-enabled-by-real-time-gpu-decoding">Quantinuum: Real-Time GPU Decoding на Helios</a> — пресс-релиз от 2 декабря 2026 года.</li>
+</ul>
+    <div class="article-tags">
+        <span>#квантовые_вычисления</span>
+        <span>#квантовые_ошибки</span>
+        <span>#коррекция_ошибок</span>
+        <span>#декодер_ошибок</span>
+        <span>#кубит</span>
+        <span>#SOGRAND</span>
+        <span>#NVIDIA</span>
+        <span>#Quantinuum</span>
+        <span>#технологии</span>
+    </div>
+
+    </article>
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-novost">Новость: квантовых ошибок меньше в сто раз, а этап «доочистки» исчез</a>
+<a href="#sec-otkuda-metod">Откуда метод: между 5G и квантовым компьютером</a>
+<a href="#sec-kak-rabotaet">Как работает коррекция ошибок — и почему декодер это нерв космического корабля</a>
+<a href="#sec-veroyatnosti">Как декодер квантовых ошибок работает: вероятности вместо «да или нет»</a>
+<a href="#sec-publication">Что публикация в Physical Review A подтвердила про квантовые ошибки</a>
+<a href="#sec-dekoderov-mnogo">Декодеров много: что происходило в этой области до SOGRAND</a>
+<a href="#sec-zhelezo">От алгоритма к железу: декодер квантовых ошибок уходит в чипы</a>
+<a href="#sec-izderzhki">Издержки: почему «чуть умнее декодер» — это миллионы сэкономленных кубитов</a>
+<a href="#sec-chto-znachit">Что это значит для квантового компьютера и что дальше</a>
+<a href="#sec-slovar">Словарь: кубит, декодер и квантовые ошибки простыми словами</a>
+<a href="#sec-faq">Частые вопросы: квантовые ошибки и декодер</a>
+<a href="#sec-istochniki">Источники</a>
+</div>
+</aside>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button><div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-novost">Новость: квантовых ошибок меньше в сто раз, а этап «доочистки» исчез</a>
+<a href="#sec-otkuda-metod">Откуда метод: между 5G и квантовым компьютером</a>
+<a href="#sec-kak-rabotaet">Как работает коррекция ошибок — и почему декодер это нерв космического корабля</a>
+<a href="#sec-veroyatnosti">Как декодер квантовых ошибок работает: вероятности вместо «да или нет»</a>
+<a href="#sec-publication">Что публикация в Physical Review A подтвердила про квантовые ошибки</a>
+<a href="#sec-dekoderov-mnogo">Декодеров много: что происходило в этой области до SOGRAND</a>
+<a href="#sec-zhelezo">От алгоритма к железу: декодер квантовых ошибок уходит в чипы</a>
+<a href="#sec-izderzhki">Издержки: почему «чуть умнее декодер» — это миллионы сэкономленных кубитов</a>
+<a href="#sec-chto-znachit">Что это значит для квантового компьютера и что дальше</a>
+<a href="#sec-slovar">Словарь: кубит, декодер и квантовые ошибки простыми словами</a>
+<a href="#sec-faq">Частые вопросы: квантовые ошибки и декодер</a>
+<a href="#sec-istochniki">Источники</a>
+</div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../../index.html#proekty">Проекты</a>
+            <a href="../../../index.html#stati">Статьи</a>
+            <a href="../../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>

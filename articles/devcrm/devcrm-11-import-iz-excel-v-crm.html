@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Импорт из Excel в CRM на WPF: три ошибки загрузки данных — пустые строки, дубликаты и телефоны. Код на C# с EPPlus, валидация и нормализация, чистый импорт.">
+    <title>DevCrm 11 - Импорт из Excel в CRM на WPF: три ошибки, которые чуть не убили базу — Archeon Zero</title>
+    <meta name="keywords" content="импорт из excel в crm, импорт данных, загрузка данных, excel, crm на wpf, epplus, csharp, база данных crm, нормализация данных, devcrm">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="DevCrm 11 - Импорт из Excel в CRM на WPF: три ошибки, которые чуть не убили базу — Archeon Zero">
+    <meta property="og:description" content="Импорт из Excel в CRM на WPF: три ошибки загрузки данных — пустые строки, дубликаты и телефоны. Код на C# с EPPlus, валидация и нормализация, чистый импорт.">
+    <meta property="og:image" content="img/devcrm-11-01-import-excel-crm-three-mistakes.png">
+    <meta property="article:published_time" content="2026-12-07T00:00:00+03:00">
+    <meta property="article:section" content="Разработка">
+    <meta property="article:tag" content="WPF, C#, MVVM, CRM, SQLite, DevCrm, Импорт из Excel">
+    <link rel="canonical" href="https://archeonzero.ru/articles/devcrm/devcrm-11-import-iz-excel-v-crm.html">
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и цикл DevCrm">
+        <h3>Разделы сайта</h3>
+        <a href="../../index.html">Главная</a>
+        <a href="../../index.html#proekty">Проекты</a>
+        <a href="../../index.html#stati">Статьи</a>
+        <a href="../../index.html#ploshadki">Площадки</a>
+        <a href="../../index.html#kontakty">Контакты</a>
+        <h3>Цикл DevCrm</h3>
+        <a href="devcrm-00-razrabotka-crm-na-wpf.html"><strong>00</strong> Как делали CRM на WPF: от идеи до прототипа</a>
+        <a href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html"><strong>01</strong> Почему не редактируются контакты?</a>
+        <a href="devcrm-02-arhitektura-sloev-crm-na-wpf.html"><strong>02</strong> Архитектура, слои и первые модели</a>
+        <a href="devcrm-03-korzina-myagkoe-udalenie-crm.html"><strong>03</strong> Корзина и мягкое удаление</a>
+        <a href="devcrm-04-polzovateli-i-roli.html"><strong>04</strong> Пользователи и роли</a>
+        <a href="devcrm-05-kandovenko.html"><strong>05</strong> «Кандовенько выглядит»</a>
+        <a href="https://teletype.in/@archeonzero/7OhnHwkPCkF" target="_blank"><strong>06</strong> «Верхняя панель ушла к себе!»</a>
+        <a href="https://teletype.in/@archeonzero/HAHIemNcfxP" target="_blank"><strong>07</strong> Чат в CRM: нужен ли он</a>
+        <a href="https://teletype.in/@archeonzero/J7P7gLMcQQA" target="_blank"><strong>08</strong> MainViewModel 1300+ строк</a>
+        <a href="https://teletype.in/@archeonzero/2279Vq-rrWZ" target="_blank"><strong>09</strong> Единая система стилей WPF</a>
+        <a href="https://teletype.in/@archeonzero/2fcmL1RhnBR" target="_blank"><strong>10</strong> Как поставить точку</a>
+        <a class="sb-active" href="devcrm-11-import-iz-excel-v-crm.html"><strong>11</strong> Три ошибки при импорте из Excel</a>
+</aside>
+        <article class="article">
+    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 11</div>
+    <h1>DevCrm 11 - Импорт из Excel в CRM на WPF: три ошибки, которые чуть не убили базу</h1>
+    <p>Сказать «открыл книгу Excel и сохранил» — всё равно что сказать «переплыл реку, промочив только носки». На деле сначала тонешь. База данных импортируется в Excel в CRM системе; импорт из базы данных CRM в Excel формате и выглядел как моя программа импорта данных: я был уверен, что загрузка контактов из эксель — <strong>фича на пять минут</strong>, а в итоге трижды стоял по колено в мусоре, который сам же и запустил в хранилище CRM. Причём импорт контактов казался самой безобидной частью проекта. Вплоть до того вечера, когда он чуть не утопил всё остальное: цепочка ошибок тянется от формата ячейки до итогового отчёта менеджеру, и на каждом звене теряется доверие — сначала к цифрам, потом и к самой программе.</p>
+    <figure>
+        <img src="img/devcrm-11-01-import-excel-crm-three-mistakes.png" alt="Импорт из Excel в базу данных CRM: три ошибки при загрузке, которые чуть не убили базу.">
+        <figcaption>Три ошибки, которые чуть не убили базу.</figcaption>
+    </figure>
+    <p>Вы ведь тоже скидывали когда-нибудь «аккуратненькую табличку» в систему и надеялись, что всё само сложится? Может, из эксель-файла с контактами, может, из CSV: суть не меняется. Тогда эта история про вас. Я покажу, где именно тихо ломаются данные при импорте, прежде чем они осядут в базе данных CRM.</p>
+    <p>Это не гайд «как сделать программу импорта правильно с первого раза». Это разбор трёх провалов, каждый из которых я сначала не заметил: первая ошибка была очевидной, вторая похуже, а третью я нашёл случайно, уже после того как порадовался, что всё работает. Импорт из excel в CRM на WPF сводится не к чтению ячеек, а к тому, чтобы загрузка данных из excel в црм-систему не развалилась прямо на ходу.</p>
+    <h2 id="sec-ошибка-первая-я-доверял-данным-из-excel-файла">Ошибка первая: я доверял данным из Excel-файла при импорте</h2>
+    <p>Менеджер скинул Excel-документ для импорта: файл Excel должен был попасть в базу данных CRM, но путь оказался не таким прямым. Двести строк, всё красиво, колонки подписаны. Я накидал сервис на EPPlus: код метода открывает книгу, цикл проходит по строкам листа, из ячеек собираются объекты клиентов, EF-контекст складывает их в БД CRM. Код программы на C# вышел на редкость простой — откроем книгу, возьмём первый лист, пройдём построчно и по ходу соберём сущности:</p>
+    <pre>using var package = new ExcelPackage(new FileInfo(filePath));
+var sheet = package.Workbook.Worksheets[0];
+for (int row = 2; row &lt;= sheet.Dimension.End.Row; row++)
+{
+    var client = new Client
+    {
+        Name = sheet.Cells[row, 1].Text.Trim(),
+        Phone = sheet.Cells[row, 2].Text.Trim(),
+        Email = sheet.Cells[row, 3].Text.Trim(),
+        Company = sheet.Cells[row, 4].Text.Trim(),
+        Status = "Lead"
+    };
+    _context.Clients.Add(client);
+}
+_context.SaveChanges();</pre>
+    <p>Запустил. Импортировал. Открыл таблицу клиентов в CRM.</p>
+    <p><strong>Триста записей.</strong> При том что в файле было двести. Откуда сто лишних?</p>
+    <p>Выяснилось, что в Excel были «хвосты»: пустые строки, которые казались пустыми, но на самом деле содержали пробелы или невидимые символы — например, символ табуляции, неразрывный пробел или закрывающие кавычки, оставшиеся после копирования из другого приложения. Свойство <code>sheet.Dimension.End.Row</code> считало их за реальные данные. И код импорта молча плодил клиентов без имени, без телефона, без всего. Фантомы болтались в хранилище CRM, <em>как призраки в пустом офисе</em>, а компилятор и рантайм считали их вполне легитимными записями: типы-то у записей совпадают, исключений нет. Ключевой момент: <strong>видимость целостности обманчива</strong> — база выглядит наполненной, а внутри пустота, и цена такой иллюзии растёт с каждым отчётом, который потом строится по мусорным строкам.</p>
+    <figure>
+        <img src="img/devcrm-11-02-import-excel-crm-phantom-records.png" alt="Фантомные записи в базе данных CRM из пустых строк Excel при импорте.">
+        <figcaption>Фантомы в базе: записи без имени, без телефона, без всего.</figcaption>
+    </figure>
+    <p>Здесь и вскрылась разница между «прочитать данные эксель» и «принять файл Excel в базе данных». Чтение эксель сводится к тому, чтобы вытащить значения из ячеек. А импорт контактов включает ещё и решение, что с этими значениями делать: пустую строку пропустить, кривые данные телефона нормализовать, дубль не плодить. Первое без второго работает ровно до первого реального файла. Импорт без фильтров — это копипаст, и система получает мусор с ботами и спам-дублями, только дороже.</p>
+    <p>Починил единственной проверкой:</p>
+    <pre>if (string.IsNullOrWhiteSpace(sheet.Cells[row, 1].Text))
+    continue;</pre>
+    <p>Две строчки кода импорта. Но до них я уже дважды импортировал мусор и чистил базу CRM руками, как рефакторят легаси без юнит-тестов и тестирования. <strong>Урок импорта: никогда не доверяй данным из Excel-файла.</strong> Никогда. И второй, про парашют: перед загрузкой в живое хранилище делай архивную копию — полный дамп текущих карточек, чтобы любая непредвиденная ситуация оставила след, из которого легко отмотаться. Я теперь собираю эту копию автоматически, до первого чтения, и кладу её в отдельную папку с отметкой даты. Валидация перед загрузкой в хранилище — это не опция, а обязательный этап пайплайна: без неё источник превращается в источник новых ошибок, и процесс загрузки теряет всякий контроль.</p>
+    <h2 id="sec-ошибка-вторая-дубликаты-при-импорте-я-их-не-пр">Ошибка вторая: дубликаты при импорте — я их не проверял</h2>
+    <p>После того как починил пустые ячейки, я расслабился. Импорт работал, приложение CRM наполнялось — казалось, фича готова, все довольны. Пока какой-то менеджер не загрузил тот же Excel-файл в базу данных дважды.</p>
+    <p>В базе данных стало <strong>шестьсот записей. Из них четыреста — дубли.</strong> Иван Иванов теперь жил в CRM трижды. И каждый раз, когда кто-то его искал, он видел три строчки и не понимал, какая из них настоящая.</p>
+    <p>Типичная ситуация для любого WPF-приложения с базой данных клиентов: записи плодятся, и никто не знает, какая актуальная. Дубликаты при импорте вылезают не сразу: они копятся месяцами, пока кто-то не заметит, что менеджеры завели заметки в блокноте, потому что «в системе всё равно непонятно».</p>
+    <figure>
+        <img src="img/devcrm-11-03-import-excel-crm-triple-ivanov.png" alt="Дубликаты в базе данных CRM: три одинаковые карточки клиента после повторного импорта из Excel.">
+        <figcaption>Один и тот же Иван Иванов живёт в базе трижды.</figcaption>
+    </figure>
+    <p>Добавил проверку перед сохранением:</p>
+    <pre>var existing = _context.Clients
+    .FirstOrDefault(c =&gt; c.Phone == client.Phone || c.Email == client.Email);
+
+if (existing != null)
+    continue; // или обновляем — зависит от бизнес-логики</pre>
+    <p>Логика прозрачная: LINQ-метод <code>FirstOrDefault</code> ищет в коллекции клиента с тем же телефоном или почтой. Суррогат уникального индекса, который в другом проекте построил бы SQL-скрипт или миграция, но для настольной CRM на WPF, работающей поверх базы данных с Entity Framework (фреймворк, который сам ходит в хранилище) его хватает за глаза. Теперь дубли не проходят. Обработка дубликатов при импорте — это то, о чём нужно думать до первого запуска программы импорта в CRM, а не после третьей чистки базы. Вопрос тут не столько технический, сколько организационный: если у людей нет единого правила «какую запись считать основной», система быстро деградирует в набор противоречивых карточек. Самый безопасный сценарий: пропускать повтор, а потом показывать отчёт о пропущенных записях, чтобы менеджер сам разобрался, что не так.</p>
+    <h2 id="sec-ошибка-третья-я-не-нормализовал-телефоны-при-и">Ошибка третья: я не нормализовал телефоны при импорте</h2>
+    <p>Эта ошибка импорта была самой подлой. Классический баг: не падает, не ругается, просто тихо живёт в базе, как <strong>мина замедленного действия</strong>. Проявись она после релиза, рвануло бы уже у менеджеров.</p>
+    <p>Первый менеджер внёс телефон как «+7 900 123 45 67». Второй загрузил того же клиента из Excel, где телефон был записан как «8-900-123-45-67». Проверка дубликатов при импорте не сработала: строки разные, а сравнение шло в лоб, по точному совпадению. И в базе данных снова два Иванова.</p>
+    <p>Проблема в том, что люди записывают телефоны как попало. С плюсом, без плюса, с пробелами, с дефисами, через скобки. Глазами клиента это тот же самый номер. Для базы данных CRM это пять разных строк.</p>
+    <p>Именно из-за таких мелочей импорт контактов перестаёт быть «просто загрузкой»: ты думаешь, что переносишь данные, а на самом деле решаешь за менеджеров, как выглядит корректная запись в CRM. Если этого не сделать заранее, та же проверка дублей будет раз за разом пропускать того же человека, просто потому, что номера хранятся в разных форматах.</p>
+    <p>Решение — нормализация данных перед сохранением:</p>
+    <pre>private string NormalizePhone(string phone)
+{
+    var digits = new string(phone.Where(char.IsDigit).ToArray());
+    if (digits.StartsWith("8") &amp;&amp; digits.Length == 11)
+        digits = "7" + digits.Substring(1);
+    return "+" + digits;
+}</pre>
+    <p>Теперь все телефоны в базе данных лежат в едином формате <strong>+79001234567</strong>. Внутри метода всё скромно, но важно понять механику: сначала из входящей строки вычленяются только десятичные разряды, отбрасывая плюсы, скобки и дефисы; затем собранный массив цифр снова склеивается в одну последовательность; наконец, если первой идёт восьмёрка и длина совпадает с федеральным форматом, ведущий разряд заменяется семёркой. Поиск работает, дубликаты ловятся, дедупликация встроена, защита от копий и спам-записей работает; код программы импорта данных больше не плодит двойников. Нормализация — та самая невидимая работа в разработке CRM, о которой вспоминаешь, только когда её не сделали: пропусти хоть один формат, и через месяц телефонная книга превращается в винегрет из плюсов, скобок и тире, где человек живёт под пятью «разными» номерами. Это не эстетика, а механика поиска: пока номера не приведены к общему знаменателю, каждый запрос ложится на запись наугад, и менеджер получает не ответ, а лотерею.</p>
+    <figure>
+        <img src="img/devcrm-11-04-import-excel-crm-phone-normalization.png" alt="Нормализация телефонов при импорте из Excel: разные форматы номеров сводятся к единому в базе CRM.">
+        <figcaption>Нормализация: пять форматов входят, один выходит.</figcaption>
+    </figure>
+    <h2 id="sec-как-теперь-выглядит-программа-импорта-в-моей-c">Как теперь выглядит программа импорта в моей CRM</h2>
+    <p>Три ошибки стоили мне трёх вечеров чистки и дедупликации, но зато вкрутили в голову главное: <strong>загрузку нельзя пускать на самотёк</strong>. Теперь у загрузки данных в базу данных CRM есть распорядок: до, во время и после — и каждый этап держит свою связку ключей импорта.</p>
+    <p>До старта Excel-файл проходит короткий чек-лист валидации данных:</p>
+    <p>– пустые ячейки и пробелы отсекаются на входе;</p>
+    <p>– дубликаты проверяются по телефону и почте ещё до записи в базу CRM;</p>
+    <p>– телефоны складываются в формат +7XXXXXXXXXX, почта опускается в нижний регистр, а персональные поля можно и зашифровать, иначе <code>Ivan@Mail.Ru</code> и <code>ivan@mail.ru</code> будут считаться двумя разными людьми;</p>
+    <p>– свежий бэкап под рукой: страховка, если что-то пойдёт не так;</p>
+    <p>– кодировка задана в конфиге, а не угадывается: UTF-8 или windows-1251, никаких сюрпризов на середине файла;</p>
+    <p>– тяжёлые файлы сразу помечены как «грузить порциями».</p>
+    <p>Во время загрузки данных в хранилище я не пытаюсь проглотить десять тысяч строк разом. Читаю порциями по пятьсот: прочитал порцию — обновил прогресс-бар в интерфейсе, и дизайн окна не замер. Весь импорт данных сидит внутри транзакции: если на середине вылетит исключение, стек-трейс покажет, где споткнулся код импорта, а откатывается всё целиком, а не оставляется половина клиентов в базе данных приложения CRM и вторая половина в никуда. Без такой целостности любая мелочь на середине файла превращалась бы в ручное разгребание и потерю времени, поэтому транзакция здесь не роскошь, а фундамент: она гарантирует, что либо коммит состоялся целиком, либо откат вернул всё к прежнему состоянию, и ни одна строка не повисла в промежуточном виде. Сам перенос записей из таблицы Excel уехал в асинхронную задачу, чтобы окно не замерзало и не выглядело повисшим. WPF как фреймворк на биндингах очень любит, когда тяжёлая работа уходит с UI-потока, и отвечает мгновенной перерисовкой без фризов.</p>
+    <p>После загрузки менеджер видит итог работы, а не тишину: сколько клиентов добавилось в базу данных, сколько улетело в отсев как дубли, у скольких не хватило телефона. Всё, что не прошло проверки, падает в лог с номером строки и конкретной причиной отказа: где-то пустое имя, где-то невалидная почта, где-то дубль по номеру; из этого журнала собирается сводка, которую менеджер видит до того, как решить, что делать дальше. Раньше после каждого импорта в базе CRM начиналась лотерея: кто добавился, а кто нет. Теперь вся картина на экране, и вопрос, куда делась половина клиентов, исчез сам собой. Спокойный, предсказуемый импорт данных из базы — это уже не код приложения, а доверие: менеджер доверяет приложению, которое готово встретить файл Excel, потому что она каждый раз объясняет, что сделала.</p>
+    <p>С тех пор ручных чисток базы данных после импорта данных не было. Пожалуй, это лучшая метрика того, что загрузка в базу данных сделана по-человечески.</p>
+    <h2 id="sec-что-я-понял-про-программу-импорта-в-итоге">Что я понял про программу импорта в итоге</h2>
+    <p>Импорт из базы данных CRM в Excel формате — не «спарсил и записал»: база данных импортируется в программу, а не в пустоту; загрузка данных из ексель превращается в загрузку данных из Excel в базу. По-честному, тут ловушка: либо ты чистишь данные до того, как они попали в базу, либо потом неделю разгребаешь последствия импорта. <strong>Третьего не дано:</strong> инфу из чужой таблицы чистыми не бывают, им всегда нужно пройти через фильтры и нормализацию данных, прежде чем они осядут в базе данных.</p>
+    <p>Если смотреть по-простому, загрузка данных из excel в программу импорта данных — это рутинная операция: никакого хостинга, домена и админа-сайта: всё крутится на машине пользователя, а не на фронтенде веб-портала, но именно здесь чаще всего прячутся те самые ошибки импорта, которые потом вылезают на продакшене. Импорт из excel, который я сначала считал скучной мелочью, оказался в числе самых важных функций и фич в моей десктопной срм-ке: от того, насколько аккуратно написана программа импорта, зависит, будет ли база данных CRM чистой через полгода. Поэтому теперь я всегда перепроверяю, что происходит на каждом этапе, прежде чем запускать загрузку данных на реальных Excel-файлах от менеджеров. Та же загрузка из excel может быть сверхпростой, пока в таблице аккуратные строки, и превратиться в помойку, как только там появляется лишний пробел.</p>
+    <p>EPPlus справляется с чтением отлично: утилита ставится из NuGet без танцев, API прозрачный, .NET-программирование тут без сюрпризов, большие книги Excel не рвёт. Но чтение — это только начало. Настоящая работа с данными в CRM на WPF начинается там, где ты решаешь, что делать после импорта с кривыми телефонами, пустыми строками и повторяющимися записями.</p>
+    <p>Отдельно про CSV. То же самое, что с Excel, но без красивой обёртки: импорт данных csv и загрузка из csv не прощают даже пустой строки. Формат вроде простой, но дьявол в деталях: какой символ разграничивает колонки, как экранируются кавычки, может ли поле содержать свой перенос строки, и в какой кодировке закодирован весь файл — каждый из этих пунктов при небрежности превращает аккуратный источник в хаос. Как-то раз я положил импорт csv и загрузку из csv из-за того, что файл Excel был в windows-1251, а я читал его как UTF-8: код парсера добросовестно раскодировал каждый байт по своей таблице, и на выходе получалась каша вместо осмысленного текста — без единой ошибки: просто строки на глазах превращались в набор знаков, нечитаемых и бесполезных для дальнейшей обработки. Валидация и нормализация данных спасают и здесь: неважно, какие у файлов расширения — <code>.xlsx</code> или <code>.csv</code> — после разбора строки превращаются в один и тот же промежуточный вид, и дальше обе ветки идут одним маршрутом: сначала общая проверка, затем чистка и приведение к канону, и только потом попадание в репозиторий карточек.</p>
+    <p>Сейчас программа импорта в моей CRM работает так: нажал кнопку, выбрал файл, загрузка Excel-файла занимает пару секунд, клиенты уже в базе данных. Чистые, без дублей, с нормальными телефонами. Но за этой видимой простотой стоят три ошибки, каждая обернулась вечером ручной уборки записей. А в сумме они едва не похоронили всю базу, если бы я не заметил вовремя.</p>
+    <figure>
+        <img src="img/devcrm-11-05-import-excel-crm-clean-database.png" alt="Чистая база данных CRM после импорта из Excel: без дублей, с нормализованными телефонами.">
+        <figcaption>Чистые, без дублей, с нормальными телефонами. Так и должно быть.</figcaption>
+    </figure>
+    <p>И ещё один момент, который я вынес из этой истории: инструмент импортирования не заканчивается одной процедурой. Есть <strong>бэкап</strong> — страховочная копия, чтобы всегда был путь возврата. Есть <strong>восстановление</strong> — способ отката, если свежая порция пошла не так. Есть <strong>парсинг</strong> — разбор исходника на атомы. Есть <strong>миграция</strong>, когда клиенты переезжают между хранилищами, и ETL-конвейер, где выгрузка, очистка и перекладка идут по этапам. Не обязательно тащить всю ETL-терминологию в маленькую десктопную утилиту, но сами принципы — страховку, ретраи, идемпотентность повторов — я теперь держу в голове. Каждая из этих операций — отдельный рычаг надёжности, и вместе они превращают сырьё из внешнего файла в осмысленную запись в справочнике клиентов.</p>
+    <h2 id="sec-кому-пригодится-этот-разбор-импорта">Кому пригодится этот разбор импорта</h2>
+    <div class="kinds">
+        <strong>Если вы:</strong>
+        <ul>
+        <li>добавляете импорт из Excel в своё WPF-приложение импорта или CRM на .NET и хотите избежать тех же трёх провалов, что были у меня;</li>
+        <li>уже столкнулись с дублями и мусором в базе после импорта;</li>
+        <li>ищете пример кода программы импорта данных на C# с EPPlus, с нормализацией данных и валидацией.</li>
+        </ul>
+    </div></p>
+    <div class="kinds">
+        <strong>А вот не подойдёт, если вы:</strong>
+        <ul>
+        <li>работаете с готовыми библиотеками импорта, которые делают валидацию за вас, вам, возможно, повезло больше;</li>
+        <li>импортируете позиции из единственного источника в постоянном формате, ваши проблемы будут проще.</li>
+        </ul>
+    </div></p>
+    <p>Если посмотреть на десктопный импорт шире, он быстро обрастает инфраструктурой. На старте тебе кажется, что речь только про чтение книги. А дальше всплывают байтовые кодировки, пробелы, invisible-символы, дефисные и скобочные номера, большие порции, долгие транзакции и баррикады из проверок. Самый скучный, но самый ценный вывод: <strong>солидный результат рождается из рутины</strong>. Спектр технологий вокруг одной кнопки «Загрузить» шире, чем представляешь до первого продакшена, и в этом спектре термины вроде CDC, репликации или дедупликации перестают быть страшными, когда за ними стоит конкретная строчка в логе.</p>
+    <h2 id="sec-частые-вопросы-про-импорт-из-excel">Частые вопросы про импорт из Excel</h2>
+    <p class="faq-q"><strong>Почему EPPlus, а не ClosedXML или Magicodes.IE?</strong></p>
+    <p>EPPlus быстрее с большими книгами Excel и имеет простой API для чтения ячеек: импорт данных получается в пару строк кода импорта, а настройки сидят в конфиге. ClosedXML тоже хорош, но для задачи считать строки и создать объекты EPPlus удобнее. Magicodes.IE мощнее, но требует больше настройки.</p>
+    <p class="faq-q"><strong>Что делать, если в таблице 10 000 строк?</strong></p>
+    <p>Гнать загрузку данных из excel в базу данных CRM кусками, показывать ход процесса в интерфейсе, а сохранение устроить так, чтобы сбой в середине не оставлял в системе недозагруженный хвост.</p>
+    <p class="faq-q"><strong>Как выбрать стратегию для дубликатов?</strong></p>
+    <p>Три варианта: молча отбрасывать повтор, обновлять существующую карточку (если в таблице инфо свежее), спрашивать пользователя. Для CRM чаще всего выбирают первый и прикладывают к загрузке сводку по отсеву: менеджер видит, какие строки в приложении из базы данных не прошли, и решает, что с ними делать.</p>
+    <p class="faq-q"><strong>А как насчёт csv — есть разница?</strong></p>
+    <p>Механика программы импорта та же: парсинг строк и полей, прогнать через те же проверки. Отличия спрятаны в устройстве файла: чем отделены значения, как экранируются поля, какая кодировка едет внутри. Если валидация данных и нормализация уже написаны для <code>.xlsx</code>, для <code>.csv</code> код программы импорта данных переиспользуется как есть.</p>
+    <p class="faq-q"><strong>Обязательно ли приводить номера к единому виду?</strong></p>
+    <p>Если поиск по номеру — главная функция вашей CRM, то да: без единого вида импорт начнёт узнавать человека по привычной записи и не узнавать по любой другой. Это в числе самых частых болячек в базах данных CRM.</p>
+    <p class="faq-q"><strong>Импорт из Excel — а email тоже проверять?</strong></p>
+    <p>Минимально — да: поле не пустое, внутри есть @ и точка после него. А вот жёсткую валидацию по регулярным выражениям я бы не советовал: она отсеет редкие, но настоящие адреса, и виноватым окажется код приложения импорта, хотя данные файла были нормальные.</p>
+    <p class="faq-q"><strong>А если клиенты вводятся руками, а не из файла?</strong></p>
+    <p>Ничего не меняется. Проверка дублей и приведение к единому формату должны жить в общей точке входа: и при импорте, и при ручном добавлении клиента. Иначе менеджеры за месяц соберут тот же винегрет уже внутри CRM, без всякого файла.</p>
+    <p>А потом я посмотрел на то, что получилось, и подумал: раз уж данные внутрь загружаются нормально и программа импорта больше не пугает, может, и наружу их как-то красиво выгрузить из CRM? Но это уже совсем другая история.</p>
+    <hr class="article-hr">
+
+    <hr class="article-hr">
+
+    <div class="article-tags">
+        <span>#Импорт</span>
+        <span>#Excel</span>
+        <span>#CRM</span>
+        <span>#WPF</span>
+        <span>#Загрузка</span>
+        <span>#БазаДанных</span>
+        <span>#EPPlus</span>
+        <span>#CSV</span>
+        <span>#Нормализация</span>
+        <span>#DevCrm</span>
+    </div>
+
+    <nav class="article-nav" aria-label="Навигация по циклу">
+        <a class="article-nav-link article-nav-prev" href="https://teletype.in/@archeonzero/2fcmL1RhnBR" target="_blank" rel="noopener">
+            <span class="article-nav-arrow">←</span>
+            <span class="article-nav-label"><span class="article-nav-title">10 · Как поставить точку в разработке</span></span>
+        </a>
+    </nav>
+</article>
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-ошибка-первая-я-доверял-данным-из-excel-файла">Ошибка первая: я доверял данным из Excel-файла при импорте</a>
+        <a href="#sec-ошибка-вторая-дубликаты-при-импорте-я-их-не-пр">Ошибка вторая: дубликаты при импорте — я их не проверял</a>
+        <a href="#sec-ошибка-третья-я-не-нормализовал-телефоны-при-и">Ошибка третья: я не нормализовал телефоны при импорте</a>
+        <a href="#sec-как-теперь-выглядит-программа-импорта-в-моей-c">Как теперь выглядит программа импорта в моей CRM</a>
+        <a href="#sec-что-я-понял-про-программу-импорта-в-итоге">Что я понял про программу импорта в итоге</a>
+        <a href="#sec-кому-пригодится-этот-разбор-импорта">Кому пригодится этот разбор импорта</a>
+        <a href="#sec-частые-вопросы-про-импорт-из-excel">Частые вопросы про импорт из Excel</a>
+    </div>
+</aside>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+<div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-ошибка-первая-я-доверял-данным-из-excel-файла">Ошибка первая: я доверял данным из Excel-файла при импорте</a>
+        <a href="#sec-ошибка-вторая-дубликаты-при-импорте-я-их-не-пр">Ошибка вторая: дубликаты при импорте — я их не проверял</a>
+        <a href="#sec-ошибка-третья-я-не-нормализовал-телефоны-при-и">Ошибка третья: я не нормализовал телефоны при импорте</a>
+        <a href="#sec-как-теперь-выглядит-программа-импорта-в-моей-c">Как теперь выглядит программа импорта в моей CRM</a>
+        <a href="#sec-что-я-понял-про-программу-импорта-в-итоге">Что я понял про программу импорта в итоге</a>
+        <a href="#sec-кому-пригодится-этот-разбор-импорта">Кому пригодится этот разбор импорта</a>
+        <a href="#sec-частые-вопросы-про-импорт-из-excel">Частые вопросы про импорт из Excel</a>
+    </div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
