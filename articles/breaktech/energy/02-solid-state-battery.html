@@ -1,0 +1,721 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Твёрдотельный аккумулятор Osprey, Solstice и 450 Вт·ч/кг: что стоит за тремя ноябрьскими анонсами и почему это выход из лаборатории в серию.">
+    <title>Твёрдотельный аккумулятор Osprey, Solstice и 450 Вт·ч/кг: разбор — Archeon Zero</title>
+    <meta name="keywords" content="твёрдотельный аккумулятор, твёрдотельная батарея, плотность энергии, электролит, электромобиль, Osprey, Solstice, QuantumScape, Factorial">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="Твёрдотельный аккумулятор Osprey, Solstice и 450 Вт·ч/кг — Archeon Zero">
+    <meta property="og:description" content="Три ноябрьских анонса твёрдотельных батарей: Osprey, Solstice и 450 Вт·ч/кг. Разбор цифр, конструкции и сроков.">
+    <meta property="og:image" content="img/btnews_02-01_osprey-yachejki-stopka.jpg">
+    <meta property="article:published_time" content="2026-12-17T00:00:00+03:00">
+    <meta property="article:section" content="Технологии">
+    <meta property="article:tag" content="Твёрдотельные батареи, Аккумулятор, Электромобиль, Электролит, Плотность энергии, Osprey, Solstice">
+    <link rel="canonical" href="https://archeonzero.ru/articles/world-tech/02-solid-state-battery.html">
+    <link rel="stylesheet" href="../../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="../../../index.html">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../../index.html">Главная</a>
+            <a class="nav-link" href="../../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и цикл World-tech">
+        <h3>Разделы сайта</h3>
+        <a href="../../../index.html">Главная</a>
+        <a href="../../../index.html#proekty">Проекты</a>
+        <a href="../../../index.html#stati">Статьи</a>
+        <a href="../../../index.html#ploshadki">Площадки</a>
+        <a href="../../../index.html#kontakty">Контакты</a>
+        <h3>Цикл World-tech</h3>
+        <a class="sb-active" href="02-solid-state-battery.html">Твёрдотельный аккумулятор Osprey, Solstice и что значит 450 Вт·ч/кг</a>
+        <a href="../quantum/24-mit-quantum-decoding.html">«Мягкие» подсказки вместо жёстких ответов: квантовые ошибки</a>
+</aside>
+        <article class="article">
+<div class="article-topline">World-tech · Цикл статей о технологиях</div>
+<h1 class="article-h1">Твёрдотельный аккумулятор Osprey, Solstice и что значит 450 Вт·ч/кг</h1>
+<figure>
+  <img src="img/btnews_02-01_osprey-yachejki-stopka.jpg" alt="Твёрдотельный аккумулятор Osprey в разрезе: стопка ячеек, прототип." loading="lazy">
+  <figcaption>Стопка ячеек твёрдотельной батареи Osprey: то, что обещают поставить на конвейер.</figcaption>
+</figure>
+<p><strong>Направление:</strong> Энергия и батареи</p>
+<p>Ещё вчера твёрдотельный аккумулятор для электромобиля звучал как что-то из фантастического романа, мол вот бы найти материал, который проводит ионы не хуже жидкости, да ещё и не горит. А к ноябрю и декабрю 2026-го тон изменился до неузнаваемости: за какие-то три недели у игроков появились открытая платформа, предсерийная линия и уже шестой по счёту договор с автогигантом из мировой десятки.</p>
+<p>Прорыва в химии не произошло, зато есть кое-что поинтереснее: <strong>твёрдотельный аккумулятор с сульфидным раствором переехал из лаборатории в переговорную</strong>, и уже идёт подготовка к производству готовых изделий. Это уже совсем другой уровень и совсем другие вопросы.</p>
+<h2 id="sec-tri-sobytiya-kotorye-sluchilis-odno-za-drugim">Три события, которые случились одно за другим</h2>
+<p>10 ноября — компания Appear Inc из Сан-Франциско объявила о том, что перешла от доказательства технологии твёрдотельных аккумуляторов к выпуску готовой продукции. За плечами у неё полевые испытания на трёх типах транспорта: мотоциклы, электровелосипеды, скутеры, а дальше идут только испытания производственного процесса и предсерийный выпуск ячеек вместе с партнёром-производителем. Сроки обозначены вполне конкретные, и сообщают, что ограниченное коммерческое производство планируется в середине 2027-го, а полноценное производство уже в 2028-м.</p>
+<p>Это значит, что твёрдотельный аккумулятор в предсерийное производство батарей для электромобилей пока запускать не будут, но <strong>уже проверяют не идею, а производственную линию</strong>. А подготовка к серийному производству твёрдотельных генераторов W это уже новый виток и шаг вперед в освоении и развитии технологии, а также ответ на целый ряд вопросов, которых никак не касались научные изыскания. Это и насколько стабилен сам процесс? Каков разброс параметров от экземпляра к экземпляру? Какая доля брака, сколько стоит оснастка? Appear заодно сообщила о новых дистрибьюторах и стратегических партнёрах на нескольких рынках (без подробностей).</p>
+<p>Почему твёрдотельный аккумулятор тестируют на мотоциклах, а не сразу на электромобили ставят? Причина простая: на мотоцикле или скутере масса и безопасность значат больше, чем в автомобиле, а партии меньше — значит, и ошибку на линии ловить проще. Требования к самим элементам при этом ничуть не мягче, а жёстче: повреждение элемента при падении здесь рядовой случай, а не экзотика. Малая мобильность вообще всегда была полигоном для новых аккумуляторов в том числе и твёрдотельных, и элемент питания электромобиля тоже сперва проходит обкатку на технике попроще. Так что релиз Appear звучит так: безопасность, характеристики, технологичность! Всё самое вкусное — для потребителей! Масса определяет разгон и запас хода, коробка с аккумулятором висит низко, падения случаются — поэтому требования жёсткие, а цена ошибки ниже. Получается идеальный полигон.</p>
+<p>Но при таком подходе автомобилистам придётся немного потерпеть, потому что твёрдотельная батарея для электромобиля появится, как минимум, на пару лет позже, чем для двухколёсной техники.</p>
+<figure>
+  <img src="img/btnews_02-02_solstice-yachejka-factorial.jpg" alt="Ячейка Factorial Solstice в руке инженера: сульфидный твёрдотельный аккумулятор." loading="lazy">
+  <figcaption>Ячейка Factorial Solstice: 450 Вт·ч/кг обещаны платформой, а не замерены в серии.</figcaption>
+</figure>
+<p>11 ноября — анонс нового продукта.</p>
+<p>Компания из Сан-Хосе открыла Osprey — открытую твёрдотельную платформу для аккумуляторов электромобиля. Ключевое слово тут — «открытая»: такой аккум QuantumScape продаётся не как готовая с конвейера, а как набор для сборки. Партнёры делают на нём собственные твёрдотельные накопители под свои корпуса и форматы, а производитель продаёт доступ к технологии.</p>
+<p>Разница с прежней линейкой QuantumScape принципиальная, и впервые компания проговорила её так прямо. Составные части QuantumScape QSE устроены как трёхслойный бутерброд: керамический сепаратор, он же разделительная пластина между электродами, обычный высоконикелевый "минус" и жидкий катодный электролит внутри электрода восстановления. По сути, это гибрид литий-ионного аккумулятора с твёрдотельной пластиной. В семейство входит и QSE-5, который отгружается образцами с пилотной линии Eagle в Сан-Хосе. Проще говоря, в ячейке твёрдотельного аккумулятора QuantumScape QSE-5 твёрдой была только пластина, а сам элемент оставался гибридом.</p>
+<p>С анодом история ещё занятнее. QuantumScape вообще не изготавливает литий-металлический анод: модуль собирают без него, и чистый Lithium осаждается прямо на разделительную пластину при первом заряде, на этапе формации. Твёрдотельный аккумулятор сознательно рождается недоделанным и достраивает себя сам в первой же зарядке. Красиво, чего уж там.</p>
+<p>Osprey сохраняет керамический сепаратор и безанодную сборку, но меняет жидкость в отрицательном электроде на твёрдотельный сульфидный электролит — так твёрдотельный аккумулятор становится полностью не текучим, и это главная новость: сульфидный раствор и керамический сепаратор дают высокую плотность энергии. Впрочем, разработчик, годами доказывавший, что сульфиды не годятся в качестве барьера, позиции не сдал: слой внутри "минуса" остаётся прежним, а за дендриты по-прежнему отвечает керамика. Материалы не конкурируют — они делят работу.</p>
+<p>Вместе с платформой QuantumScape выложила технический документ Osprey. В нём четыре набора данных: ресурс твёрдотельного аккумулятора, быстрая зарядка, работа на холоде и проекция плотности энергии ячейки "Оспрей". Каждый набор снят на собственном образце и при своих условиях — и вот это, кстати, важнее самих цифр. Я перечитал документ дважды: там, где условия названы, они названы честно.</p>
+<p>1 декабря — Factorial и шестой партнёр.</p>
+<p>Factorial Energy подписала договор о совместной разработке твёрдотельного аккумулятора с автопроизводителем из мирового топ-10. Соглашение доводит число марок-партнёров до шести из первой десятки, которые вместе представляют около 49 процентов рынка электромобилей США и Европы. В списке уже значились Mercedes-Benz, Stellantis, Hyundai, Kia и PowerCo — батарейное подразделение Volkswagen Group, а имя шестого партнёра компания пока не раскрывает.</p>
+<p>Показательна тут сама динамика, и вот что интересно: за последние месяцы два производителя из топ-10 перевели отношения из меморандумов о взаимопонимании в договоры о совместной разработке. Меморандум подписывают, чтобы обозначить интерес, а договор — чтобы тратить инженерные часы. Генеральный директор Factorial Сыюй Хуан формулирует прямо: Li-ионный аккумулятор довёл отрасль до нынешнего потолка, и автопроизводители ищут следующий шаг по запасу хода, безопасности и характеристикам.</p>
+<p>Предмет договора конкретнее, чем кажется: производитель поставляет ячейки Solstice для твёрдотельных аккумуляторных батарей, а автозавод гоняет свой твёрдотельный аккум по собственным требованиям, стороны вместе решают, как составные части встанут в батарейный пакет, а результаты испытаний возвращаются в доработку. Эта сульфидная платформа Solstice — с потенциальной плотностью энергии до 450 Вт·ч/кг и повышенной термической устойчивостью — рассчитана на масштабируемое производство твёрдотельных аккумуляторов для электромобиля. Помимо неё у компании есть FEST и недавно анонсированная FAERO.</p>
+<p>В активе у Factorial числятся мировой рекорд продолжительности полёта дрона и дорожные испытания Mercedes-Benz с запасом хода более 1200 километров без подзарядки, а ещё первый североамериканский электромобиль на твёрдотельных аккумуляторах, созданный совместно со Stellantis. В релизе отдельно подчёркнуто: требования автопрома самые жёсткие из всех применений. Опыт, полученный под таким давлением, пригодится в робототехнике, гуманоидах и космосе, где лимиты по теплу, массе и объёму стоят ещё острее.</p>
+<h2 id="sec-chto-imenno-izmenilos">Что именно изменилось</h2>
+<p>Три новости — три разные модели выхода на рынок, и я разложил их по полочкам. QuantumScape выбрала модель открытого конструктора: партнёр адаптирует твёрдотельный аккумулятор QuantumScape под свой формат на платформе Osprey. Factorial идёт через договоры с автопроизводителями, где у каждой стороны своя роль: батарейщик отвечает за химию и ячейку, автомобильная сторона — за упаковку и испытания. Appear движется к прилавку напрямую, малыми партиями на собственной линии.</p>
+<p>Для отрасли же важна не столько победа одной модели, сколько исчезновение главного вопроса. Ещё вчера спорили, получится ли вообще твёрдотельный аккумулятор, который выдерживает сотни циклов без нереального сжатия, а сегодня спорят, чья производственная цепочка твёрдотельных аккумуляторных батарей дешевле и чьи сульфидные батареи QuantumScape быстрее встанут в серийный электромобиль — и чем они лучше привычного Lithium-ионного аккумулятора. Это уже принципиально другой разговор, и заканчивается он контрактом, а не статьёй в научном журнале.</p>
+<p>Присмотритесь к языку анонсов — там тоже сдвиг. Из пресс-релизов почти ушли лабораторные рекорды в духе «столько-то циклов в пробирке», а пришли слова «партнёр», «линия», «валидация», «формат». По одному словарю слышно производственника: это лексика цеха, а не лабораторной скамьи.</p>
+<figure>
+  <img src="img/btnews_02-03_proizvodstvo-serijnaya-liniya.jpg" alt="Производство твёрдотельных батарей: призматическая ячейка на линии, контроль качества." loading="lazy">
+  <figcaption>Серийная ячейка на линии: давление, влажность и формат — главные барьеры производства.</figcaption>
+</figure>
+<p>Любопытнее всего тут роль поставщика: раньше батарейная фирма продавала сам аккумулятор — коробку с клеммами и паспортом, а теперь <strong>продаёт лицензию на технологию, платформу или совместную разработку</strong> с доступом к внутренним данным заказчика.</p>
+<p>Схема эта подозрительно напоминает полупроводниковый бизнес: отдельно фабрика, отдельно проект, отдельно лицензия на блок. Автопроизводитель при такой схеме не покупает твёрдотельный блок — он вкладывается в технологию и получает прямое право влиять на её развитие. Батарейщик же делит риск и ускоряет выход на рынок, не строя гигафабрику сам.</p>
+<p>А теперь к деталям:</p>
+<p>Как устроен твёрдотельный аккумулятор Osprey и почему сульфидный катод в нём уживается с керамикой? С какой стати давлению уделили целый абзац в релизе? Откуда взялись 450 Вт·ч/кг и что кроется за этим числом? Каким из заявлений уже веришь, а каким — пока нет? Давайте по порядку.</p>
+<h2 id="sec-anatomiya-kompromissa-ot-zhidkosti-k-kamnyu">Анатомия компромисса: от жидкости к камню</h2>
+<p>Устройство привычного литий-ионного аккумулятора простое: два электрода и среда диссоциации между ними. При заряде ионы лития идут от катода к аноду, при разряде — обратно, а электролит служит средой, по которой они перемещаются. В обычном Li-ионном аккумуляторе эта среда жидкая или гелевая: она хорошо проводит ионы, но остаётся горючим растворителем и чаще всего подводит при повреждении или перегреве. Именно поэтому твёрдотельный аккумулятор имеет принципиально другую конструкцию.</p>
+<p>В твёрдотельном аккуме жидкую среду сменяет сульфидный электролит — слой, который проводит ионы лития. Отсюда два следствия. Первое — плотность W растёт, поскольку такой слой позволяет строить элементы с более ёмким анодом, в том числе с металлическим литием. Второе — надёжность: <strong>твёрдый слой раствора должен сдерживать игольчатые наросты лития</strong>, которые в жидкой среде прорастают сквозь сепаратор и замыкают аккумулятор. Иными словами, тот же материал проводит ионы и служит механическим барьером, так что плотность энерджи и безопасность растут вместе.</p>
+<figure>
+  <img src="img/btnews_02-04_tvyordyj-elektrolit-keramika-razrez.jpg" alt="Твёрдый керамический электролит в разрезе: слои твёрдотельного аккумулятора." loading="lazy">
+  <figcaption>Керамический электролит проводит ионы и сдерживает дендриты — инженерия интерфейсов.</figcaption>
+</figure>
+<p>Дендриты — главный технический враг технологии. При зарядке Lithium оседает неравномерно, и на выступах в сторону катода тянутся тонкие нити, <em>как сорняк через щель в заборе</em>. Если такая нить протыкает разделитель, происходит короткое замыкание, а дальше недалеко до перегрева. Твёрдое тело может этот рост сдержать, зато прилегание твёрдого к твёрдому хуже, чем к жидкости, и его приходится держать давлением.</p>
+<p>Есть и третья, менее заметная проблема — границы. Ион проходит из катода в электролит, из электролита в анод, и на каждой границе сопротивление растёт. Чем лучше материалы подогнаны друг к другу, тем меньше потерь. Поэтому в анонсах появляются слова «католит» и «сепаратор», а не просто «электролит»: это инженерия интерфейсов, где решается большая часть задач.</p>
+<p>И ещё слой сложности, который виден только при циклировании. При заряде литий входит в анод и анод разбухает, при разряде сжимается. В жидкой среде объём меняется свободно, а в твёрдой стопке каждый цикл — механическая нагрузка на контакты. Поэтому производители говорят не только о химии, но и о конструкции твёрдотельного пакета: чем эластичнее упаковка держит стопку, тем меньше деградация. Цифра давления из лабораторной твёрдотельной батареи напрямую переводится в стальные плиты, стяжки и лишние килограммы.</p>
+<h2 id="sec-sulfidy-protiv-keramiki-vybor-oruzhiya">Сульфиды против керамики: выбор оружия</h2>
+<p>Индустрия раскололась на два лагеря, и это видно по каждому анонсу. Сульфидный электролит, на который поставили Factorial и большинство японских компаний, пластичен: по ионной проводимости он среди чемпионов твёрдого мира, а прессуется, как глина. Слабость у них единственная — фобия влаги: вода из воздуха превращает сульфид в сероводород, тот самый газ с запахом тухлых яиц. Поэтому цех сульфидного производства обязан быть сухой комнатой рангом выше пустыни Атакамы, и такая сухость стоит дорого.</p>
+<p>Керамический сепаратор, на котором стоит QuantumScape, — это, попросту говоря, броня: не боится ни воды, ни агрессивной химии и отлично останавливает дендриты. Расплата — хрупкость фарфора и высокие температуры спекания на производстве.</p>
+<p>QuantumScape сыграла хитрый гибрид: в твёрдотельном аккумуляторе Osprey <strong>керамическая пластина держит оборону против дендритов</strong>, а в катоде работает сульфидный электролит, чтобы ионы бежали быстро. Представьте каску из стали поверх кроссовок: пробить трудно, бежать удобно. Вся сложность в стыке, ведь склеить стекло с резиной можно только идеальной подгонкой интерфейсов. Так твёрдотельный аккумулятор Osprey и получает сразу броню и скорость — если стык выдержал.</p>
+<p>Логика QuantumScape читается как технически оформленное обвинение против сульфидов. Когда я впервые читал его, оно показалось мне резким. В документе QuantumScape перечислены четыре причины, по которым сульфидный электролит не годится в качестве барьера: он реагирует с литием, требует высокого давления для контакта с электродами, плохо работает при комнатной температуре и ниже, а при быстром заряде с литиевым анодом не успевает подавлять дендриты.</p>
+<p>QuantumScape называет это фундаментальными свойствами материала, а не инженерными трудностями, которые лечатся настройкой. При этом сульфидный катод QuantumScape в конструкции используется без страха: внутри катода сульфиду положено вести ионы, и с этой задачей он справляется отлично.</p>
+<p>Керамика здесь выполняет ровно две функции: физически разделяет электроды и защищает от дендритов. А безанодная сборка заодно снимает вопрос, как заводить хрупкий литиевый анод внутрь готового модуля, ведь литий рождается на месте при первом заряде.</p>
+<p>Но и за решение есть плата: часть металлического лития, что могла бы работать в аноде, тратится на формирование плёнки, и это ограничивает теоретическую плотность энергии твёрдотельного аккумулятора относительно «полного» литиевого анода. Компромисс, который QuantumScape принимает сознательно.</p>
+<h2 id="sec-davlenie-kotoroe-pereveshivaet-krasivye-cifry">Давление, которое перевешивает красивые цифры</h2>
+<p>Зачем твёрдотельному аккумулятору давление? Затем, что стопка не должна распадаться, а контакт — рваться цикл за циклом. Чем сильнее сжимают элемент, тем тяжелее конструкция: торцевые плиты, стяжки, пружины, которые снижают плотность W. Килограммы металла, которые не запасают ни грамма ДЖоулей, входят в массу батареи и съедают выигрыш по плотности энергии.</p>
+<figure>
+  <img src="img/btnews_02-05_batareya-modul-izometriya.jpg" alt="Изометрия батарейного модуля в разрезе: стопка твёрдотельных ячеек и корпус." loading="lazy">
+  <figcaption>Батарейный модуль электромобиля: давление в стопке ячеек и корпус съедают плотность энергии.</figcaption>
+</figure>
+<p>Масштаб бедствия QuantumScape пересчитала для нас в тонны — вышло наглядно, надо признать. Двадцать атмосфер на элемент площадью 10 на 24,2 сантиметра — это <strong>примерно пять тонн силы: вес трёх легковушек среднего класса</strong>, давящих на единственную пластину. Держать такое по всему пакету — всё равно что <em>возить с собой встроенный стальной пресс</em>. Я пересчитал ещё раз и смирился: да, пять тонн. И заметьте: это ещё по-божески, ведь многие сульфидные ячейки в лабораториях живут при тридцати, а то и при ста атмосферах, то есть при трёх–двенадцати мегапаскалях.</p>
+<p>Для сравнения: в сентябре китайский концерн FAW отчитался о крупноформатных сульфидных аккумуляторах, которые циклируются при пяти мегапаскалях, около пятидесяти атмосфер, — и подавал это как достижение по низкому давлению для литиевых батарей. На этом фоне данные QuantumScape Osprey при атмосферном давлении выглядят не «улучшением параметра», а заявкой на другую конструкцию пакета.</p>
+<p>Читать данные Osprey стоит именно так: если твёрдотельный аккумулятор для электромобиля держит параметры при давлении в 1-ну атмосферу, у конструктора появляется шанс обойтись без силового каркаса. Вниз по цепочке идёт экономия массы, объёма и стоимости. Перенесётся ли результат с лабораторного образца на конвейер, покажет только модуль целиком: серийный образец обычно больше, грязнее и капризнее лабораторной сестры.</p>
+<p>Пара слов про сами циклы, чтобы не обольщаться: тысяча циклов с сохранением 80 процентов ёмкости звучит солидно, но результат зависит от глубины разряда, температуры, тока и того, что считать концом испытания. Сравнивать цифры разных производителей корректно можно только при совпадении методик, тут важен каждый пункт протокола. В случае Osprey условия работы твёрдотельного аккума названы честно и целиком — редкая в отрасли прозрачность, ведь не каждый конкурент публикует протокол полностью.</p>
+<h2 id="sec-chetyre-nabora-dannyh-osprey-chitaem-mezhdu-strok">Четыре набора данных Osprey: читаем между строк</h2>
+<p>Сильнейший результат — ресурс. Двухслойный сульфидный аккумулятор Osprey с катодом 50 на 65 миллиметров прошёл тысячу циклов и сохранил около 80 процентов ёмкости, причём по площади катод совпадает с QSE-5. Меня зацепило, что <strong>условия названы без утайки</strong>: полный заряд и разряд током 1C (ток, при котором вся ёмкость набирается за час), диапазон от нуля до ста процентов, 30 градусов, атмосферное давление. На квадратный сантиметр катода приходится 5,5 миллиампер-часа — уровень серийных автомобильных ячеек.</p>
+<p>Правда, оговорка жирная: <strong>образец маленький</strong>. По оценке Electrek, два слоя такой площади дают примерно 0,3–0,4 ампер-часа против пяти у QSE-5. Мало, конечно, ну а что делать — пока это физика процесса на площади, близкой к коммерческой, и только потом изделие. Но именно этого результата не показывал никто: академические группы добивались работы сульфидного аккумулятора при малом давлении, однако не тысячи полных циклов с сульфидным катодом аккумулятора и анодом из лития.</p>
+<p>Второй результат — быстрая зарядка твёрдотельного аккумулятора: пять минут от 10 до 80 процентов. Условия указаны честно: ток 10C, двухслойная батарея, температура 80 градусов. Подпись QuantumScape под графиком говорит без обиняков: «высокая температура обеспечивает пятиминутный быстрый заряд». Батареи действительно заряжаются быстрее в тепле, и электромобиль прогревает пакет перед быстрой зарядкой на трассе — но 80 градусов выше обычного прогрева, а результата при комнатной температуре QuantumScape не опубликовала. Я ждал именно его, честно скажу.</p>
+<p>Третий набор — работа твёрдотельного аккумулятора на холоде, до минус 20 градусов. Подтверждена на однослойном образце с катодом 21 на 21 миллиметр при медленном разряде C/3: элемент питания разряжается три часа. При минус 20 сохраняется 68 процентов ёмкости от комнатной, то есть около 52 процентов энергии, при нуле — 85 процентов. Аккумулятор-то сульфидный, а такие исторически требовали подогрева, так что результат содержательный, но получен он на крошечном образце и мягком токе. Водитель, который зимой греет салон печкой за счёт батареи, увидит разницу между ёмкостью и энергией на собственном опыте: состояние заряда вроде на месте, а до розетки не дотянуть.</p>
+<p>Четвёртый набор — плотность энергии твёрдотельного аккумулятора Osprey, и здесь честнее всего говорить о проекции: заявленные примерно 1100 ватт-часов на литр остаются расчётом, а не измерением готового изделия.</p>
+<p>Опыт, который подкрепляет эту цифру, поставлен на монетном образце диаметром 11 миллиметров: три атмосферы, сто циклов. Нагрузка на катод твёрдотельного аккумулятора составляет 10 миллиампер-часов на квадратный сантиметр — вдвое выше автомобильной. Ориентир для сравнения: у QuantumScape QSE-5 заявлено 844 ватт-часа на литр и 301 ватт-час на килограмм. Скромнее, но и данные другого класса: лабораторный образец против серийной ячейки.</p>
+<p>Я сложил четыре набора — и вышла картина, которую сама QuantumScape не рисует: <strong>ресурс при атмосферном давлении впечатляет, но изделие мало</strong>; быстрая зарядка эффектна, однако при повышенной температуре; холодный тест скромный и на крошечном образце; плотность энергии — <em>прицел, а не факт</em>.</p>
+<p>Для платформы, открытой буквально на днях, это нормальный уровень: у QuantumScape образцы пока лабораторные, других просто нет. Картина, признаться, честнее большинства пресс-релизов. Ненормальным было бы обратное: если бы все четыре цифры снимались на серийном изделии, речь шла бы уже о готовом продукте. Так что проверка твёрдотельного аккумулятора Osprey в деле ещё впереди.</p>
+<p>Главное же изменение, на мой взгляд, в бизнес-модели. Osprey продаётся как открытая платформа: заказчик берёт сульфидный катод QuantumScape, изготовленный по собственному сухому процессу компании, или приносит свой.</p>
+<p>Компания утверждает, что уже проверяла свою разработку с твёрдыми катодами сразу нескольких автомобильных заказчиков. Ячейки идут с пилотной линии Eagle, и пока это образцы, а не серийные изделия, а состав катодного материала не раскрывается полностью. Схема сотрудничества повторяет ту, что уже работает с PowerCo и Honda: лицензия на разделительную пластину и конструкцию, а не продажа готовой батареи.</p>
+<p>Масштаб тут обозначен цифрами: за третий квартал QuantumScape выставила заказчикам счетов на 9,8 миллиона долларов и анонсировала линию на 100 мегаватт-часов с началом производства QSE-5 в 2028-м.</p>
+<p>Срока для Osprey нет: процесс отработан в лабораторном масштабе, более производительные технологии в разработке, а впереди ещё «значительная работа по технологической инженерии». Автопроизводителям же нужны крупные призматические элементы, плоские и коробчатые, — это больше слоёв и больше площади на слой, а твёрдотельному аккумулятору "Оспрей" до таких размеров ещё расти и расти. Здесь плотность энергии и упирается в формат.</p>
+<h2 id="sec-450-vtchkg-illyuziya-ili-orientir">450 Вт·ч/кг — иллюзия или ориентир?</h2>
+<p>Что означает эта цифра, стоит разложить по шагам. Вт·ч/кг показывает, сколько энергии удаётся упаковать в килограмм батареи, и у массовых Li-ионных образцов сегодня примерно 250–280 Вт·ч/кг. Заявленные 450 Вт·ч/кг — <strong>это прирост плотности энергии твёрдотельного решения порядка 80 процентов</strong>. Не «стало немного лучше», а другой класс: прыжок, а не шаг, тут не поспоришь.</p>
+<figure>
+  <img src="img/btnews_02-06_plotnost-energii-450-vtch-kg.jpg" alt="Сравнение батарей: компактная твёрдотельная против громоздкой литий-ионной." loading="lazy">
+  <figcaption>Плотность энергии 450 Вт·ч/кг — компактная твёрдотельная батарея против привычной литий-ионной.</figcaption>
+</figure>
+<p>Распорядиться таким прыжком можно двумя путями, и они не равноценны. Первый — оставить массу батареи прежней и забрать весь выигрыш запасом хода электромобиля. Второй — сохранить пробег, а сэкономленные килограммы отдать динамике: двигатель, тормоза и подвеска скажут спасибо, да и шинам с их сопротивлением качению станет полегче.</p>
+<p>Инженеру, признаться, интереснее второй путь, и мне он ближе по тем же причинам: меньше масса — ниже расход заряда на километр пробега, значит, батарею можно взять поменьше и снова выиграть. Выстраивается цикл, в котором каждый сэкономленный килограмм работает на запас хода электромобиля. Реальная мощь ячейки в пакете ценнее красивой цифры на килограмм, и об этом часто забывают.</p>
+<p>С формулировкой из анонса нужна аккуратность, я об этом уже предупреждал: Factorial говорит о потенциальной плотности энергии до 450 Вт·ч/кг, но <strong>это верхняя планка платформы, а никак не измеренный показатель серийного аккумулятора</strong>. Запас хода электромобиля более 1200 километров относится к дорожным испытаниям Mercedes-Benz и не является обещанием для любого автомобиля на Solstice. В перепечатках эти цифры иногда сливают в одну характеристику платформы. Натяжка, а повторяют её на удивление охотно.</p>
+<p>Не забывайте и про объём: удельная W на килограмм удобна для сравнений, но в автомобиле место под полом кузова и так расписано между пассажирами, багажником и силовой установкой, так что лёгкий, но объёмный элемент частично съедает выигрыш компоновкой. Показательно: QuantumScape для Osprey оперирует литрами, Factorial для Solstice — килограммами.</p>
+<p>Остаётся плотность энергии на уровне пакета — в релизах про неё говорят реже всего, и напрасно. Между батареей и автомобилем стоят корпус, система охлаждения, силовая электроника, крепления да запас прочности. Пакет обычно теряет от четверти до трети относительно элемента, и чем выше требуемое давление, тем больше "W" теряется на плитах и стяжках. Вот почему этот скучный параметр в итоге значит больше, чем яркие ватт-часы на килограмм: он сокращает потери на пути от ячейки к машине.</p>
+<h2 id="sec-proizvodstvo-gde-lomayutsya-obeshchaniya">Производство: где ломаются обещания</h2>
+<p>Между лабораторным образцом и серийным изделием лежит целая полоса узких мест, и каждое из них бьёт по-своему.</p>
+<p>Начну с толщины слоёв. Тонкий электролит даёт меньшее сопротивление и выше плотность энергии, но на большой площади его труднее вырастить без дефектов, а ровное покрытие катода твёрдым электролитом — отдельная задача: погрешности в микрометры здесь уже брак. Со скоростью нанесения тоже вилка: медленный процесс даёт качество, но не объём, а автопроизводитель платит как раз за объём.</p>
+<p>Не меньше хлопот доставляет влажность: сульфидные аккумуляторы реагируют с водой, поэтому цех требует сухой среды, а оборудование для неё дорого в закупке и прожорливо в эксплуатации. Не легче и с контролем качества: твёрдотельный элемент сложнее просветить, чем жидкостной собрат, а скрытая поломка в слое выстрелит через сотни циклов, когда элемент питания уже стоит в авто у владельца. И ни автосервис, ни диагностика при приёмке ничего не покажут, а серьёзный ремонт выливается в замену модуля целиком.</p>
+<p>Есть ещё нюанс с форматом: большинству автомобильных марок нужны крупные элементы, призматические или цилиндрические, а лаборатория работает с небольшими образцами. Переход к большому формату меняет всё — давление распределяется иначе, тепло отводится хуже, механика пакета усложняется. Вот почему предсерийная линия Appear и договоры Factorial важнее очередного рекорда в пробирке.</p>
+<p>Сухая технология, которую часто сбрасывают со счетов: если катод наносится без растворителя, линия требует другого оборудования и иных рук у персонала, зато исчезает энергоёмкая стадия сушки. Сульфидный катод QuantumScape делается без растворителя, и компания отдельно это подчёркивает — это часть предложения партнёрам. Разница между «умеем в лаборатории» и «умеем на линии без растворителя» примерно такая же, как между рецептом торта и хлебозаводом.</p>
+<p>Завершает список метрология: пока партия измеряется десятками, каждый образец можно проверить индивидуально, а когда счёт идёт на миллионы, контроль идёт выборкой, и нужна уверенность, что процесс не уплывает. Твёрдотельные слои не выдают брак внешними признаками вроде утечки или вздутия — отсюда повышенные требования к входному контролю сырья и стабильности оборудования.</p>
+<h2 id="sec-kto-eshchyo-na-pole-i-kogda-obeshchayut-seriyu">Кто ещё на поле и когда обещают серию</h2>
+<p>Я пересмотрел анонсы 2026-го, и карта конкуренции читается без очков: почти все крупные игроки выбрали сульфидный путь и различаются лишь сроками да глубиной проработки линии. Пусть это звучит скучно, зато честно. По сути, это гонка сульфидных батарей, где победа измеряется годами до конвейера.</p>
+<p>Samsung SDI 30 июля 2026-го официально назвала срок массового выпуска сульфидных полностью твёрдотельных батарей: вторая половина 2027-го, завод в Ульсане. Инвестиционная программа рассчитана на 25 триллионов вон до 2040-го, целевая плотность энергии — свыше 900 ватт-часов на литр. Самый конкретный срок среди мейджоров на сегодня.</p>
+<p>Toyota наметила окно 2027–2028 и потихоньку подтягивает под него материальную базу, а Idemitsu Kosan 29 января 2026-го приняла окончательное инвестиционное решение: строительство большой пилотной установки по сульфидным электролитам уже идёт в комплексе Тиба, примерно 21,3 миллиарда иен, около 142 миллионов долларов. Это эквивалент порядка трёх гигаватт-часов ежегодно и пилотное производство сульфидного электролита в сотни тонн. Пока нет такого завода, разговор о серийных автомобилях остаётся просто разговором.</p>
+<p>BYD обещает малотоннажный выпуск сульфидных элементов в 2027-м, а массовое производство ближе к концу десятилетия. CATL, крупнейший производитель батарей в мире, в июне 2026-го сказала, что настоящая массовая твёрдотельная батарея ещё впереди, примерно в 2030-м, хотя внутри CATL работают и полужидкая линия «конденсированных» батарей, и пилотная линия полностью твёрдотельных элементов.</p>
+<p>А ведь к твёрдотельной батарее Osprey присматриваются игроки еще и из сульфидного лагеря. У QuantumScape позиция тут неожиданно сильна: никто из перечисленных производителей не опубликовывал тысячу циклов на сульфидном аккумуляторе при атмосферном давлении с сульфидным катодом и литиевым анодом.</p>
+<p>Это, собственно, QuantumScape и продаёт — барьер, который остальным не даётся. Вопрос времени: успеет ли кто-то из сульфидного лагеря лицензировать твёрдотельный аккумулятор QuantumScape Osprey раньше, чем собственные планы на 2027–2030 зафиксируют чужие решения. Возьмут в работу — расклад на поле изменится быстро.</p>
+<p>Есть и вторая линия сравнения, полезно помнить: в 2024-м PowerCo подтвердила результаты ранних твёрдотельных аккумуляторов QSE — около 95 процентов ёмкости после тысячи циклов, а у "Оспрей"  та же дистанция даёт около 80. Химия другая, стадия другая, прямое сравнение некорректно, но оно напоминает главное: у каждой платформы свой компромисс между плотностью энергии, ресурсом и давлением, и универсально лучшей среди них нет.</p>
+<h2 id="sec-kto-vyigryvaet-ot-tvyordotelnyh-akkumulyatorov">Кто выигрывает от твёрдотельных аккумуляторов</h2>
+<p>Автопроизводителю такой твёрдотельный аккумулятор для электромобиля даёт больше, чем просто запас хода. Накопитель без горючей жидкости меняет требования к корпусу, креплениям и системе пожаротушения, а это заметная доля стоимости автомобиля. Если элемент и правда безопаснее, инженер получает свободу компоновки: батарею можно ставить туда, куда раньше не пускали нормы. Дальше и сертификат получить проще, и со страховщиками разговаривать спокойнее.</p>
+<figure>
+  <img src="img/btnews_02-07_akkumulyator-bez-zhidkosti.jpg" alt="Твёрдотельный аккумулятор без жидкости в руке инженера: безопасный модуль." loading="lazy">
+  <figcaption>Твёрдотельный аккумулятор без жидкого электролита — лёгкий и безопасный модуль для электромобиля.</figcaption>
+</figure>
+<p>У самих батарейных производителей ставка выше: первый, кто докажет стабильность процесса на тысячах изделий, получает контракты на годы вперёд и право снижать себестоимость масштабом, а опоздавшие останутся поставщиками образцов для презентаций — роль неблагодарная, и денег в ней немного.</p>
+<p>Покупателю электромобиля всё проще и жёстче: пока твёрдотельная батарея для электромобиля дороже жидкостной, она начнёт победное шествие с флагманских моделей, затем среднего класса и лишь потом дойдёт до массовых — серийные экземпляры сначала встанут в автосалоны, а не в гаражи. История с литий-ионными батареями повторяется почти дословно, и ждать мгновенного удешевления не стоит: рынок, по-честному, так не умеет. А вот владельцу бояться, прямо скажем, нечего: плановое техобслуживание электромобиля и так дешевле, ни масла, ни свечей. Вопрос другой — цена самой батареи и то, пойдёт ли дорогой модуль в ремонт. Решит это только серия.</p>
+<p>Четвёртая сторона — соседние ниши, мне они интереснее всего. Испытания автопрома, по словам Factorial, — это самый суровый экзамен для новой химии, а закалка, полученная под таким давлением, дороже всего стоит там, где лимиты по теплу и массе ещё жёстче, объёмы меньше, а цена килограмма выше. Скорее всего, первые коммерческие образцы пропишутся в дроне, скутере или промышленном роботе, а не в массовом седане. Appear с мотоциклами идёт ровно по этой логике.</p>
+<h2 id="sec-riski-o-kotoryh-govoryat-tishe">Риски, о которых говорят тише</h2>
+<p>Первый риск — масштабирование: между «линия работает» и «линия работает с приемлемым браком» лежат месяцы наладки, и именно здесь проекты чаще всего сдвигают сроки. Дата в релизе — план, а не гарантия, я себе это записал. Об этом, увы, часто забывают.</p>
+<p>Другой риск — долговечность в реальной эксплуатации: лабораторный цикл идёт при стабильной температуре и предсказуемом токе, а в автомобиле элемент питания переживает мороз, жару, быструю зарядку на трассе и долгие стоянки — во дворе, в гараже, где придётся. Тысяча циклов при идеальных условиях не отвечает на вопрос, что будет с Джоулями и ёмкостью батареи после зимы в Якутии. Проверять сульфидные аккумуляторы в реальных условиях предстоит долго и осторожно, тут спешить никак нельзя.</p>
+<p>Ещё одна статья расходов — материалы и оборудование: сульфидные электролиты требуют специфического сырья и защитной атмосферы, керамическим пластинам нужна точная обработка. Пока объёмы малы, себестоимость высока, а высокая себестоимость, в свою очередь, ограничивает объёмы. Разорвать круг способна только серия контрактов — и их, к счастью для отрасли, становится больше.</p>
+<p>Не стоит недооценивать и переоценку ожиданий: когда за месяц выходят три новости, читатель складывает их в «технология готова». Готовность у трёх игроков, между тем, разная — <strong>у одного платформа, у другого предсерийная линия, у третьего договор о разработке</strong>, и общее у них только направление движения.</p>
+<p>Отдельная тема — сертификация: твёрдотельный аккумулятор иначе ведёт себя при аварии, а значит, требует других испытаний на безопасность, и не факт, что существующие нормы описывают все сценарии. Каждая новая химия проходит собственный путь согласований, и контрактами его не сократишь.</p>
+<p>Замыкает список зависимость от узкого сырья: сульфидный путь держится на сульфиде лития — если поставки ограничены, ограничен и выпуск. Японский проект Idemitsu создаёт такую базу, но одной пилотной установки на мировой спрос не хватит. Пока цепочка короткая, любая авария на одном заводе аукнется на всех планах отрасли.</p>
+<h2 id="sec-za-chem-sledit">За чем следить</h2>
+<p>Я бы следил прежде всего за объёмами: сколько твёрдотельных батарей реально выйдет из линий в 2027-м и какого формата. Не обойтись и без независимых замеров — цифра в 450 Вт·ч/кг и заявленный рекордный пробег обретут вес лишь после тестов, а не в пресс-релизе. Не менее интересно давление в серийном модуле: от него зависит, сколько весит батарейный пакет электромобиля и какова реальная плотность энергии автомобиля. Последнее — запас Джоулей батареи "Оспрей": пока он показан в расчёте, а не в металле.</p>
+<p>Стоит посматривать и на список партнёров: шесть из десяти крупнейших автопроизводителей уже работают с Factorial, и каждая новая строка в списке означает, что технология прошла очередную проверку на автомобильные требования. Интересна и цена: твёрдотельная батарея станет массовой не тогда, когда покажет красивую цифру, а лишь когда её стоимость на киловатт-час сравняется с жидкостной.</p>
+<p>Любопытнее всего наблюдать, появятся ли у твёрдотельных аккумуляторов Osprey партнёры из сульфидного лагеря. Если да, отрасль получит разделение труда: одни делают барьер, другие химию катода. Если нет, платформа останется витриной, а рынок пойдёт привычным путём собственных разработок. Ответ подскажут лицензионные соглашения, которые обычно объявляют тихо, без фанфаров.</p>
+<h2 id="sec-slovar-tvyordotelnaya-batareya-prostymi-slovami">Словарь: твёрдотельная батарея простыми словами</h2>
+<p>Твёрдотельная батарея — элемент питания, в котором электролит твёрдый, а не жидкий или гелевый. Убирает горючий растворитель и позволяет использовать более ёмкий анод.</p>
+<p>Li-ионный аккумулятор — привычный источник "W" с жидким электролитом, на которой сегодня ездят электромобили и работают сотни заводов.</p>
+<p>Электролит — проводящая прослойка, через которую ионы лития путешествуют от одного электрода к другому.</p>
+<p>Дендриты — шишки и нити металлического лития, что в жидком электролите пробивают разделитель и замыкают элемент.</p>
+<p>Сепаратор — разделитель между анодом и катодом, не пропускающий короткое замыкание.</p>
+<p>Плотность энергии — сколько ватт-часов запасает килограмм батареи; главная цифра в обсуждении твёрдотельных решений.</p>
+<p>Сульфидный электролит — твёрдотельный электролит на основе сульфида лития, с высокой проводимостью, но требовательный к влаге.</p>
+<h2 id="sec-chastye-voprosy-tvyordotelnye-batarei">Частые вопросы: твёрдотельные батареи</h2>
+<p><strong>Почему элемент питания (твёрдотельный аккумулятор) лучше литий-ионной?</strong></p>
+<p>Потому что твёрдотельный электролит внутри аккумуляторной батареи не горит и позволяет использовать более ёмкий Lithium-металлический анод, что даёт выше плотность W и безопасность.</p>
+<p><strong>450 Вт·ч/кг: факт или обещание?</strong></p>
+<p>Пока это цель: Factorial обещает до 450 Вт·ч/кг для платформы, но замеренного результата серийной батареи никто не показал.</p>
+<p><strong>Когда появятся первые твёрдотельные аккумуляторы на электромобилях?</strong></p>
+<p>Предсерийный выпуск обещают в середине 2027-го (Appear), массовый — позже. Toyota называет 2027–2028, CATL — около 2030-го.</p>
+<p><strong>Что такое платформа Osprey?</strong></p>
+<p>Открытая платформа QuantumScape для полностью твёрдотельных батарей, на которой партнёры собирают собственные батареи под свои корпуса.</p>
+<p><strong>Что не так с давлением?</strong></p>
+<p>Чем сильнее сжатие нужно элементу, тем тяжелее пакет и тем заметнее потери плотности энергии. Работа при одной атмосфере у Osprey — претензия на лёгкий модуль.</p>
+<h2 id="sec-istochniki">Источники</h2>
+<ul><li><a href="https://ir.factorialenergy.com/news-releases/news-release-details/factorial-signs-joint-development-agreement-top-10-global">Factorial Energy — пресс-релиз о договоре с автопроизводителем из топ-10 (Solstice)</a>, 01.12.2026.</li><li><a href="https://www.quantumscape.com/osprey-the-open-solid-state-platform">Открытая твёрдотельная платформа Osprey — официальный пресс-релиз</a>, ноябрь 2026.</li><li><a href="https://electrek.co/2026/11/11/quantumscape-osprey-all-solid-state-sulfide-battery">Electrek — QuantumScape unveils Osprey all-solid-state cell</a>, ноябрь 2026.</li><li><a href="https://theevreport.com/quantumscape-osprey-all-solid-state-battery-platform">The EV Report — QuantumScape Osprey: вопросы и ответы</a>, ноябрь 2026.</li><li><a href="https://www.prnewswire.com/news-releases/appear-inc-begins-pre-production-of-solid-state-battery-targets-mid-2027-launch-302935415.html">PR Newswire — Appear Inc. Begins Pre-Production of Solid-State Battery</a>, 10.11.2026.</li><li><a href="https://www.electrive.com/2026/12/02/factorial-secures-another-major-partner-for-solid-state-batteries">electrive — Factorial secures another major partner</a>, 02.12.2026.</li><li><a href="https://battery-news.de/en/2026/08/03/samsung-sdi-plans-mass-production-of-solid-state-batteries-starting-in-2027">Battery News — Samsung SDI plans mass production of solid-state batteries</a>, 03.08.2026.</li><li><a href="https://www.insidedeeptech.com/toyota-idemitsu-sulfide-all-solid-state-batteries-full-guide">Inside Deep Tech — Toyota and Idemitsu: sulfide all-solid-state guide</a>, сентябрь 2026.</li></ul>
+<p>твёрдотельные батареи, твёрдотельный аккумулятор, аккумулятор, электромобиль, электролит, плотность энергии, литий-ионный аккумулятор, Osprey, Solstice, QuantumScape, Factorial, энергия, технологии</p>
+<hr class="article-hr">
+<div class="article-tags">
+        <span>#твёрдотельные_батареи</span>
+        <span>#твёрдотельный_аккумулятор</span>
+        <span>#аккумулятор</span>
+        <span>#электромобиль</span>
+        <span>#электролит</span>
+        <span>#плотность_энергии</span>
+        <span>#литий_ионный_аккумулятор</span>
+        <span>#Osprey</span>
+        <span>#Solstice</span>
+        <span>#QuantumScape</span>
+        <span>#Factorial</span>
+        <span>#энергия</span>
+        <span>#технологии</span>
+</div>
+    </article>
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-tri-sobytiya-kotorye-sluchilis-odno-za-drugim">Три события, которые случились одно за другим</a>
+<a href="#sec-chto-imenno-izmenilos">Что именно изменилось</a>
+<a href="#sec-anatomiya-kompromissa-ot-zhidkosti-k-kamnyu">Анатомия компромисса: от жидкости к камню</a>
+<a href="#sec-sulfidy-protiv-keramiki-vybor-oruzhiya">Сульфиды против керамики: выбор оружия</a>
+<a href="#sec-davlenie-kotoroe-pereveshivaet-krasivye-cifry">Давление, которое перевешивает красивые цифры</a>
+<a href="#sec-chetyre-nabora-dannyh-osprey-chitaem-mezhdu-strok">Четыре набора данных Osprey: читаем между строк</a>
+<a href="#sec-450-vtchkg-illyuziya-ili-orientir">450 Вт·ч/кг — иллюзия или ориентир?</a>
+<a href="#sec-proizvodstvo-gde-lomayutsya-obeshchaniya">Производство: где ломаются обещания</a>
+<a href="#sec-kto-eshchyo-na-pole-i-kogda-obeshchayut-seriyu">Кто ещё на поле и когда обещают серию</a>
+<a href="#sec-kto-vyigryvaet-ot-tvyordotelnyh-akkumulyatorov">Кто выигрывает от твёрдотельных аккумуляторов</a>
+<a href="#sec-riski-o-kotoryh-govoryat-tishe">Риски, о которых говорят тише</a>
+<a href="#sec-za-chem-sledit">За чем следить</a>
+<a href="#sec-slovar-tvyordotelnaya-batareya-prostymi-slovami">Словарь: твёрдотельная батарея простыми словами</a>
+<a href="#sec-chastye-voprosy-tvyordotelnye-batarei">Частые вопросы: твёрдотельные батареи</a>
+<a href="#sec-istochniki">Источники</a>
+</div>
+</aside>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button><div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+<a href="#sec-tri-sobytiya-kotorye-sluchilis-odno-za-drugim">Три события, которые случились одно за другим</a>
+<a href="#sec-chto-imenno-izmenilos">Что именно изменилось</a>
+<a href="#sec-anatomiya-kompromissa-ot-zhidkosti-k-kamnyu">Анатомия компромисса: от жидкости к камню</a>
+<a href="#sec-sulfidy-protiv-keramiki-vybor-oruzhiya">Сульфиды против керамики: выбор оружия</a>
+<a href="#sec-davlenie-kotoroe-pereveshivaet-krasivye-cifry">Давление, которое перевешивает красивые цифры</a>
+<a href="#sec-chetyre-nabora-dannyh-osprey-chitaem-mezhdu-strok">Четыре набора данных Osprey: читаем между строк</a>
+<a href="#sec-450-vtchkg-illyuziya-ili-orientir">450 Вт·ч/кг — иллюзия или ориентир?</a>
+<a href="#sec-proizvodstvo-gde-lomayutsya-obeshchaniya">Производство: где ломаются обещания</a>
+<a href="#sec-kto-eshchyo-na-pole-i-kogda-obeshchayut-seriyu">Кто ещё на поле и когда обещают серию</a>
+<a href="#sec-kto-vyigryvaet-ot-tvyordotelnyh-akkumulyatorov">Кто выигрывает от твёрдотельных аккумуляторов</a>
+<a href="#sec-riski-o-kotoryh-govoryat-tishe">Риски, о которых говорят тише</a>
+<a href="#sec-za-chem-sledit">За чем следить</a>
+<a href="#sec-slovar-tvyordotelnaya-batareya-prostymi-slovami">Словарь: твёрдотельная батарея простыми словами</a>
+<a href="#sec-chastye-voprosy-tvyordotelnye-batarei">Частые вопросы: твёрдотельные батареи</a>
+<a href="#sec-istochniki">Источники</a>
+</div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../../index.html#proekty">Проекты</a>
+            <a href="../../../index.html#stati">Статьи</a>
+            <a href="../../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
