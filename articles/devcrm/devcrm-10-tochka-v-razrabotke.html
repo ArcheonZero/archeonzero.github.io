@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Я не мог остановиться в разработке своей CRM на WPF: как перестать бесконечно дорабатывать программу, поставить точку в релизе и отделить «достаточно» от «идеально».">
+    <title>DevCrm 10 - Я не мог остановиться: как поставить точку в разработке своей CRM на WPF — Archeon Zero</title>
+    <meta name="keywords" content="завершить разработку crm, поставить точку, финальная версия, релиз программы, wpf, crm, не могу остановиться, долгострой, devcrm">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="DevCrm 10 - Я не мог остановиться: как поставить точку в разработке своей CRM на WPF — Archeon Zero">
+    <meta property="og:description" content="Я не мог остановиться в разработке своей CRM на WPF: как перестать бесконечно дорабатывать программу, поставить точку в релизе и отделить «достаточно» от «идеально». DevCrm 10.">
+    <meta property="og:image" content="img/devcrm-10-01-spinning-top.png">
+    <meta property="article:published_time" content="2026-10-07T00:00:00+03:00">
+    <meta property="article:section" content="Разработка">
+    <meta property="article:tag" content="WPF, C#, MVVM, CRM, SQLite, DevCrm, Планирование">
+    <link rel="canonical" href="https://archeonzero.ru/articles/devcrm/devcrm-10-tochka-v-razrabotke.html">
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+        <aside class="sb sb-left" aria-label="Разделы сайта и цикл DevCrm">
+        <h3>Разделы сайта</h3>
+        <a href="../../index.html">Главная</a>
+        <a href="../../index.html#proekty">Проекты</a>
+        <a href="../../index.html#stati">Статьи</a>
+        <a href="../../index.html#ploshadki">Площадки</a>
+        <a href="../../index.html#kontakty">Контакты</a>
+<h3>Цикл DevCrm</h3>
+        <a href="devcrm-00-razrabotka-crm-na-wpf.html"><strong>00</strong> Как делали CRM на WPF: от идеи до прототипа</a>
+        <a href="devcrm-01-dannye-ne-redaktiruyutsya-v-crm.html"><strong>01</strong> Почему не редактируются контакты?</a>
+        <a href="devcrm-02-arhitektura-sloev-crm-na-wpf.html"><strong>02</strong> Архитектура, слои и первые модели</a>
+        <a href="devcrm-03-korzina-myagkoe-udalenie-crm.html"><strong>03</strong> Корзина и мягкое удаление</a>
+        <a href="devcrm-04-polzovateli-i-roli.html"><strong>04</strong> Пользователи и роли</a>
+        <a href="devcrm-05-kandovenko.html"><strong>05</strong> «Кандовенько выглядит»</a>
+        <a href="devcrm-06-verhnyaya-panel.html"><strong>06</strong> «Верхняя панель ушла к себе!»</a>
+        <a href="https://teletype.in/@archeonzero/HAHIemNcfxP" target="_blank"><strong>07</strong> Чат в CRM: нужен ли он</a>
+        <a href="https://teletype.in/@archeonzero/J7P7gLMcQQA" target="_blank"><strong>08</strong> MainViewModel 1300+ строк</a>
+        <a href="devcrm-09-edinyj-stil-wpf.html"><strong>09</strong> Единая система стилей WPF</a>
+        <a class="sb-active" href="devcrm-10-tochka-v-razrabotke.html"><strong>10</strong> Как поставить точку</a>
+        <a href="devcrm-11-import-iz-excel-v-crm.html"><strong>11</strong> Три ошибки при импорте из Excel</a>
+</aside>
+<article class="article">
+    <div class="article-topline">DevCrm · Цикл статей о CRM на WPF · № 10</div>
+    <h1>DevCrm 10 - Я не мог остановиться. И это оказалось сложнее, чем закончить разработку CRM на WPF</h1>
+    <p><em>«А вдруг это сломается, если я не доделаю?» «Вот тут я знаю, как сделать лучше. Не внедрить — преступление.» «Ещё десять минут, и всё, только доделаю это.» «Ну вот, теперь точно последний раз.»</em></p>
+    <figure>
+      <img src="img/devcrm-10-01-spinning-top.png" alt="Волчок внутри: проект закончен, а внутри всё равно что-то не даёт сесть." loading="lazy">
+      <figcaption>Проект закончен, а внутри всё равно что-то не даёт сесть.</figcaption>
+    </figure>
+    <p>И так каждый день. Мать его етить! Сколько это ещё будет продолжаться?! Кровь уже закипает в жилах, как моторное масло в тачке, которая летит на огромной скорости, ВЖЖЖЖЖЖ. Мысли крутятся по кругу: правка цепляет правку, а я всё повторяю те же фразы, пока не перестаю понимать, что происходит с моей срм — программой CRM на WPF.</p>
+    <p>Вот в этот самый момент и надо жать СТОП. Но тормозить в разработке действительно сложно. У меня это получилось не сразу и не просто. А когда наконец получилось, я понял, в чём здесь фокус.</p>
+    <h2 id="sec-почему-я-не-мог-остановиться">Почему я не мог остановиться</h2>
+    <p>Я пытался остановить разработку и раньше. Не раз. Открывал файл, смотрел на код CRM и говорил себе: «Всё, хватит на сегодня». Закрывал ноутбук. Шёл на кухню. Разработка — это не про вечер перед экраном и не про строки кода, а про то, что происходит в голове после.</p>
+    <p>И через пять минут возвращался. Потому что в сознании уже крутилось: а вдруг я что-то не до конца проверил?</p>
+    <p>ВЖЖЖЖЖЖ. Мотор снова заводился. И я садился обратно.</p>
+    <p>Я пробовал ставить таймер. «Ещё тридцать минут и всё». Таймер звенел. Я его выключал и работал ещё два часа. Пробовал силой закончить разработку программы на WPF: вставал, уходил гулять. И всё равно возвращался, потому что рука сама тянулась обратно к клавиатуре этой программы.</p>
+    <p>И каждый раз я не мог оторваться от собственной разработки. От перечня клиентов, к которому хотелось добавить «ещё вот эту мелочь». От их карточек, где чего-то вечно не хватало. От ролей пользователей, которые можно было разложить тоньше. От самой базы, которую вечно хотелось перетрясти, и от истории звонков в ней — тоже. И от админ-панели, которая вечно казалась недокрученной. Я ходил кругами вокруг всей программы: то деталь не на месте, то другая — и всему этому не было конца.</p>
+    <p>Это был замкнутый круг. Он был хуже всего исходника. Код я мог переписать. А этот внутренний счётчик, который не обнулялся и не давал встать из-за стола, переписать было нельзя. Он жил внутри и диктовал правила.</p>
+    <figure>
+      <img src="img/devcrm-10-02-magnetic-pull.png" alt="Бесконечная спираль: одна правка тянет другую, замкнутый круг." loading="lazy">
+      <figcaption>Одна правка тянет другую. Замкнутый круг, из которого не выбраться.</figcaption>
+    </figure>
+    <h2 id="sec-фиксация-состояния-вместо-бесконечного-долгостроя">Фиксация состояния вместо бесконечного долгостроя программы</h2>
+    <p>Я открыл новый текстовый файл и назвал его <code>TODO_LATER.md</code>. И замер.</p>
+    <p>Палец висел над клавиатурой. Потому что понял: если я начну записывать результаты, мне придётся признать, что разработка закончена. А это значит подвести итог разработки программы на WPF. По-настоящему. Внутри всё сжалось: а вдруг это не финал, а запятая?</p>
+    <p>Первая строка далась тяжело. «Клиенты добавляются, редактируются, удаляются. Работает.» И что-то щёлкнуло. Дальше пошло проще: «Поиск по имени и телефону — проверено. Экспорт и импорт Excel — тоже.»</p>
+    <p>С каждой строкой мотор внутри сбрасывал обороты, и шум в мыслях стихал. Перечень того, что не критично прямо сейчас, лёг на бумагу, чтобы не держать его в голове. Потому что именно в сознании он крутился, как тот самый мотор — фоновый сервис, который не давал мне остановиться.</p>
+    <p>И знаешь, что произошло? Стало спокойно. Впервые за долгие месяцы внутри стихло, как будто свисток сняли с закипающего чайника. Плечи, которые я не замечал, вдруг отпустились. Я смотрел на этот перечень «не критично», и внутри наконец затихло.</p>
+    <figure>
+      <img src="img/devcrm-10-03-weight-lifted.png" alt="Облегчение: список того, что не критично, лёг на бумагу, и внутри затихло." loading="lazy">
+      <figcaption>Список того, что не критично, лёг на бумагу. И внутри наконец затихло.</figcaption>
+    </figure>
+    <p>Разработка программы CRM превратилась из бесконечного долгостроя, который высасывал энергию, в этап с чётким концом. Так CRM на WPF получает естественную финальную версию, а не бесконечную правку. Круг замкнулся: я начал с незакрытого гештальта в виде брошенного учебного проекта, а закончил тем, что довёл свою разработку CRM на WPF до логичного, работающего финала.</p>
+    <p>Я закрыл файл и впервые за долгие недели не сорвался с места через пару минут. Сижу, смотрю на листок, а руки спокойно лежат на столе, не тянутся к мыши. Раньше я думал, что такое бывает только после десяти вечера переработки. Оказалось, достаточно было выписать результаты и поставить здесь точку.</p>
+    <p>Вечер ушёл на эту ревизию. Не потому что там было что-то сложное, а потому что каждую строчку проверял: «а точно ли это готово?» — и боялся, что вот сейчас найду то, что снова всё переиграет. Но ничего не находил. Всё стояло и не разваливалось. И от этого внутри медленно отпускало, как будто ты наконец перестал бежать в гору и выдохнул на ровном месте.</p>
+    <h2 id="sec-что-было-после-финала">Что было после финала</h2>
+    <p>Конечно, потом я всё равно к нему вернулся. И не раз. Через неделю снова открыл файлы и продолжил разработку: начал полировать стили XAML в WPF-приложении, затем взялся за сервисы. Через месяц — переписывать код: вытаскивая логику в сервисы приложения на C#, я продолжал разработку. Мотор снова заводился.</p>
+    <p>И тут я понял: разработка не заканчивается на одном этапе. Это договорённость, которую надо возобновлять. Каждый раз, когда снова тянет «ещё чуть-чуть», надо ставить эту точку заново. Эти большие обновления давались легче. Но это были уже осознанные, новые этапы, а не судорожные попытки «допилить» старое.</p>
+    <p>Появился отдельный сервис для работы с PostgreSQL. Затем добавилась третья база данных и окно выбора провайдера при входе. Позже я вынес часть кода в сервисы приложения, причесал фоновые сервисы и полностью переписал стили оформления, потому что старый дизайн начал раздражать. Обновление за обновлением прошло несколько релизов, пока экран не стал выглядеть спокойно. Всё это шло как естественное развитие завершённой программы. Из страха незавершённости оно уже не рождалось.</p>
+    <p>Сначала казалось, что хватит пары штрихов в интерфейсе: поменять отступы, перерисовать кнопки, добавить тёмную тему. Потом рука потянулась к инфраструктуре. Я поднял локальный сервер, прописал конфиг для подключения к PostgreSQL и настроил лог, чтобы видеть, какой запрос падает и почему. Отдельный скрипт делал бэкап базы: раз в сутки архив уезжал в другую папку. Для обновления структуры таблиц я написал маленькую утилиту, чтобы не повторять одно и то же вручную. Заодно проверил пинг до хостинга, где лежал сайт с заметками. Без домена и нормального шифрования соединения это всё выглядело как домашняя поделка.</p>
+    <p>Дальше появился API: небольшой HTTP-фреймворк на C#, чтобы frontend и мобильный клиент получали те же данные, что и десктоп. Это была уже отдельная фича, а не мелочь на вечер. Интеграция с внешней системой оказалась куда объёмнее, чем казалось. Под неё подтянулись библиотека для работы с JSON, кэш для тяжёлых запросов и простое тестирование, которое ловило ошибку до того, как она превращалась в баг. Релиз собрался только с третьего раза: компиляция проходила, а на сервере не хватало прав. Хорошо, что лог всё объяснил.</p>
+    <p>Отдельная история — безопасность. Как только появился внешний доступ к API, стало ясно: без фильтра запросов и защиты от спама, простых ботов и ddos-атак долго не прожить. Шифрование токенов, ограничение попыток входа, проверка прав на уровне модулей — всё это тоже хотелось довести до идеала. Но именно здесь выручил бэкап: пока экспериментируешь, всегда есть куда откатиться. И тут я снова поймал себя на знакомой мысли: «ещё чуть-чуть, и будет готово».</p>
+    <p>И вот это я почувствовал разницей. Раньше, пока тянулся долгострой, я не мог спокойно спать: ночами перебирал то, что «ещё можно». А когда появилась финальная версия, внутри стало тихо. Я мог закрыть глаза и не слышать, как что-то вечно крутится. Страх, что всё развалится, если не доделать, отошёл сам собой, потому что я наконец увидел, что фундамент держится.</p>
+    <p>Я заметил: как только появляется ясная граница, этот внутренний зов «ещё чуть-чуть» внутри утихает. Ты больше не возвращаешься к этому по десять раз, потому что у тебя есть опора. Понятная граница: это этап готов, это осталось на потом. Вокруг неё удобно планировать, от неё удобно отталкиваться.</p>
+    <p>А тогда, в этот день, я наконец поставил точку в разработке. И мотор внутри заглох. С тех пор я стараюсь повторять это почаще: после каждой крупной рабочей CRM-версии, после каждого закрытого этапа. Так разработка приложения остаётся управляемой, а я спокойным. Потому что финал это договорённость с самим собой: сказать «хватит» — значит вот здесь валидно, дальше по плану.</p>
+    <figure>
+      <img src="img/devcrm-10-04-harnessed-energy.png" alt="Круг замкнулся: точка — это договорённость с самим собой." loading="lazy">
+      <figcaption>Круг замкнулся. Точка — это договорённость с самим собой.</figcaption>
+    </figure>
+    <h2 id="sec-кому-подойдёт-такой-подход">Кому подойдёт такой подход</h2>
+    <p>Этот опыт будет близок не каждому, но тем, кто узнает себя, может здорово помочь. Если разработка тянет на себя все свободные вечера, а ощущения «готово» так и не появляется, скорее всего, этот разбор про вас.</p>
+    <div class="article-kinds">
+    <strong>Если вы:</strong>
+    <ul>
+      <li>solo-разработчик, который застрял в цикле бесконечных доработок собственной программы;</li>
+      <li>перфекционист, который не может выпустить продукт, потому что в коде программы «вот тут ещё костыль торчит»;</li>
+      <li>хотите понять, как психологически отделить «достаточно» от «идеально».</li>
+    </ul>
+  </div>
+  <div class="article-kinds">
+    <strong>А вот не подойдёт, если вы:</strong>
+    <ul>
+      <li>работаете в крупном энтерпрайзе с чёткими спринтами и дедлайнами, у вас этим занимается продакт-менеджер;</li>
+      <li>считаете, что хороший код должен писаться непрерывно, без пауз на «приёмку» результата.</li>
+    </ul>
+  </div>
+    <p>Для себя я вывел простое правило: остановка в разработке программы — это не конец проекта, а отметка «этот этап валиден». Она помогает взять паузу, посмотреть на результат со стороны и только после этого решать, куда двигаться дальше. Без таких точек любая программа CRM на WPF незаметно превращается в бесконечный долгострой, из которого потом очень трудно выбраться. Ведь разработка программы CRM на WPF — это не только код, но и сервисы приложения.</p>
+    <h2 id="sec-частые-вопросы">Частые вопросы</h2>
+    <p class="faq-q"><strong>Как понять, что программа CRM на WPF действительно готова, а не просто надоела?</strong></p>
+    <p>Простой чек-лист: все ключевые пользовательские сценарии (User Stories) работают без критических ошибок. Баги есть, но они не блокируют основную функцию программы. Если вы можете показать эту демо-версию другу, и он сможет выполнить основную задачу без вашей помощи, можно завершать разработку программы.</p>
+    <p class="faq-q"><strong>Куда записывать идеи, которые приходят после «точки»?</strong></p>
+    <p>Записывать их в отдельный бэклог (наш <code>TODO_LATER.md</code>). Не внедрять их хаотично в текущую стабильную версию. Дайте программе «остыть» пару недель. Если идея по-прежнему кажется гениальной через месяц, запланируйте её как версию 2.0.</p>
+    <p class="faq-q"><strong>Что было сложнее всего доделать, пока я не сказал себе «хватит»?</strong></p>
+    <p>Сложнее всего дались роли и права пользователей. Постоянно казалось, что не доделано: то доступы к базе данных можно настроить гибче, то фильтры сервисов приложения — удобнее. А ещё журнал звонков, который тянулся следом. Я добавлял поля, переделывал фильтры, вычищал дубли, и каждый раз казалось, что ещё чуть-чуть, и станет идеально. Отдельный источник шума — сам термин: кто-то пишет crm, кто-то срм, кто-то црм, а суть та же. Именно эта погоня за «ещё чуть-чуть» и есть та самая ловушка, из которой вытаскивает точка.</p>
+    <p class="faq-q"><strong>Разве рефакторинг не должен быть постоянным?</strong></p>
+    <p>Нет, не постоянно. Переделывать код и сервисы стоит под конкретную задачу: когда есть проблемы с поддержкой или производительностью. Рефакторинг ради красоты, без реальной пользы, — это прокрастинация под видом работы.</p>
+    <p class="faq-q"><strong>Почему важно фиксировать состояние разработки?</strong></p>
+    <p>Потому что человеческая память ненадёжна. Через полгода вы забудете, почему отказались от той или иной фичи, и начнёте изобретать велосипед. Задокументированное решение экономит часы будущих раздумий.</p>
+    <p class="faq-q"><strong>Как вовремя остановиться, если работа всё ещё кажется незавершённой?</strong></p>
+    <p>Признайте: код CRM, который работает, — это не синоним «идеально». Для локального WPF-приложения CRM достаточно, чтобы все ключевые сценарии работали, данные не терялись, обновление не ломало структуру, а сама программа не мешала вам жить. Всё остальное это микро-доработки, новые идеи, красивый код можно спокойно отложить в бэклог и вернуться к ним уже после точки. Самое трудное здесь — дать себе разрешение остановиться и признать, что «достаточно» это не «плохо».</p>
+    <p class="faq-q"><strong>Нужен ли сервер, если программа работает локально?</strong></p>
+    <p>Не обязательно. Но если хочется синхронизировать данные между устройствами или подключить frontend, понадобится небольшой сервер, конфиг подключения и бэкап базы. Фреймворк и библиотеку берите знакомые; важнее стабильный релиз и понятный интерфейс. И не забудьте про лог: он дешевле, чем ночная отладка.</p>
+    <p>Выдохнул, глаза привыкли к экрану. И тут, стоило мне подвести эту черту, как в сознании уже начали рождаться новые идеи. Идея казалась безумной, но именно она открыла дорогу к тому, что ускорило работу с контактами в программе на WPF в десятки раз.</p>
+    <figure>
+      <img src="img/devcrm-10-05-new-path.png" alt="Новая дорога: точка закрывает старый этап и открывает новую." loading="lazy">
+      <figcaption>Точка закрывает старый этап и открывает новую дорогу.</figcaption>
+    </figure>
+    <p>Но это уже совсем другая история.</p>
+    <hr class="article-hr">
+    <div class="article-tags">
+        <span>#CRM</span>
+        <span>#WPF</span>
+        <span>#CSharp</span>
+        <span>#MVVM</span>
+        <span>#Программирование</span>
+        <span>#Планирование</span>
+        <span>#DevCrm</span>
+    </div>
+    <nav class="article-nav" aria-label="Навигация по циклу">
+        <a class="article-nav-link article-nav-prev" href="devcrm-09-edinyj-stil-wpf.html">
+            <span class="article-nav-arrow">←</span>
+            <span class="article-nav-label"><span class="article-nav-title">09 · Единая система стилей WPF</span></span>
+        </a>
+        <a class="article-nav-link article-nav-next" href="devcrm-11-import-iz-excel-v-crm.html">
+            <span class="article-nav-label"><span class="article-nav-title">11 · «Три ошибки при импорте из Excel»</span></span>
+            <span class="article-nav-arrow">→</span>
+        </a>
+    </nav>
+</article>
+        <aside class="sb sb-right" aria-label="Оглавление статьи">
+<h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-почему-я-не-мог-остановиться">Почему я не мог остановиться</a>
+        <a href="#sec-фиксация-состояния-вместо-бесконечного-долгостроя">Фиксация состояния вместо бесконечного долгостроя</a>
+        <a href="#sec-что-было-после-финала">Что было после финала</a>
+        <a href="#sec-кому-подойдёт-такой-подход">Кому подойдёт такой подход</a>
+        <a href="#sec-частые-вопросы">Частые вопросы</a>
+    </div>
+</aside>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+<div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+<h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-почему-я-не-мог-остановиться">Почему я не мог остановиться</a>
+        <a href="#sec-фиксация-состояния-вместо-бесконечного-долгостроя">Фиксация состояния вместо бесконечного долгостроя</a>
+        <a href="#sec-что-было-после-финала">Что было после финала</a>
+        <a href="#sec-кому-подойдёт-такой-подход">Кому подойдёт такой подход</a>
+        <a href="#sec-частые-вопросы">Частые вопросы</a>
+    </div>
+</div>
+    </div>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
