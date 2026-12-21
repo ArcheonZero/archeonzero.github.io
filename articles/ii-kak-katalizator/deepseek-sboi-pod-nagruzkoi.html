@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейросеть Дипсик под нагрузкой: трафик вырос в 21 раз, бесплатные лимиты модели не спасают, сбои продолжаются — Archeon Zero</title>
+    <meta name="description" content="Нейросеть Дипсик под нагрузкой: бесплатные лимиты модели с 16 ноября, трафик вырос в 21 раз, сбои Flash и DeepSeek. Разбор причин и последствий.">
+    <meta name="keywords" content="нейросеть дипсик, дипсик лимиты, бесплатные лимиты, модель дипсик, deepseek flash, сбои deepseek, api, openrouter">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Archeon Zero">
+    <meta property="og:title" content="Нейросеть Дипсик под нагрузкой: трафик вырос в 21 раз, бесплатные лимиты модели не спасают, сбои продолжаются">
+    <meta property="og:description" content="Нейросеть Дипсик под нагрузкой: бесплатные лимиты модели с 16 ноября, трафик вырос в 21 раз, сбои Flash и DeepSeek. Разбор причин и последствий.">
+    <meta property="og:image" content="img/030-01-deepseek-whale-tyazhelo.png">
+    <meta property="article:section" content="Нейросети">
+<meta property="article:published_time" content="2026-12-21T12:00:00+03:00">
+    <meta property="article:tag" content="Дипсик, нейросети, ИИ, лимиты, бесплатные нейросети, сбои, DeepSeek, Flash, API">
+    <link rel="canonical" href="https://archeonzero.ru/articles/ii-kak-katalizator/deepseek-sboi-pod-nagruzkoi.html">
+    <style>
+        /* Стили статейного контента поверх темы сайта (заголовки/текст/картинки ограничиваем). */
+        .container article { max-width: 780px; margin: 0 auto; padding: 48px 24px 20px; }
+        .article-topline { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: inherit; opacity: .75; margin-bottom: 8px; }
+        .article-h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+        .article-lead { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+        .article-hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+        .article-h2 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 40px 0 14px; }
+        .article p { font-size: 17px; line-height: 1.75; color: var(--ink); }
+        .article-lyrics { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0; }
+        .article-lyrics-attrib { margin-top: 6px; color: var(--muted); font-size: 14px; font-style: normal; }
+        .article figure { margin: 32px 0; }
+        .article figure img { width: 100%; max-width: 760px; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+        .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 10px; font-style: italic; }
+        .article pre { background: var(--deep); color: #dce6f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+        .article-kinds { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+        .article-kinds strong { display: block; margin-bottom: 6px; }
+        .faq-q { font-weight: 700; margin-top: 22px; }
+        .article-tags { margin: 12px 0; }
+        .article-tags span { display: inline-block; background: #ece7dc; color: var(--ink-soft); font-size: 12.5px; padding: 4px 11px; border-radius: 999px; margin: 0 6px 8px 0; }
+        .article-nav { display: flex; gap: 12px; margin: 34px 0 8px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .article-nav-link { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none;
+                            background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+                            transition: border-color .18s, background .18s; }
+        .article-nav-link:hover { border-color: var(--accent); background: var(--surface-2); }
+        .article-nav-next { justify-content: flex-end; text-align: right; }
+        .article-nav-arrow { font-size: 20px; color: var(--accent); line-height: 1; }
+        .article-nav-title { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); display: block; }
+        /* Две зоны-сайдбара (фикс. при скролле, как глава книги):
+           слева — статьи цикла DevCrm; справа — оглавление статьи. Контент — по центру. */
+        .layout { display: flex; gap: 28px; align-items: flex-start; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+        .layout article { flex: 1 1 auto; max-width: 760px; margin: 0; min-width: 0; order: 2; }
+        .sb { width: 270px; flex: 0 0 270px; position: sticky; top: 24px; align-self: flex-start;
+              max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 18px;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+              font-size: 13.5px; line-height: 1.45; }
+        .sb-left { order: 1; }
+        .sb-right { order: 3; }
+        .sb h3 { font-family: Georgia, serif; font-size: 12px; margin: 14px 0 8px; letter-spacing: .08em;
+                 text-transform: uppercase; color: var(--muted); }
+        .sb h3:first-child { margin-top: 0; }
+        .sb a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink-soft); }
+        .sb a:hover { color: var(--accent); }
+        .sb a.sb-active { color: var(--accent); font-weight: 700; }
+        .sb .toc { counter-reset: toc; }
+        .sb .toc a::before { counter-increment: toc; content: counter(toc) ". "; color: var(--muted); }
+        @media (max-width: 1100px) {
+            .sb-right { display: none; }
+
+        }
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 0 16px; }
+            .layout article { max-width: 100%; }
+            .sb { width: 100%; flex: 1 1 auto; position: static; max-height: none; order: -1; }
+        }
+        /* Плавающая кнопка-бургер для оглавления (появляется вместо скрытого сайдбара на узких экранах) */
+        .toc-toggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 1000;
+                      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+                      background: var(--surface); color: var(--ink); cursor: pointer;
+                      align-items: center; justify-content: center; font-size: 18px;
+                      box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .18s, border-color .18s; }
+        .toc-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
+        .toc-panel { display: none; position: fixed; top: 66px; right: 14px; z-index: 1000;
+                     width: 240px; max-height: calc(100vh - 90px); overflow-y: auto;
+                     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+        .toc-panel.open { display: block; }
+        .toc-panel h3 { font-family: Georgia, serif; font-size: 12px; margin: 0 0 8px; letter-spacing: .08em;
+                        text-transform: uppercase; color: var(--muted); }
+        .toc-panel a { display: block; padding: 4px 0; text-decoration: none; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+        .toc-panel a:hover { color: var(--accent); }
+        @media (max-width: 1100px) { .toc-toggle { display: flex; } }
+    </style>
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        /* fallback-палитра, если themes.css недоступен локально */
+        :root { --paper:#f6f4ee; --surface:#fffdf8; --surface-2:#f1ede3; --ink:#171a1f; --ink-soft:#33383f;
+                --muted:#6b7078; --line:#e3ded3; --accent:#c2410c; --deep:#121a24;
+                --logo-stem:#171a1f; --logo-c1:#c2410c; --logo-c2:#b45309; --logo-c3:#6b7078; }
+    </style></head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+
+<!-- Переключатель шаблонов. themes.css: body[data-theme] => каждый шаблон. -->
+<button class="ts-toggle" aria-expanded="false" aria-controls="themeSwitcher" title="Переключатель темы и логотипа">✦</button>
+<div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Выбор шаблона">
+    <span class="ts-label">оформление</span>
+        <button data-theme-btn="mono">классика</button>
+    <button data-theme-btn="term">терминал</button>
+    <button data-theme-btn="paper">редакция</button>
+    <button data-theme-btn="ice">лёд</button>
+    <button data-theme-btn="cyan">фрактал</button>
+    <button data-theme-btn="soft">мягкий</button>
+    <button data-theme-btn="amber">янтарь</button>
+    <button data-theme-btn="emerald">изумруд</button>
+    <button data-theme-btn="amethyst">аметист</button>
+    <span class="ts-sep"></span>
+    <span class="ts-label">логотип</span>
+    <button data-logo-btn="tree">дерево</button>
+    <button data-logo-btn="sphere">сфера</button>
+    <button data-logo-btn="globe">глобус</button>
+    <button data-logo-btn="ray">ловец снов</button>
+    <button data-logo-btn="branch">ветви</button>
+    <button data-logo-btn="az">AZ-знак</button>
+    <span class="ts-note">выбор сохраняется</span>
+</div>
+
+<header class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-dot">◆</span>
+            <span>точка сборки</span>
+            <span class="topbar-tagline">код · текст · наблюдения</span>
+        </div>
+    </div>
+    <div class="container header-main">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- ФОРМА: ДЕРЕВО (рекурсивные ветви) -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="f3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="f2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#f3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="f1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#f2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#f1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#f1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: СФЕРА (рекурсивные окружности-орбиты) -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="s3">
+                            <circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/>
+                        </g>
+                        <g id="s2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#s3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#s3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#s3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="s1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#s2" transform="scale(0.82)"/>
+                            <use href="#s2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#s2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#s1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+
+                <!-- ФОРМА: ГЛОБУС (сфера с меридианами) -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="g1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#g1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+
+                <!-- ФОРМА: ПУЧОК ДУГ (концентрические круги + кривые из центра, ветвятся до края) -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <defs>
+                        <!-- Ветвь, идущая от одной опоры до следующей (до 1/3 или 2/3). база: от (0,0) до (0,-8). -->
+                        <g id="rrSeg"><line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/></g>
+                        <!-- 4-лист: ось 0..24; на r=8 (1/3) -> 2 ветви; каждая на r=16 (2/3) -> ещё 2 -->
+                        <g id="rrLeaf">
+                            <!-- центральная ось 0..24 -->
+                            <line x1="0" y1="0" x2="0" y2="-24" stroke="var(--logo-c1)" stroke-width="1.1" stroke-linecap="round"/>
+                            <!-- ветвь левая на 1/3: от (0,-8) наклон вверх-влево до 2/3 -->
+                            <line x1="0" y1="-8" x2="-7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 (r=16): два кончика до края (r=24) -->
+                            <line x1="-7" y1="-16" x2="-11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="-7" y1="-16" x2="-1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- ветвь правая на 1/3 -->
+                            <line x1="0" y1="-8" x2="7" y2="-16" stroke="var(--logo-c2)" stroke-width="1" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 -->
+                            <line x1="7" y1="-16" x2="11" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                            <line x1="7" y1="-16" x2="1" y2="-24" stroke="var(--logo-c3)" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 лучей, ветвление 1->2->4 по невидимым кругам 1/3 и 2/3 -->
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+<g class="logo-form logo-form--branch" data-form="branch">
+                    <defs>
+                        <!-- ветвь-дуга: центральная ось изогнута, на 1/3 (r=8) и 2/3 (r=16) -- раздвоение на дуги -->
+                        <g id="bLeaf">
+                            <!-- центральная дуга: изгиб сильнее -->
+                            <path d="M0,0 Q9,-12 0,-24" stroke="var(--logo-c1)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                            <!-- левая ветвь от 1/3 до 2/3, изгиб сильнее -->
+                            <path d="M0,-8 Q-8,-12 -9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M-9,-16 Q-17,-20 -18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M-9,-16 Q-5,-20 -1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <!-- правая ветвь от 1/3 до 2/3 -->
+                            <path d="M0,-8 Q8,-12 9,-16" stroke="var(--logo-c2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                            <!-- её раздвоение на 2/3 до края -->
+                            <path d="M9,-16 Q17,-20 18,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                            <path d="M9,-16 Q5,-20 1,-24" stroke="var(--logo-c3)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <!-- 6 осей-дуг с дуговым ветвлением на невидимых кругах 1/3 и 2/3 -->
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак (треугольник в двух разомкнутых кольцах + кристалл сверху) -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <span class="brand-text">
+                <span class="brand-name">Archeon<em>Zero</em></span>
+                <span class="brand-sub">разработчик · автор · системный сборщик</span>
+            </span>
+        </a>
+        <div class="header-desc">Разработчик, инженер сознания, Архитектор процессов. Собираю из слоёв: код, текст, музыка, состояния.</div>
+    </div>
+    <nav class="main-nav" aria-label="Основная навигация">
+        <div class="container nav-inner">
+            <a class="nav-link" href="../../index.html">Главная</a>
+            <a class="nav-link" href="../../index.html#proekty">Проекты</a>
+            <a class="nav-link is-active" href="../../index.html#stati">Статьи</a>
+            <a class="nav-link" href="../../index.html#ploshadki">Площадки</a>
+            <a class="nav-link" href="../../index.html#kontakty">Контакты</a>
+        </div>
+    </nav>
+</header>
+<main class="site-main" id="main">
+    <div class="container layout">
+<aside class="sb sb-left" aria-label="Разделы сайта и цикл об ИИ">
+    <h3>Разделы сайта</h3>
+    <a href="../../index.html">Главная</a>
+    <a href="../../index.html#proekty">Проекты</a>
+    <a href="../../index.html#stati">Статьи</a>
+    <a href="../../index.html#ploshadki">Площадки</a>
+    <a href="../../index.html#kontakty">Контакты</a>
+    <h3>Цикл об ИИ и нейросетях</h3>
+    <a class="sb-active" href="deepseek-sboi-pod-nagruzkoi.html">Дипсик под нагрузкой: лимиты и сбои</a>
+    <a href="deepseek-limity.html">Лимиты DeepSeek: что ограничили</a>
+    <a href="zai-chat-glm-5-4.html">Клиент Z.ai и GLM 5.4</a>
+    <a href="kimi-limity-sboi.html">Kimi: лимиты и сбои</a>
+    <a href="zai-protiv-deepseek-qwen-kimi.html">Z.ai против DeepSeek, Qwen и Kimi</a>
+    <a href="https://teletype.in/@archeonzero/tzRy6yAz0FA" target="_blank">Нейросеть Qwen в 2026</a>
+    <a href="https://teletype.in/@archeonzero/TKkJXqqqwgD" target="_blank">Бесплатные нейросети 2026: какую выбрать</a>
+    <a href="https://teletype.in/@archeonzero/QPNcxhS3Hdh" target="_blank">Бесплатные нейросети и ИИ-агенты: честный разбор</a>
+    <a href="https://teletype.in/@archeonzero/H-Vh-ax7obe" target="_blank">Чему ИИ нас учит</a>
+</aside>
+        <article class="article">
+    <div class="article-topline">ИИ как катализатор · № 030 · DeepSeek</div>
+    <h1 class="article-h1">Нейросеть Дипсик под нагрузкой: трафик вырос в 21 раз, бесплатные лимиты модели не спасают, сбои продолжаются</h1>
+    <figure>
+        <img src="img/030-01-deepseek-whale-tyazhelo.png" alt="Кит Дипсик лежит кверху пузом — метафора усталости бесплатной нейросети.">
+        <figcaption>«Мне тяжело! Я устал!» — кит DeepSeek, который открывал прошлый материал про лимиты, в этот раз лежит кверху пузом: за полмесяца сервис пережил пять инцидентов.</figcaption>
+    </figure>
+    <p class="article-lead">С нейросетью Дипсик (модель — DeepSeek v4 flash) долгое время всё было спокойно: лимитов не было вовсе, выдача приходила быстро и по делу — задаёшь вопрос и тут же получаешь нормальный развёрнутый текст. Конечно, всё, что ей пишете, остаётся в чате, но это меньшее из зол. А потом всё понеслось. Сначала начались мелкие глюки — сеть стала заметно тупеть на ровных, привычных задачах, а дальше ввели лимиты бесплатной нейросети Дипсик. И даже на этом проблемы не закончились: когда снова усаживаешься за работу вечером, чувствуешь, как модель Дипсик зацикливает, теряет контекст и словно не понимает, о чём его спрашивают. Ниже — разбор по фактам: что произошло с нейросетью, как бесплатный Дипсик получил лимиты, почему модели нейросети всё чаще сбоят и чем это грозит. И сразу оговорка: лимиты как таковые возражений не вызывают — раздражает другое: узнать о них приходится на своей шкуре.</p>
+    <h2 class="article-h2" id="sec-chto-stryaslos-s-modelyu-dipsik-limitami-neyr">Что стряслось с моделью Дипсик, лимитами нейросети за месяц</h2>
+    <p>Сразу три события объясняют, что сейчас творится с Дипсик: нейросеть обзавелась лимитами бесплатного использования, а модели продолжают бить рекорды. 14 декабря вышла обновлённая модель DeepSeek V4.1-Flash-1214, и разработчик впервые публично раскрыл, что разработка шла сразу на GPU NVIDIA и ускорителях Huawei Ascend 950DT. Скажу честно, для домашнего рынка это шаг серьёзный, и о нём ещё будет отдельный разговор.</p>
+    <p>Лимиты модели Дипсик обсуждают в каждом обзоре, но точные пороги до сих пор собирают по логам шлюза.</p>
+    <p>Точных цифр не называют даже партнёрам: в документации тишина, а в сообществе — лишь догадки.</p>
+    <p>В ночь на 15 декабря веб-чат нейросети на сайте частично не отвечал 14 минут: пятый инцидент по официальной статус-странице за две недели. Такие новости теперь читаются как сводка погоды: сначала гроза, потом ясно, потом снова гроза. А главное — трафик проекта так и продолжил разгоняться, будто ни ускорители, ни оптимизация его не сдерживали.</p>
+    <p>Бесплатная мидель нейросети Дипсик в4 flash обходится без внятных правил: в справке пусто, а разработчики делятся скриншотами.</p>
+    <p>На деле лимиты моделей бесплатной Дипсик похожи на лотерею: порог зависит от времени суток.</p>
+    <p>По данным OpenRouter, за неделю 7–13 декабря только модель V4.1 Flash 1017 обработала 83,8 трлн токенов — уже восьмой раз подряд она удерживает вершину платформы. На последнем снимке свежий чекпоинт 1214 добавил 85,1 трлн за неполную неделю, а прежняя 1017 — ещё 66,6 трлн. Итого линейка моделей DeepSeek Flash выдала порядка 151,7 триллиона за семидневное окно — в 1,8 раза больше, чем неделей ранее. Если коротко, поток запросов к нейросети Дипсик растёт быстрее, чем кто-либо успевает к этому привыкнуть.</p>
+    <p>Лимиты нейросети не раскрывают даже партнёрам — в интерфейсе только суточный счётчик и туманные намёки.</p>
+    <p>В каждом отчёте упоминают Дипсик модели, но данные всё равно берут из скриншотов.</p>
+    <p>Масштаб лучше виден в долях рынка. Нейросеть DeepSeek занимает 31,8% всех текстовых запросов платформы — больше, чем OpenAI (20,4%) и Google (12,3%) вместе взятые: до их суммы не хватило около процентного пункта.</p>
+    <p>Общий объём платформы за ту же неделю — 250 триллионов, на 6,4% больше предыдущей, и больше половины этого объёма пришлось на китайские модели. Если смотреть на 30 дней, чекпоинт 1017 набрал 348 трлн — на 57% больше, чем за предыдущие тридцать суток. И вот тут начинается самое интересное.</p>
+    <p>Модель заслуживает отдельного справочника: сейчас сведения о ней разносят по чатам и форумам.</p>
+    <p>В отчётах соседствуют два полюса: DeepSeek Flash бьёт рекорды, а пользователи бесплатной Дипсик модели нейросети всё сильнее упираются в квоты.</p>
+    <p><strong>Рекорд «двенадцать часов, которые потрясли отрасль»</strong>: свежая сборка V4.1-Flash-1214, вышедшая следом за релизом, за полсуток обработала 2,06 трлн платных токенов модели Дипсик, а за сутки — 5,29 триллиона. Это абсолютный рекорд за всю её историю. Такая нагрузка — это уже не тест, а боевой режим: любая лишняя волна запросов или DDoS-атака оборачивается проблемой. Это поражает и одновременно пугает: тут одновременно и триумф модели, и катастрофа для инфраструктуры, потому что каждый такой скачок — это стресс-тест, который Дипсик не успевает переваривать. За красивым графиком — серверы, работающие на пределе, и очередные перебои. А объёмы Дипсик на OpenRouter всё равно набегают быстрее, чем сервис успевает наращивать мощности.</p>
+    <p>Лимиты модели считают от обратного: сколько останется серверных циклов после обучения и вечерних очередей.</p>
+    <p>Если верить скриншотам, логика та же — от обратного.</p>
+    <h2 class="article-h2" id="sec-grafik-krivaya-trafika-modeli-uhodit-v-otryv">График: кривая трафика модели уходит в отрыв</h2>
+    <p>График взят из прошлой публикации — он вышел на vc.ru и на archeonzero.ru (точки августа–ноября: от 7,22 до 62,2 триллиона) — и продлён по данным OpenRouter. Последние точки — ещё не закрытые периоды; в оригинале они тоже обозначены прерывистой линией. Судя по этим данным, останавливаться этот поток не собирается.</p>
+    <figure>
+        <img src="img/030-02-deepseek-flash-nagruzka.png" alt="Кривая недельного трафика нейросети Дипсик и модели DeepSeek Flash на OpenRouter.">
+        <figcaption>Рис. 1. Кривая недельного трафика V4.1 через OpenRouter (главная панель) и дисбаланс спроса с предложением (нижняя): аудитория за лето и осень прибавила 66,7%, вычислительные мощности — 8,3%. Источники данных: OpenRouter, TechNode, Toutiao/36Kr; летние и осенние точки — материал автора (vc.ru, archeonzero.ru).</figcaption>
+    </figure>
+    <p>Отдельный сюжет — форма кривой: рост не просто продолжился, он рванул с места. На графике видно, как пологие ступени прежних периодов сменились почти вертикальным отрезком, а часть скачка объясняется иначе: после апдейта две версии модели работают параллельно и суммарно нагружают инфраструктуру. Нейросеть просто не рассчитана на такую волну, и если так пойдёт дальше, то проблемы у нейросети будут не исключением, а расписанием.</p>
+    <p>По сути бесплатный доступ к модели — это остаток серверных циклов после обучения.</p>
+    <p>Бэкенд и серверные мощности у обеих версий общие.</p>
+    <p>Технически лимит — это жалкие крохи серверных циклов, которые остаются после обучения и платных клиентов.</p>
+    <h2 class="article-h2" id="sec-limity-besplatnogo-akkaunta-dipsik-igra-bez-p">Лимиты бесплатного аккаунта Дипсик: игра без правил</h2>
+    <p>Ограничения бесплатной нейросети Дипсик действуют с 16 ноября, но внятной справки под них сервис так и не выложил — цифры приходится собирать по крупицам из чужих скриншотов и жалоб. Компания лимиты вводит, а объяснять их не спешит: правила, которые касаются миллионов, никто даже не удосужился написать. Спрос на нейросеть Дипсик растёт, и остановки не видно, а публичных цифр по-прежнему нет. Что именно урезано в лимитах бесплатной нейросети, до сих пор не описано в публичных разделах — только догадки и скриншоты. По сути, бесплатная нейросеть Дипсик попала в ловушку собственной популярности: чем больше приходит народу, тем жёстче ограничения. Бесплатная нейросеть Дипсик остаётся бесплатной, но с каждым разом от неё отрезают по кусочку.</p>
+    <figure>
+        <img src="img/030-04-deepseek-limits-table.png" alt="Таблица лимитов бесплатного аккаунта Дипсик и моделей нейросети.">
+        <figcaption>Таблица 1. лимиты Дипсик аккаунта для бесплатного использования: реальные условия, собранные по отчётам и замерам СМИ.</figcaption>
+    </figure>
+    <p>Между моделями нейросети разница не больше, чем между версиями прошивки.</p>
+    <p>С условиями нейросети Дипсик на бесплатные лимиты уже живут как с погодой: их не любят, но обсуждают ежедневно. Границ бесплатных лимитов нейросети Дипсик не знает даже поддержка, а внутренние тесты в бэкенде опираются на догадки и пару старых тикетов.</p>
+    <p>Официальное объяснение у Дипсик неизменно — «нехватка вычислительных мощностей». Ещё 20 сентября основатель Дипсик Лян Вэньфэн на закрытой встрече с инвесторами признавал: более 70% всего парка уходит на обучение апгрейженой модели Дипсик, ответам — то есть обслуживанию обращений — достаётся меньше трети. Проще говоря, ресурсы Дипсик делят между собой обучение и генерация, а до лимитов бесплатной нейросети доходит лишь остаток. Короче, бесплатный вариант всегда в очереди второй.</p>
+    <p>Иными словами, лимит бесплатной нейросети — остаточная величина, которую считают от обратного: сколько останется после обучения и аренды кластеров.</p>
+    <p>Остаётся только недоумевать: почему нельзя было написать про лимиты на справочном сайте? Ну, вот так, в двух абзацах, без загадок и намёков. Ведь это же не какая-то тайна, а обычные условия эксплуатации, с которыми все сталкиваются ежедневно. И если даже спустя месяц никто ничего не объяснил, то дело, скорее всего, не в забывчивости, а в том, что точной картины у сервиса до сих пор нет. В документации к API про Дипсик лимиты — ни слова.</p>
+    <p>Сверху добавился агентный фактор: собственный рантайм Harness 4 ноября имел 1,54 млн активных клиентов и потреблял около 92 триллиона в сутки — вопрос человека в агентском режиме превращается в десятки скрытых вызовов к модели. Теперь прикиньте, сколько единиц Дипсик сжигает на такой «вопрос», — и станет понятно, почему лимиты Дипсик тают на глазах. Вот и вся «загадка». Короче говоря, бесплатный доступ к нейросети и лимиты Дипсик — это то же самое ограничение, просто с разных сторон. Иными словами, бесплатный доступ — это кредит, который рано или поздно закроют.</p>
+    <p>Пока есть лимит бесплатного доступа, агентный режим бьёт по нему первым. К бесплатным лимитам нейросети добавляется ещё и агентный расход: один вопрос запускает цепочку скрытых вызовов через рантайм.</p>
+    <h2 class="article-h2" id="sec-hronika-sboev-dipsik-polgoda-na-krasnoy-linii">Хроника сбоев Дипсик: полгода на красной линии</h2>
+    <p>Перебои Дипсик — не свежая новость, а привычный фон: по подсчётам местной прессы, Дипсик пережил не менее 18 крупных инцидентов. Удивляться давно не приходится: открываешь ленту — либо опять лимиты Дипсик, либо опять перебои.</p>
+    <figure>
+        <img src="img/030-05-deepseek-outages-table.png" alt="Таблица хроники сбоев нейросети Дипсик в 2026 году.">
+        <figcaption>Таблица 2. Хроника сбоев в 2026 году: инциденты по датам.</figcaption>
+    </figure>
+    <p>Характер таких срывов важнее их длительности: пять коротких инцидентов за полмесяца, каждый 6–14 минут, в разных подсистемах — от веб-чата до поиска и API. Это профиль платформы, живущей без резерва: любой всплеск активности — например, массовое переключение клиентов на только что выпущенный чекпоинт — сразу даёт просадку доступности.</p>
+    <p>Единственный утешительный сдвиг — и то относительный: многочасовые отключения октябрьского масштаба не повторялись, на этот раз всё ограничилось «дрожью». Но и «дрожь» — не то, за что хочется благодарить. Иными словами, такой сбой нейросети Дипсик — это уже не авария, а режим работы. В такие минуты сервис отвечает не на всё: часть подсистем работает, часть нет, и все сразу ищут, почему Дипсик не работает. У бесплатного варианта в такие моменты не остаётся вообще ничего, кроме ошибки. А причина проста: поток такой, что резервов не остаётся. Вот и получается, что перебои — уже не новость, а рутина. К рутине можно относиться по-разному, но игнорировать её давно не выходит.</p>
+    <p>С бесплатными лимитами нейросети свыклись быстрее, чем с обновлённым интерфейсом, и уже шутят, что это не ограничение, а режим экономии внимания.</p>
+    <h2 class="article-h2" id="sec-kak-degradaciya-neyroseti-vyglyadit-iznutri">Как деградация нейросети выглядит изнутри</h2>
+    <p>Пока статус-страница фиксирует окна недоступности по 6–14 минут, у самой работы с бесплатной нейросетью Дипсик есть симптомы, которые в статистику не попадают. Внешне фронтенд бодр: окно чата открывается, история на месте, — но вызовы в бэкенд всё чаще уходят в таймаут. Ловить их приходилось не раз, и вот как они выглядят снаружи. Зацикливание: система повторяет ту же мысль разными словами, а стоит попросить перегенерировать — и уводит по тому же кругу. Потеря контекста: в длинном диалоге Дипсик будто забывает, о чём говорили в начале сессии, и переспрашивает то, что уже проходили, — как будто контекстное окно в пик урезали вдвое. И ещё «непонимание, где находится»: модель Дипсик теряет нить задачи, путается в условии, заданном абзацем выше, или ссылается на файлы и цифры, которых в диалоге и не было вовсе. Иногда ловишь себя на мысли, что разговариваешь со сломанной машиной, а не с помощником.</p>
+    <p>И вот что заметно: когда всё это происходит, обычно кажется, что виноват сам — что не так спросили или не то нажали. А на самом деле виновата не кривая формулировка, а перегрузка. Словом, общая причина сбоя Дипсик — не поломка железа, а нехватка ресурсов. От этого не легче: выдача как не приходила вовремя, так и не приходит. Но хотя бы понятно, куда смотреть и на что не злиться.</p>
+    <p>У платной и бесплатной версий лимиты разные, но итог тот же: кэш отдаёт почти всё, а очередь на инференс не рассасывается.</p>
+    <p>Заглянуть в серверную Дипсик, разумеется, невозможно, но по совокупности признаков это очень похоже на типичное поведение инференса на пределе: когда GPU не хватает, Дипсик начинает экономить буквально на всём — сокращает длину генерации, урезает контекст, снижает число служебных проверок. В логи их бэкенда доступа нет, но снаружи картина та же: обращения копятся в очереди, обработчик не успевает, таймауты сыплются наперебой. Понятно, что дело не в шифровании и не в сетевых протоколах, а в нехватке мощностей. Официального подтверждения таких мер нет, однако симптомы удивительно совпадают с тем, что демонстрирует любая перегруженная LLM. Практический вывод очевиден: в пиковую нагрузку выдача деградирует не потому, что модель навсегда стала слабее, а потому, что на каждый вызов ей выделяют меньше ресурсов. Вот эта «тупость», которую ловишь при работе, — это экономия на выдаче, а вовсе не смена модели на слабую. И да, в такие минуты срыв Дипсик виден не по графику, а по собственным нервам: кажется, что всё разваливается на глазах, — но на самом деле Дипсик модель, скорее всего, и правда очень устала.</p>
+    <p>Пороги считают от обратного, а не от щедрости: они зависят от загрузки кластеров.</p>
+    <p>Бесплатная модель Дипсик не гарантирует стабильности даже днём, а вечером, когда очередь к бэкенду удлиняется, надеяться на быструю выдачу не стоит.</p>
+    <h2 class="article-h2" id="sec-chto-delaet-dipsik-vozvraschaet-dengi-vyzhima">Что делает Дипсик: возвращает деньги, выжимает код, строит железо</h2>
+    <p>Дипсик отвечает по четырём линиям — от разовых выплат до многолетней инфраструктурной программы; интерес к бесплатной нейросети усиливается, а лимиты модели его только подогревают.</p>
+    <h3>Компенсация за сбой модели 15 октября</h3>
+    <p>После пятичасового сбоя Дипсик опубликовал официальное уведомление с извинениями: всем клиентам DeepSeek API полностью вернули расходы за предыдущие семь дней (8–14 октября) в виде бонусных средств. Зачисление было автоматическим, тратятся они раньше оплаченных средств. В соцсетях публиковали скриншоты — от копеек до тысяч юаней.</p>
+    <p>Что тут скажешь — жест красивый, спорить не буду. Но осадочек остался: вернуть деньги за семь дней аварии — это не то же самое, что сделать так, чтобы это не повторялось.</p>
+    <p>В заявлении Дипсик обещал «полную проверку и капитальную перестройку, выявление и устранение всех единых точек отказа». Партнёры последовали примеру: Tencent Cloud (WorkBuddy/CodeBuddy) вернула клиентам потраченные на Дипсик баллы и добавила по 500 бонусных всем.</p>
+    <h3>Оптимизация вместо лишних карт</h3>
+    <p>26–27 ноября в GitHub разработчик объединил пять ключевых репозиториев — библиотеки DeepEP, DeepGEMM, TileKernels и их порты под Ascend — для систем NVIDIA Blackwell и Huawei 950. Оптимизации выжали операции BF16 до 99,8% теоретического потолка, масштабировали протокол межузловой связи до 2048 доменов и добавили для V4.1 декодирование с низкой задержкой. Эффект проявился быстро: после обновления у части бесплатных учётных записей Дипсик перестали всплывать предупреждения о суточной квоте, а кто-то провёл в диалоге почти восемь часов.</p>
+    <p>Вот это впечатляет больше всего: пока все ждут свежих карт, Дипсик выжимает всё из того, что уже стоит в стойках. И пока — получается. Кстати, вокруг Дипсик давно выросла своя экосистема: библиотеки, SDK и фреймворки для интеграций — сообщество разработчиков пишет боты и скрипты буквально за вечер, чтобы потом подключить нейросеть к своим продуктам. Кто-то скажет, что это мелочи. Может, и так, но именно из таких мелочей и складывается то, чем пользуешься ежедневно.</p>
+    <p>Возможности моделей нейросети упираются в пропускную способность шлюза.</p>
+    <p>Одновременно в вебе и приложении появилась панель биллинга: интерфейс показывает под каждым сообщением, сколько единиц потрачено и сколько это «стоило бы» — 0,02 юаня за миллион кешированных входных запросов, 1 юань за некешированные, 4 юаня за выходные; в пиковую нагрузку тариф удваивается. Кстати, такая панель — уже не просто фича, а заявка на другую бизнес-модель: медиа читают это как подготовку к схеме «бесплатный минимум плюс оплата перерасхода».</p>
+    <h3>Закономерность, которую нельзя обойти: цена токена нейросети упала на 90%</h3>
+    <p>Если посмотреть на Дипсик шире, видна неочевидная закономерность, которая объясняет, почему «просто добавить серверов» не работает. Цена токена модели Дипсик на платформе за этот период рухнула с $0,34 до $0,03 за миллион — падение на 90%. Одновременно с этим уровень кэширования обращений вырос с 8% до 91%. То есть Дипсик уже выжал из инференса практически всё, что можно: почти девять из десяти обращений система берёт из кэша, и они обходятся почти даром.</p>
+    <p>В жалобах чаще звучат претензии к лимитам и бесплатным моделям, чем новости об обновлениях.</p>
+    <p>По моделям нейросети давно судят о запасе прочности.</p>
+    <p>Но у этой медали две стороны. Экстремальная оптимизация означает, что каждое очередное улучшение даёт всё меньший прирост, а каждый пришедший клиент съедает всё большую долю общего пирога. Когда дешевле уже некуда, а спрос всё равно не помещается в железо, математика перестаёт сходиться. Именно поэтому Дипсик не может «купить ещё GPU»: он уже играет на пределе возможной экономии.</p>
+    <p>Дипсик и бесплатные тарифы обсуждают рядом, хотя между ними — пропасть из очередей и таймаутов.</p>
+    <h3>Дипсик Модель V4.1 Flash: свои чипы входят в тренировочный контур</h3>
+    <p>Своя интрига у этого обновления: впервые модель обучали сразу на двух видах оборудования — GPU NVIDIA и Ascend 950DT от Huawei; прежде эти чипы обслуживали только инференс — по-простому, генерацию готового текста. Для разработчиков это значит, что программирование под такую аппаратуру перестаёт быть экзотикой: фреймворки и библиотеки уже портируют. По сути, перед нами та же нейросеть, только с другой моделью Дипсик и обновлёнными квотами.</p>
+    <p>Вскоре разработчик открыл исходный код производственного инференса DeepInfer и показал экономику: ускоритель 950DT приносит 117,9 юаня выручки в час на офпиковых тарифах — 37,1% от эталона на NVIDIA — при задержке старта выдачи 277 мс (P50) и скорости потока 137,9 единиц в секунду на входах около 98 тыс. единиц.</p>
+    <h3>Геополитический подтекст: почему свои чипы — это не просто замена</h3>
+    <p>Важно понимать, что обучение V4.1 Flash на этих ускорителях — это не вынужденная мера из-за нехватки NVIDIA. Это стратегическая реакция на экспортные ограничения США, которые с 2022 года последовательно закрывают местным разработчикам доступ к передовым GPU. Переход на отечественные компоненты в тренировочном контуре — это сигнал инвесторам и регуляторам: DeepSeek строит технологический суверенитет. Для Китая это сильный аргумент, для Запада — повод задуматься, насколько экспортные ограничения вообще работают, если спустя несколько лет после их введения местный разработчик обучает флагманскую модель на отечественном оборудовании и обгоняет по объёмам OpenAI и Google вместе взятые.</p>
+    <h3>Дата-центр на 1 ГВт</h3>
+    <p>Стратегический ход — энергоснабжаемая площадка в Уланчабе (Внутренняя Монголия): не менее 160 000 ускорителей Huawei 950DT стоимостью порядка 2,56 млрд долларов, в основном под генерацию, чтобы переваривать растущий поток.</p>
+    <p>К моделям нейросети претензий у эксплуатации меньше, чем к сетевому шлюзу.</p>
+    <p>Раунд финансирования оценивают примерно в 15 млрд долларов с участием Tencent и CATL (последняя добавляет ещё 1,4 миллиарда на энергоинфраструктуру). Однако при нынешнем темпе производства чипов заказ поставят не раньше 2027–2028 годов — и это значит, что ресурсы останутся в дефиците надолго.</p>
+    <p>Модель Дипсик ждёт новых стоек с ускорителями, а пока инженеры выжимают кэш и пул.</p>
+    <figure>
+        <img src="img/030-03-deepseek-whale-dovolno.png" alt="Кит Дипсик с репликой «Хватит, довольно!» на фоне роста трафика.">
+        <figcaption>«Хватит, довольно!» — реплика кита Дипсик к трафику: за четыре с половиной месяца недельный объём вырос в 21 раз, а вычислительные мощности — лишь на 8,3%.</figcaption>
+    </figure>
+    <h2 class="article-h2" id="sec-chto-delat-obychnomu-cheloveku-s-limitami">Что делать обычному человеку с лимитами</h2>
+    <p>DeepSeek никуда не денется — вопрос лишь в том, какой будет нейросеть Дипсик и какие лимиты ждут модели. Бесплатные лимиты нейросети никуда не денутся, просто станут скромнее. Но «старого безлимитного Дипсик», к которому привыкли, больше не будет: отрасль движется к схеме с гарантированной бесплатной нормой и оплатой сверх неё, и та самая панель с ценой токена под каждым сообщением — прямое тому подтверждение. Приходится перестраиваться на другой ритм; вот что помогает на практике:</p>
+    <ul>
+        <li>Важные длинные диалоги лучше продлевать внутри семи дней активности или экспортировать заранее — DeepSeek Harness умеет импортировать до 1000 сессий из веб-интерфейса и продолжать их через платный API без ограничений и блокировок.</li>
+        <li>Что касается надёжности, платный API с оплатой по факту ощутимо предсказуемее, чем бесплатный чат в браузере, — за это и платят.
+- Если автоматизировать работу через API, ключ держите в конфиге или переменных окружения, а результаты складывайте в отдельный бэкап: при сбое скрипт не потеряет логи и историю диалога.
+- И страница статуса сервиса — в закладках: окна недоступности там появляются вживую, раньше, чем жалобы в соцсетях. Проверено на собственном опыте.</li>
+    </ul>
+    <p>Тут, конечно, каждый решает сам: кому-то проще подождать, кому-то — заплатить, а кто-то заведёт второй аккаунт. В общем, ничего страшного не случилось — просто халява стала короче, и лимиты, судя по всему, надолго. А к этому, как ни крути, придётся привыкать.</p>
+    <p>С бесплатными лимитами нейросети, похоже, предстоит жить долго: привычка считать вызовы и таймауты приживается быстрее любых обещаний.</p>
+    <h2 class="article-h2" id="sec-ostorozhno-fragmentaciya-provayderov">Осторожно: фрагментация провайдеров</h2>
+    <p>Отдельная история — это сторонние провайдеры, через которые тоже можно обращаться к Дипсик. Согласно отраслевому обзору State of AI 2026, модель V4.1 сегодня предлагают не менее 50 различных провайдеров, но разброс цен между ними достигает 17 раз. Это значит, что «дешёвый Дипсик» у иного посредника может оказаться «перегретым» — с урезанной инфраструктурой и более частыми деградациями. Именно так случилось у Fireworks AI: их пул модели V4.1 Flash лёг на несколько часов, хотя сам Дипсик в тот момент работал относительно стабильно. Кстати, если у бесплатного Дипсик опять перебои — не спешите винить её: чаще всего дело в посреднике. Сама система тут ни при чём. Экономия на хостинге и бэкапах — типичная история: отсюда и баги на бэкенде, и внезапные срывы. Практический совет: проверьте, есть ли у такого поставщика статус-страница с мониторингом аптайма и нормальные квоты на API, — и держите запасной эндпоинт на случай, если основной пул ляжет. Вывод: выбирая поставщика, смотрите не только на тариф, но и на его собственную статус-страницу.</p>
+    <p>Лимиты Дипсик — тема отдельного разговора, и он давно назрел.</p>
+    <p>С моделями нейросети экспериментируют на тестовом стенде.</p>
+    <p>Бесплатные нейросети давно живут по тарифной логике: сначала заманивают бесплатным входом, потом включают счётчик и просят не шуметь.</p>
+    <h2 class="article-h2" id="sec-chto-dalshe">Что дальше</h2>
+    <p>Разрыв спроса и предложения не исчезнет до ввода кластеров: спрос на Дипсик растёт в восемь раз быстрее мощностей, а бесплатные лимиты нейросети и её моделей хоть как-то удерживают очередь. Добавьте к этому защиту от спам-ботов — и станет ясно, что запас прочности у платформы исчерпан. Пока платформа не получит дополнительные ресурсы, ничего не изменится. Вот и выходит, что ждать придётся долго, а перемены, если они и будут, придут не сразу.</p>
+    <p>Бесплатный доступ и экономия — две стороны общей картины: часть аудитории ждёт обновлений, часть упирается в таймаут.</p>
+    <p>Именно бесплатные лимиты и DeepSeek Flash сейчас определяют выдачу на платформе и через API.</p>
+    <p>Судя по всему, точных цифр уже не ждут: к лимитам просто привыкают.</p>
+    <h2 class="article-h2" id="sec-ipo-kak-obyasnenie-vsego-proishodyaschego">IPO как объяснение всего происходящего</h2>
+    <p>Штрих, без которого картина неполная: DeepSeek готовится к IPO на Шанхайской бирже STAR Market. По данным Reuters и Bloomberg на декабрь 2026, Дипсик целится в оценку около <strong>$250 млрд</strong> — почти в пять раз выше октябрьской оценки $52,6 млрд и втрое выше оценки раунда с Tencent и CATL. Заявку на листинг планируется подать до февраля 2027 года.</p>
+    <p>Бесплатные нейросети — не благотворительность, а витрина: их условия пересматривают в последнюю очередь перед отчётом.</p>
+    <p>Этот факт объясняет больше, чем кажется. Перед IPO выгодно одновременно добиваться нескольких вещей: показывать взрывной рост Дипсик (отсюда рекорды на платформе), причёсывать убыточный сегмент бесплатной нейросети (отсюда лимиты с 16 ноября) и демонстрировать контроль над расходами моделей — отсюда оптимизация вместо бездумной закупки карт и та панель с расценками под сообщением. Возврата к старым безлимитным правилам в таких условиях ждать не стоит: инвесторам нужна не щедрость, а предсказуемая юнит-экономика, и это нормально. Разговоры про биржу — не самое интересное занятие, но тут без неё никуда.</p>
+    <p>Бесплатная Дипсик модель всё равно остаётся рекламной витриной: пока она приносит трафик, её не закроют.</p>
+    <p>Следить стоит за тремя сигналами: публикация единых условий лимитов (7 дней против трёх суток — вопрос A/B-теста), появление официального платного тарифа с бесплатной квотой и фактические поставки Huawei 950DT. Каждое из этих событий изменит картину сильнее, чем любой одиночный сбой. Что тут ещё скажешь? Только запасаться терпением и следить за новостями.</p>
+    <p>В каждом обзоре рынка теперь упоминают лимиты Дипсик, но точных цифр всё равно нет.</p>
+    <p>Вот тогда и появятся официальные условия бесплатных лимитов нейросети, а пока — тишина.</p>
+    <hr class="article-hr">
+    <div class="article-tags"><span>#Дипсик</span><span>#нейросети</span><span>#ИИ</span><span>#лимиты</span><span>#бесплатныеНЕЙРОСЕТИ</span><span>#сбои</span><span>#DeepSeek</span><span>#Flash</span><span>#API</span></div>
+    <div class="article-nav">
+        <a class="article-nav-link" href="deepseek-limity.html"><span class="article-nav-arrow">←</span><span><span class="article-nav-title">Предыдущая: Лимиты DeepSeek: что ограничили</span></span></a>
+    </div>
+</article>
+<aside class="sb sb-right" aria-label="Оглавление статьи">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-chto-stryaslos-s-modelyu-dipsik-limitami-neyr">Что стряслось с моделью Дипсик, лимитами нейросети за месяц</a>
+        <a href="#sec-grafik-krivaya-trafika-modeli-uhodit-v-otryv">График: кривая трафика модели уходит в отрыв</a>
+        <a href="#sec-limity-besplatnogo-akkaunta-dipsik-igra-bez-p">Лимиты бесплатного аккаунта Дипсик: игра без правил</a>
+        <a href="#sec-hronika-sboev-dipsik-polgoda-na-krasnoy-linii">Хроника сбоев Дипсик: полгода на красной линии</a>
+        <a href="#sec-kak-degradaciya-neyroseti-vyglyadit-iznutri">Как деградация нейросети выглядит изнутри</a>
+        <a href="#sec-chto-delaet-dipsik-vozvraschaet-dengi-vyzhima">Что делает Дипсик: возвращает деньги, выжимает код, строит железо</a>
+        <a href="#sec-chto-delat-obychnomu-cheloveku-s-limitami">Что делать обычному человеку с лимитами</a>
+        <a href="#sec-ostorozhno-fragmentaciya-provayderov">Осторожно: фрагментация провайдеров</a>
+        <a href="#sec-chto-dalshe">Что дальше</a>
+        <a href="#sec-ipo-kak-obyasnenie-vsego-proishodyaschego">IPO как объяснение всего происходящего</a>
+    </div>
+</aside>
+<button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button>
+<div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
+    <h3>Содержание статьи</h3>
+    <div class="toc">
+        <a href="#sec-chto-stryaslos-s-modelyu-dipsik-limitami-neyr">Что стряслось с моделью Дипсик, лимитами нейросети за месяц</a>
+        <a href="#sec-grafik-krivaya-trafika-modeli-uhodit-v-otryv">График: кривая трафика модели уходит в отрыв</a>
+        <a href="#sec-limity-besplatnogo-akkaunta-dipsik-igra-bez-p">Лимиты бесплатного аккаунта Дипсик: игра без правил</a>
+        <a href="#sec-hronika-sboev-dipsik-polgoda-na-krasnoy-linii">Хроника сбоев Дипсик: полгода на красной линии</a>
+        <a href="#sec-kak-degradaciya-neyroseti-vyglyadit-iznutri">Как деградация нейросети выглядит изнутри</a>
+        <a href="#sec-chto-delaet-dipsik-vozvraschaet-dengi-vyzhima">Что делает Дипсик: возвращает деньги, выжимает код, строит железо</a>
+        <a href="#sec-chto-delat-obychnomu-cheloveku-s-limitami">Что делать обычному человеку с лимитами</a>
+        <a href="#sec-ostorozhno-fragmentaciya-provayderov">Осторожно: фрагментация провайдеров</a>
+        <a href="#sec-chto-dalshe">Что дальше</a>
+        <a href="#sec-ipo-kak-obyasnenie-vsego-proishodyaschego">IPO как объяснение всего происходящего</a>
+    </div>
+</div>
+    </div>
+</main>
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <svg class="brand-mark brand-mark--footer" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <!-- Дерево -->
+                <g class="logo-form logo-form--tree" data-form="tree">
+                    <defs>
+                        <g id="ff3">
+                            <line x1="0" y1="0" x2="0" y2="-8" stroke="var(--logo-c3)" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <g id="ff2">
+                            <line x1="0" y1="0" x2="0" y2="-12" stroke="var(--logo-c2)" stroke-width="1.8" stroke-linecap="round"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(-32) scale(0.72)"/>
+                            <use href="#ff3" transform="translate(0,-12) rotate(32) scale(0.72)"/>
+                        </g>
+                        <g id="ff1">
+                            <line x1="0" y1="0" x2="0" y2="-17" stroke="var(--logo-c1)" stroke-width="2.2" stroke-linecap="round"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(-28) scale(0.74)"/>
+                            <use href="#ff2" transform="translate(0,-17) rotate(28) scale(0.74)"/>
+                        </g>
+                    </defs>
+                    <line x1="32" y1="58" x2="32" y2="38" stroke="var(--logo-stem)" stroke-width="3" stroke-linecap="round"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(-22)"/>
+                    <use href="#ff1" transform="translate(32,38) rotate(22)"/>
+                    <circle cx="32" cy="58" r="2" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Сфера -->
+                <g class="logo-form logo-form--sphere" data-form="sphere">
+                    <defs>
+                        <g id="fs3"><circle cx="0" cy="0" r="6" stroke="var(--logo-c3)" stroke-width="1.5" fill="none"/></g>
+                        <g id="fs2">
+                            <circle cx="0" cy="0" r="12" stroke="var(--logo-c2)" stroke-width="1.8" fill="none"/>
+                            <use href="#fs3" transform="translate(0,-12) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(10.4,6) scale(0.7)"/>
+                            <use href="#fs3" transform="translate(-10.4,6) scale(0.7)"/>
+                        </g>
+                        <g id="fs1">
+                            <circle cx="0" cy="0" r="22" stroke="var(--logo-c1)" stroke-width="2.1" fill="none"/>
+                            <use href="#fs2" transform="scale(0.82)"/>
+                            <use href="#fs2" transform="translate(22,0) rotate(120) scale(0.55)"/>
+                            <use href="#fs2" transform="translate(-22,0) rotate(-120) scale(0.55)"/>
+                        </g>
+                    </defs>
+                    <use href="#fs1" transform="translate(32,32) scale(1.15)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- Глобус -->
+                <g class="logo-form logo-form--globe" data-form="globe">
+                    <defs>
+                        <g id="fg1"><ellipse cx="0" cy="0" rx="20" ry="10" stroke="var(--logo-c2)" stroke-width="1.3" fill="none"/></g>
+                    </defs>
+                    <circle cx="32" cy="32" r="24" stroke="var(--logo-c1)" stroke-width="2" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="24" ry="24" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="12" ry="24" stroke="var(--logo-c3)" stroke-width="1.1" fill="none"/>
+                    <line x1="8" y1="32" x2="56" y2="32" stroke="var(--logo-c3)" stroke-width="1.1"/>
+                    <ellipse cx="32" cy="32" rx="20" ry="10" stroke="var(--logo-stem)" stroke-width="1.1" fill="none"/>
+                    <ellipse cx="32" cy="32" rx="13" ry="5" stroke="var(--logo-c3)" stroke-width="0.9" fill="none"/>
+                    <circle cx="32" cy="32" r="2.2" fill="var(--logo-c1)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(30)"/>
+                    <use href="#fg1" transform="translate(32,32) scale(0.5) rotate(-30)"/>
+                </g>
+                <!-- Пучок дуг -->
+                <g class="logo-form logo-form--ray" data-form="ray">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#rrLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <g class="logo-form logo-form--branch" data-form="branch">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(0)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(60)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(120)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(180)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(240)"/>
+                    <use href="#bLeaf" transform="translate(32,32) rotate(300)"/>
+                    <circle cx="32" cy="32" r="1.8" fill="var(--logo-stem)"/>
+                </g>
+                <!-- ФОРМА: AZ-знак -->
+                <g class="logo-form logo-form--az" data-form="az">
+                    <circle cx="32" cy="32" r="26" stroke="var(--logo-c1)" stroke-width="1.4" fill="none"/>
+                    <path d="M 32 18 L 47 46 L 17 46 Z" fill="none" stroke="var(--logo-c1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 24 39 L 40 39" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 14 25 A 24 24 0 1 1 50 25" fill="none" stroke="var(--logo-c2)" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M 18 34 A 16 16 0 1 1 46 34" fill="none" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M 32 6 L 35 12 L 32 15 L 29 12 Z" fill="var(--logo-c1)" stroke-linejoin="round"/>
+                    <path d="M 24 12 L 40 12" stroke="var(--logo-c3)" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <h2 class="article-h2">Archeon<em>Zero</em></h2>
+            <p>Точка сборки: код, текст, наблюдения. С 2026 года.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Разделы</h3>
+            <a href="../../index.html#proekty">Проекты</a>
+            <a href="../../index.html#stati">Статьи</a>
+            <a href="../../index.html#ploshadki">Площадки</a>
+        </div>
+        <div class="footer-col">
+            <h3>Площадки</h3>
+            <a href="https://dzen.ru/archeonzero" target="_blank">Дзен</a>
+            <a href="https://vc.ru/id6054863" target="_blank">vc.ru</a>
+            <a href="https://teletype.in/@archeonzero" target="_blank">Teletype</a>
+            <a href="https://vk.ru/archeonzeroclub" target="_blank">VK</a>
+            <a href="https://github.com/ArcheonZero" target="_blank">GitHub</a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 Archeon Zero</span>
+        <span>7 шаблонов · выбор сохраняется</span>
+    </div>
+</footer>
+<script>
+(function(){
+  var tt=document.querySelector('.toc-toggle'), tp=document.getElementById('tocPanel');
+  if(!tt||!tp) return;
+  tt.addEventListener('click',function(){ var o=tp.classList.toggle('open'); tt.setAttribute('aria-expanded', o?'true':'false'); });
+  tp.addEventListener('click',function(e){ if(e.target&&e.target.tagName==='A'){ tp.classList.remove('open'); tt.setAttribute('aria-expanded','false'); } });
+  document.addEventListener('click',function(e){ if(!tp.classList.contains('open')) return; if(tp.contains(e.target)||tt.contains(e.target)) return; tp.classList.remove('open'); tt.setAttribute('aria-expanded','false'); });
+})();
+</script>
+<script>
+/* Переключатель шаблонов: тело страницы одно, меняется body[data-theme].
+   Активный шаблон сохраняется в localStorage, ловим ошибки (песочница). */
+(function(){
+    var THEMES = ['mono', 'term', 'paper', 'ice', 'cyan', 'soft', 'amber', 'emerald', 'amethyst'];
+    var LOGOS = ['tree', 'sphere', 'globe', 'ray', 'branch', 'az'];
+    var KEY = 'archeonzero-theme';
+    var KEY_LOGO = 'archeonzero-logo';
+    var body = document.body;
+    function apply(t){
+        if (!t || THEMES.indexOf(t) === -1) t = 'paper';
+        body.setAttribute('data-theme', t);
+        var btns = document.querySelectorAll('[data-theme-btn]');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-theme-btn') === t ? 'true' : 'false');
+        }
+    }
+    function applyLogo(l){
+        if (!l || LOGOS.indexOf(l) === -1) l = 'tree';
+        var forms = document.querySelectorAll('.logo-form');
+        for (var i = 0; i < forms.length; i++) {
+            forms[i].style.display = (forms[i].getAttribute('data-form') === l) ? 'inline' : 'none';
+        }
+        var btns = document.querySelectorAll('[data-logo-btn]');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-logo-btn') === l ? 'true' : 'false');
+        }
+    }
+    var stored = null, storedLogo = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    try { storedLogo = localStorage.getItem(KEY_LOGO); } catch (e2) {}
+    apply(stored || 'paper');
+    applyLogo(storedLogo || 'tree');
+    var set = document.querySelectorAll('[data-theme-btn]');
+    for (var a = 0; a < set.length; a++) {
+        set[a].addEventListener('click', function(e){
+            var t = e.currentTarget.getAttribute('data-theme-btn');
+            apply(t);
+            try { localStorage.setItem(KEY, t); } catch (err) {}
+        });
+    }
+    var lset = document.querySelectorAll('[data-logo-btn]');
+    for (var b = 0; b < lset.length; b++) {
+        lset[b].addEventListener('click', function(e){
+            var l = e.currentTarget.getAttribute('data-logo-btn');
+            applyLogo(l);
+            try { localStorage.setItem(KEY_LOGO, l); } catch (err) {}
+        });
+    }
+    var tg = document.querySelector('.ts-toggle');
+    var switcher = document.getElementById('themeSwitcher');
+    function closeSwitcher(){ if (switcher) { switcher.classList.remove('is-open'); } if (tg) { tg.setAttribute('aria-expanded','false'); } }
+    if (tg && switcher) {
+        tg.addEventListener('click', function(){
+            var open = switcher.classList.toggle('is-open');
+            tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // закрыть после выбора темы или логотипа
+        switcher.addEventListener('click', function(e){ if (e.target && e.target.tagName === 'BUTTON') { closeSwitcher(); } });
+        // закрыть по уходу мыши из зоны оформления
+        var zone = document.querySelector('.theme-switcher');
+        if (zone) { zone.addEventListener('mouseleave', closeSwitcher); }
+    }
+    // Плавающая кнопка-бургер «Содержание»
+    var tocToggle = document.querySelector('.toc-toggle');
+    var tocPanel = document.getElementById('tocPanel');
+    if (tocToggle && tocPanel) {
+        tocToggle.addEventListener('click', function () {
+            var open = tocPanel.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        tocPanel.addEventListener('click', function (e) {
+            if (e.target && e.target.tagName === 'A') {
+                tocPanel.classList.remove('open');
+                tocToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!tocPanel.classList.contains('open')) { return; }
+            if (tocPanel.contains(e.target) || (tocToggle && tocToggle.contains(e.target))) { return; }
+            tocPanel.classList.remove('open');
+            tocToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111076834', 'ym');
+ym(111076834, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111076834" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>

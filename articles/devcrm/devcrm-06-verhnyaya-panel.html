@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Верхняя панель WPF съедала четверть MainWindow XAML. Выношу её в UserControl: XAML, код-бэхинд, DataContext, фокус и одна строка подключения.">
     <title>DevCrm 06 - Верхняя панель ушла к себе: выносим в UserControl и разгружаем MainWindow WPF — Archeon Zero</title>
-    <meta name="keywords" content="стилизация wpf, стиль интерфейса приложения, стили кнопок crm, resourcedictionary, xaml, crm на wpf, devcrm">
+    <meta name="keywords" content="верхняя панель crm, usercontrol wpf, mainwindow, вынос панели, datacontext, xaml, crm на wpf, devcrm">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Archeon Zero">
     <meta property="og:title" content="DevCrm 06 - Верхняя панель ушла к себе: выносим в UserControl и разгружаем MainWindow WPF">
@@ -317,7 +317,7 @@
         <img src="img/devcrm-06-02-top-panel-crm-god-object.png" alt="Разросшаяся верхняя панель приложения CRM на WPF: два ряда кнопок под логотипом">
         <figcaption>Панель навигации разрослась до витрины: бэкап, Excel, Telegram — всё наверху.</figcaption>
     </figure>
-    <p>Типичное CRM приложение на WPF для личного использования, только с разметкой, которая выглядит как сборная солянка из трёх разных CRM-проектов. Знакомо? Верхняя панель разрастается незаметно: сначала добавил кнопку, следом вторую, а через месяц открываешь — и уже не помнишь, что где лежит. Сверху при этом напрашивалась панель меню, как в классических программах: разложил бы команды по группам — и порядок. Но мне нравились плоские кнопки, и я упорно лепил их подряд, пока весь этот парад не дорос до витрины. Любая правка в коде XAML панели UserControl CRM приложения требовала открыть главное окно.</p>
+    <p>Типичное CRM приложение на WPF для личного использования, только с разметкой, которая выглядит как сборная солянка из трёх разных CRM-проектов. Знакомо? Верхняя панель разрастается незаметно: сначала добавил кнопку, следом вторую, а через месяц открываешь — и уже не помнишь, что где лежит. Сверху при этом напрашивалась панель меню, как в классических программах: разложил бы команды по группам — и порядок. Но мне нравились плоские кнопки, и я упорно лепил их подряд, пока весь этот парад не дорос до витрины. Любая доработка шапки быстро упиралась в необходимость открыть файл главного окна. В коде XAML панели UserControl приложения каждая мелкая правка тянула за собой просмотр всей простыни разметки.</p>
     <p>Я долго терпел, но однажды понял: так дальше нельзя. Пора навести порядок. И тогда я вспомнил, <em>как в детстве складывал конструктор</em>: детали россыпью, а потом — по коробочкам. Панель — первая коробочка. Так родился TopPanelView.</p>
     <h2 class="article-h2" id="sec-reshenie-vynosim-verhnyuyu-panel-v-usercontrol-wpf">Решение: выносим верхнюю панель в UserControl WPF</h2>
     <p>Идея простая и гениальная: <strong>выносим верхнюю панель UserControl приложения</strong>. Заводим папку Views/Controls, а в ней два файла — TopPanelView.xaml и TopPanelView.xaml.cs. Это классический приём декомпозиции XAML в MVVM: сложный экран разбивается на самостоятельные компоненты. Проверил по коду XAML панели: лишнего не осталось.</p>
@@ -372,7 +372,7 @@
     <p>К релизу ушла версия без единой правки кода MainWindow — потому что его больше не нужно трогать. И пользоваться CRM-системой стало заметно приятнее: база контактов надёжно хранится на диске, без всяких серверов и облаков, и всё нужное — на виду.</p>
     <p>И тут я вдруг заметил, что эта идеальная чистота меня даже пугает. Слишком уж всё правильно. <em>Слишком гладко.</em> Слишком всё по полочкам. А ведь в разработке, как и в жизни, настоящий порядок часто начинается с небольшого, но очень нужного хаоса. И этот хаос ждал меня прямо за углом, в самой неожиданной части CRM интерфейса. Но об этом — уже в следующей статье.</p>
     <p>Напоследок отмечу, что такая оптимизация приложения хорошо ложится на чистый код приложения и общую структуру кода проекта. Когда каждая часть интерфейса на своей полке, а разметка не свалена в один файл, проще поддерживать и развивать программу. Чистый код — это не про красоту строк, а про то, чтобы через полгода было легко вспомнить, что где лежит. Это не магия, а <strong>обычная инженерная дисциплина</strong>: разложил всё по местам — и свободно дышится при любой будущей правке. XAML панели UserControl читается как обычная разметка, и новичку не приходится разбираться в чужой архитектуре. Управлять такой панелью интерфейса приложения стало заметно проще, потому что всё собрано в одном месте.</p>
-    <h2 class="article-h2" id="sec-komu-podoydet-dekompoziciya-xaml-v-crm-na-wpf">Кому подойдёт декомпозиция XAML в CRM на WPF</h2>
+    <h2 class="article-h2" id="sec-komu-podoydet-dekompoziciya-shapki-v-crm">Кому подойдёт декомпозиция шапки в CRM</h2>
     <p>– пишете приложение на WPF, и код XAML файла главного окна превратился в нечитаемую простыню;</p>
     <p>– хотите упаковать фрагмент кода XAML в UserControl;</p>
     <p>– столкнулись с тем, что верхняя панель в XAML или сайдбар занимают слишком много места;</p>
@@ -384,7 +384,7 @@
         <img src="img/devcrm-06-05-top-panel-crm-mainwindow.png" alt="MainWindow приложения CRM на WPF после выноса панели: одна строка вместо простыни">
         <figcaption>MainWindow похудел на четверть: вместо ста пятидесяти строк — одна.</figcaption>
     </figure>
-    <h2 class="article-h2" id="sec-chastye-voprosy-usercontrol-i-verhnyaya-panel-v-xaml">Частые вопросы: UserControl и верхняя панель в XAML</h2>
+    <h2 class="article-h2" id="sec-chastye-voprosy-o-vynose-shapki-v-wpf">Частые вопросы о выносе шапки в WPF</h2>
     <p class="faq-q"><strong>Что такое UserControl?</strong></p>
     <p>Это пользовательский элемент управления, который объединяет XAML-разметку и код-бэхинд в один переиспользуемый компонент. Вся функциональность — от поиска до бэкапа — уезжает в него целиком. Удобный способ сделать декомпозицию XAML в MVVM, не переписывая всё с нуля.</p>
     <p class="faq-q"><strong>Передаётся ли DataContext внутрь UserControl автоматически?</strong></p>
@@ -419,9 +419,9 @@
 <a href="#sec-problema-verhnyaya-panel-xaml-stala-god-object-v-mainwindow">Проблема: верхняя панель XAML стала God Object в MainWindow</a>
 <a href="#sec-reshenie-vynosim-verhnyuyu-panel-v-usercontrol-wpf">Решение: выносим верхнюю панель в UserControl WPF</a>
 <a href="#sec-tri-podvodnyh-kamnya-usercontrol-datacontext-fokus-pereispolzovanie">Три подводных камня UserControl: DataContext, фокус, переиспользование</a>
-<a href="#sec-komu-podoydet-dekompoziciya-xaml-v-crm-na-wpf">Кому подойдёт декомпозиция XAML в CRM на WPF</a>
+<a href="#sec-komu-podoydet-dekompoziciya-shapki-v-crm">Кому подойдёт декомпозиция шапки в CRM</a>
 <a href="#sec-a-vot-ne-podoydet-esli-vy">А вот не подойдёт, если вы:</a>
-<a href="#sec-chastye-voprosy-usercontrol-i-verhnyaya-panel-v-xaml">Частые вопросы: UserControl и верхняя панель в XAML</a>
+<a href="#sec-chastye-voprosy-o-vynose-shapki-v-wpf">Частые вопросы о выносе шапки в WPF</a>
 </div>
 </aside>
         <button class="toc-toggle" aria-expanded="false" aria-controls="tocPanel" title="Содержание статьи">☰</button><div class="toc-panel" id="tocPanel" role="navigation" aria-label="Содержание статьи (мобильное)">
@@ -430,9 +430,9 @@
 <a href="#sec-problema-verhnyaya-panel-xaml-stala-god-object-v-mainwindow">Проблема: верхняя панель XAML стала God Object в MainWindow</a>
 <a href="#sec-reshenie-vynosim-verhnyuyu-panel-v-usercontrol-wpf">Решение: выносим верхнюю панель в UserControl WPF</a>
 <a href="#sec-tri-podvodnyh-kamnya-usercontrol-datacontext-fokus-pereispolzovanie">Три подводных камня UserControl: DataContext, фокус, переиспользование</a>
-<a href="#sec-komu-podoydet-dekompoziciya-xaml-v-crm-na-wpf">Кому подойдёт декомпозиция XAML в CRM на WPF</a>
+<a href="#sec-komu-podoydet-dekompoziciya-shapki-v-crm">Кому подойдёт декомпозиция шапки в CRM</a>
 <a href="#sec-a-vot-ne-podoydet-esli-vy">А вот не подойдёт, если вы:</a>
-<a href="#sec-chastye-voprosy-usercontrol-i-verhnyaya-panel-v-xaml">Частые вопросы: UserControl и верхняя панель в XAML</a>
+<a href="#sec-chastye-voprosy-o-vynose-shapki-v-wpf">Частые вопросы о выносе шапки в WPF</a>
 </div>
 </div>
     </div>
